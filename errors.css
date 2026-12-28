@@ -1,0 +1,48 @@
+/* На узком экране кадр смещается к стулу на правой стороне поля. */
+.error-page {
+  --ink: #191c18;
+  --sky: #f6f3eb;
+  --shade: transparent;
+  --bar: 80px;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: var(--bar) 1fr;
+  color: var(--ink);
+  background: var(--shade) url(/art/meadow.webp) center bottom / cover no-repeat;
+  background-blend-mode: multiply;
+}
+[data-theme=dark] .error-page { --ink: #fffdf6; --sky: #191c22; --shade: #343847; }
+.error-page .site-header { position: relative; background: none; }
+.error-copy {
+  align-self: center;
+  width: min(91%, 650px);
+  margin: 0 auto;
+  padding: clamp(44px, 6svh, 84px) 0 max(31svh, 180px);
+  font-size: clamp(16px, 1.45vw, 20px);
+  letter-spacing: -.015em;
+  line-height: 1.45;
+}
+.error-status {
+  display: flex; align-items: flex-end; gap: 18px; margin-bottom: 20px;
+  font: 500 16px/1.1 'JetBrains Mono', monospace;
+}
+.lost-cat { width: 82px; height: 70px; color: inherit; }
+.error-copy h1 { font-size: clamp(34px, 4vw, 56px); font-weight: 500; line-height: 1.05; letter-spacing: -.05em; text-wrap: balance; }
+.error-copy p { margin: 20px 0 12px; max-width: 46ch; }
+.error-copy ul { padding-left: 1.25em; }
+.error-copy li + li { margin-top: 6px; }
+.error-copy a:hover { text-decoration-thickness: 2px; }
+.error-page + .site-footer { margin-top: 0; border-top: 0; }
+@media (max-width: 940px) {
+  .error-page { --bar: 66px; background-position-x: 81%; }
+  .error-page .site-nav { background: var(--sky); }
+}
+@media (max-width: 640px) {
+  .error-copy { width: 82%; padding-bottom: max(30svh, 184px); }
+  .lost-cat { width: 61px; height: 53px; }
+  .error-status { font-size: 14px; gap: 13px; }
+}
+@media (max-height: 580px) {
+  .error-copy { padding-top: 32px; padding-bottom: 170px; }
+}

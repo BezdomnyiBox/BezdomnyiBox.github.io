@@ -1,57 +1,42 @@
 <!doctype html>
+<!-- Создано tools/errors.py. Пути абсолютные, поскольку адрес запроса может быть любым. -->
 <html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Страница не найдена — Владимир</title>
+  <title>404 — Страница не найдена</title>
   <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f6f3eb">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="referrer" content="no-referrer">
-  <!-- 404 открывается по любому адресу, поэтому все пути абсолютные -->
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/errors.css">
   <script src="/theme.js"></script>
   <script src="/layout.js" data-base="/" data-page="" defer></script>
-  <style>
-    .nf {
-      position: relative; overflow: hidden; isolation: isolate; margin-top: 16px;
-      border-radius: var(--radius-xl); padding: 88px 24px 96px; text-align: center; color: #fff;
-      background: #0b0b0d;
-    }
-    .nf-code { font-size: clamp(88px, 20vw, 180px); line-height: 1; font-weight: 600; color: var(--yellow); }
-    .nf h1 { font-weight: 400; font-size: clamp(26px, 4vw, 40px); letter-spacing: -.02em; margin-top: 12px; }
-    .nf p { opacity: .75; max-width: 520px; margin: 12px auto 0; }
-    .nf code { font: 500 14px "JetBrains Mono", monospace; background: rgba(255, 255, 255, .1); padding: 2px 8px; border-radius: 6px; word-break: break-all; }
-    .nf .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-    .nf .pill.ghost { background: rgba(255, 255, 255, .12); color: #fff; }
-    @media (max-width: 640px) { .nf { padding: 64px 20px 72px; border-radius: var(--radius-lg); } }
-  </style>
 </head>
-<body>
-  <header class="site-header" data-layout="header"></header>
-
-  <main class="wrap">
-    <div class="nf">
-      <div class="nf-code" data-text="404">404</div>
-      <h1>Такой страницы нет</h1>
-      <p>Адрес <code class="nf-path"></code> никуда не ведёт. Возможно, страницу переименовали или в ссылке опечатка.</p>
-      <div class="actions">
-        <a class="pill" href="/">На главную</a>
-        <a class="pill ghost" href="/guides.html">Гайды</a>
-        <a class="pill ghost" href="/design.html">Дизайн</a>
+<body data-private>
+  <div class="error-page">
+    <header class="site-header" data-layout="header"></header>
+    <main class="error-copy">
+      <div class="error-status">
+        <svg class="lost-cat" viewBox="0 0 41 35" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill-rule="evenodd" d="M12 2h2v1h2v2h2v2h10V5h2V3h2V1h2v9h1v7h-1v3h-3v2h-2v2h2v7h2v2H10v-1H7v-2H5v-2H3v-6h1v-3h3v7h1v2h3v-4h2v-3h2v-1h-2v-2h-2v-6h1zM18 11h3v4h-3zm11-1h3v4h-3zm-5 5h2v1h-2zm-6 13h1v5h-1zm7 0h1v5h-1z"/>
+          <path d="M7 15h6v1H7zm26-1h6v1h-6zM0 32h5v1H0zm35 0h6v1h-6zM6 34h2v1H6z"/>
+        </svg>
+        Ошибка 404
       </div>
-    </div>
-  </main>
-
+      <h1>Страница не найдена</h1>
+      <p>Возможно, в ссылке опечатка или я перенёс страницу.</p>
+      <ul>
+        <li><a href="/">Вернуться на главную</a></li>
+        <li>Заглянуть в <a href="/guides.html">гайды</a> или <a href="/design.html">раздел о дизайне</a></li>
+        <li>Отложить телефон и посидеть на траве</li>
+      </ul>
+    </main>
+  </div>
   <footer class="site-footer" data-layout="footer"></footer>
-
-  <script>
-    let path = location.pathname;
-    try { path = decodeURI(path); } catch (e) {}
-    document.querySelector('.nf-path').textContent = path;
-  </script>
 </body>
 </html>

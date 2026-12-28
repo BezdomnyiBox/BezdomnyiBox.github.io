@@ -64,7 +64,7 @@ def main():
         assert external == [TAG, TAG]
         external.clear()
         other = context.new_page()
-        for path in ["404.html", "consent.html", "privacy.html"]:
+        for path in ["403.html", "404.html", "500.html", "502.html", "503.html", "504.html", "consent.html", "privacy.html"]:
             load(other, path)
         other.click("main .analytics-settings")
         with page.expect_navigation():

@@ -15,7 +15,7 @@ import subprocess
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SITE = "https://bezdomnyibox.github.io"
 SITE_NAME = "Владимир — fullstack-разработчик"
-SKIP = {"404.html"}  # служебная страница: без OG-тегов и не в sitemap
+SKIP = {p.name for p in ROOT.glob("[45][0-9][0-9].html")}  # страницы ошибок
 
 OG_BLOCK = re.compile(r"\n[ \t]*<!-- og: .*?<!-- /og -->", re.S)
 
