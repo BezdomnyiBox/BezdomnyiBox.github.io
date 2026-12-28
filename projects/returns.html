@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Приёмка возвратов — интерактивный прототип Владимира</title>
+  <meta name="description" content="Проверьте тестовую посылку с запчастями, сравните артикулы с заявкой на возврат и скачайте акт приёмки.">
+  <!-- og: создаётся tools/seo.py, не редактируйте вручную -->
+  <link rel="canonical" href="https://bezdomnyibox.github.io/projects/returns.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Владимир — fullstack-разработчик">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Приёмка возвратов — интерактивный прототип Владимира">
+  <meta property="og:description" content="Проверьте тестовую посылку с запчастями, сравните артикулы с заявкой на возврат и скачайте акт приёмки.">
+  <meta property="og:url" content="https://bezdomnyibox.github.io/projects/returns.html">
+  <meta property="og:image" content="https://bezdomnyibox.github.io/og/cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Приёмка возвратов — интерактивный прототип Владимира">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /og -->
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="prototype.css">
+  <script src="../theme.js"></script>
+  <script src="../layout.js" data-base="../" data-page="home" defer></script>
+  <script src="returns.js" defer></script>
+</head>
+<body>
+  <header class="site-header" data-layout="header"></header>
+  <main class="wrap prototype returns">
+    <a class="back" href="../index.html#projects">← Все проекты</a>
+    <div class="intro">
+      <div>
+        <h1>Приёмка возвратов</h1>
+        <p>Покупатель заявил два фильтра и свечу. Что на самом деле приехало на склад? Нажмите на каждую этикетку, чтобы проверить посылку.</p>
+      </div>
+      <img src="../art/parcel.svg" width="204" height="108" alt="">
+    </div>
+
+    <section class="demo" aria-label="Прототип приёмки возвратов">
+      <div class="toolbar">
+        <h2>Прототип <span>Тестовые данные</span></h2>
+        <button type="button" class="reset" id="reset">Начать заново</button>
+      </div>
+      <noscript>Включите JavaScript, чтобы отсканировать этикетки.</noscript>
+      <div class="desk">
+        <div class="parcel-head">
+          <label>Посылка
+            <select id="parcel">
+              <option value="184">ВЗ-184 · Три детали</option>
+              <option value="185">ВЗ-185 · Полный комплект</option>
+              <option value="186">ВЗ-186 · Одна деталь</option>
+            </select>
+          </label>
+          <div class="progress">
+            <label id="count" for="scanned"></label>
+            <progress id="scanned" max="3" value="0"></progress>
+          </div>
+        </div>
+        <div class="receiving">
+          <div>
+            <h3>В посылке</h3>
+            <div class="labels" id="labels"></div>
+          </div>
+          <div>
+            <h3>Сверка с заявкой</h3>
+            <ul id="checklist" class="checklist"></ul>
+          </div>
+        </div>
+        <div class="result">
+          <div role="status" aria-atomic="true">
+            <h3 id="outcome"></h3>
+            <p id="hint"></p>
+          </div>
+          <button type="button" class="primary" id="create" disabled>Составить акт</button>
+        </div>
+        <div class="receipt" id="receipt" hidden>
+          <h3 tabindex="-1" id="report-title"></h3>
+          <pre id="report"></pre>
+          <a class="primary" id="download">Скачать акт (.txt)</a>
+        </div>
+      </div>
+      <p class="note">Сканирование имитируют кнопки. Акт формируется в браузере и никуда не отправляется.</p>
+    </section>
+
+    <section class="plan" id="api">
+      <h2>Как я бы это реализовал</h2>
+      <div class="step">
+        <h3>Задача склада</h3>
+        <p>Сотрудник видит в коробке три детали и закрывает заявку на три штуки. Но вместо второго фильтра покупатель мог вернуть колодки. Поэтому важно сверять и артикул, и количество. Лишнее поступление нужно зафиксировать отдельно от недостачи.</p>
+      </div>
+      <div class="step">
+        <h3>Первая версия</h3>
+        <p>Я бы подключил USB-сканер к форме на React и TypeScript. Для начала хватит одного склада, одной заявки на посылку и выгрузки акта. Сейчас вместо сканера работают кнопки, а все данные хранятся в памяти страницы.</p>
+      </div>
+      <div class="step">
+        <h3>Повторные сканы</h3>
+        <p>Для каждой единицы товара нужна своя складская этикетка. В MySQL я бы добавил уникальный индекс по паре «посылка и этикетка». Если дважды прочитать одну наклейку, количество не изменится. Второй фильтр с другой наклейкой попадёт в учёт.</p>
+      </div>
+      <details>
+        <summary>Пример API и проверки для PHPUnit</summary>
+        <p>В Symfony я бы сохранял скан по уникальному коду этикетки. Повторный запрос возвращает тот же результат. Для отмены скана подойдёт <code>DELETE</code> по тому же адресу.</p>
+        <pre><code>PUT /api/returns/184/scans/184-01
+
+{
+  "sku": "OF-14",
+  "expected": 2,
+  "received": 1
+}</code></pre>
+        <p>При закрытии приёмки сервер в одной транзакции сверяет количества, сохраняет акт и блокирует новые сканы. При разногласиях менеджер решает, что делать с товаром.</p>
+        <ul>
+          <li>ВЗ-184. Одного фильтра не хватает, комплект колодок поступил без заявки.</li>
+          <li>ВЗ-185. Два разных фильтра одного артикула учтены ровно по одному разу.</li>
+          <li>ВЗ-186. В акте должны быть две недостающие единицы.</li>
+        </ul>
+      </details>
+    </section>
+    <a class="next" href="supply.html">Другой проект <span>Подбор поставщика →</span></a>
+  </main>
+  <footer class="site-footer" data-layout="footer"></footer>
+</body>
+</html>

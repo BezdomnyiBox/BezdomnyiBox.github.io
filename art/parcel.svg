@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 36" shape-rendering="crispEdges">
+  <path fill="#efc460" d="M10 32h45v1H10zm45-4h6v1h-6zM8 16h1v5H8zm-2 2h5v1H6zM57 5h1v5h-1zm-2 2h5v1h-5z"/>
+  <!-- Коробка, лента и этикетка -->
+  <path fill="#271c2a" d="M15 14h2v-2h2v-2h2V8h26v2h2v2h2v2h2v18H15z"/>
+  <path fill="#ffdc8a" d="M18 14h1v-1h2v-2h2v-1h22v1h2v2h2v1h1v1H18z"/>
+  <path fill="#ef913d" d="M17 17h34v13H17z"/>
+  <path fill="#ca6125" d="M17 28h34v2H17zm31-11h3v11h-3z"/>
+  <path fill="#ffb751" d="M17 17h2v10h-2zm2 0h29v1H19z"/>
+  <path fill="#fff7d9" d="M30 10h6v5h-7v-2h1zm-1 7h7v6h-2v-1h-3v1h-2zm-9 4h7v5h-7z"/>
+  <path fill="#532f29" d="M21 22h1v3h-1zm2 0h1v3h-1zm2 0h1v3h-1zM40 23h2v-1h1v1h1v1h-1v3h-2v-3h-1zm5 0h1v-1h1v1h1v1h-1v3h-1v-3h-1z"/>
+  <!-- Стрелка возврата -->
+  <path fill="#192033" d="M23 1h4v3h10v1h4v2h2v2h2v4h-7v-2h-3v-1h-8v4h-4v-2h-2v-2h-2V8h-2V6h2V5h2V3h2z"/>
+  <path fill="#179467" d="M24 3h1v3h12v1h3v1h2v2h1v2h-3v-2h-3V9H25v3h-1v-2h-2V8h-2V7h2V5h2z"/>
+  <path fill="#67e5a8" d="M24 4h1v2h11v1H23V6h1z"/>
+</svg>
