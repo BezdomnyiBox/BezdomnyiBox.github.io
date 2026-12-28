@@ -46,13 +46,13 @@ COLORS = {
             ("ul", [
                 "**HEX и RGB** (`#5b4cf0`, `rgb(91 76 240)`) — привычные, но по числам не понять, светлый цвет или тёмный.",
                 "**HSL** (`hsl(246 85% 62%)`) — оттенок, насыщенность, светлота. Понятнее, но жёлтый и синий с одинаковой «светлотой» выглядят по-разному яркими.",
-                "**OKLCH** (`oklch(57% .2 280)`) — светлота, насыщенность, оттенок, рассчитанные под восприятие глаза. Одинаковая светлота действительно выглядит одинаково — идеально для палитр и тёмной темы. Поддерживается всеми современными браузерами.",
+                "**OKLCH** (`oklch(57% .2 280)`) — светлота, насыщенность, оттенок, рассчитанные под восприятие глаза. При близкой светлоте L оттенки выглядят более однородно, чем в HSL. Фактический контраст текста с фоном измеряйте отдельно. При высокой цветности цвет может выйти за охват экрана. Поддерживается всеми современными браузерами.",
             ]),
             ("code", "css", None, r"""
 :root {
   --accent: #5b4cf0;                       /* HEX */
-  --accent: hsl(246 85% 62%);              /* HSL */
-  --accent: oklch(57% 0.2 280);            /* OKLCH: светлота, насыщенность, оттенок */
+  --example-hsl: hsl(246 85% 62%);              /* HSL */
+  --example-oklch: oklch(57% 0.2 280);            /* OKLCH: светлота, насыщенность, оттенок */
   --accent-soft: color-mix(in oklch, var(--accent) 15%, white);   /* смешивание цветов */
 }
 """),
@@ -163,12 +163,15 @@ MOTION_HEAD = """
     .ease { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; background: var(--tile); border-radius: 16px; padding: 16px 18px; }
     .ease-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px; font: 12px "JetBrains Mono", monospace; color: var(--muted); }
     .ease-track { height: 28px; border-radius: 14px; background: var(--bg); container-type: inline-size; }
-    .ease-dot { width: 20px; height: 20px; margin: 4px; border-radius: 50%; background: var(--accent); animation: ease-move 1.6s infinite alternate var(--e); }
+    .ease-dot { width: 20px; height: 20px; margin: 4px; border-radius: 50%; background: var(--accent); }
+    .ease.play .ease-dot { animation: ease-move 1.6s 2 alternate var(--e); }
+    .ease button { align-self: flex-start; }
+    @media (max-width: 470px) { .ease-row { grid-template-columns: 90px minmax(0, 1fr); } }
     @keyframes ease-move { to { transform: translateX(calc(100cqw - 28px)); } }
     .micro { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
     .micro > div { background: var(--tile); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .micro small { font-size: 13px; color: var(--muted); text-align: center; }
-    .m-press { border: 0; cursor: pointer; padding: 12px 22px; border-radius: 999px; background: var(--accent); color: #fff; font: 500 15px var(--font); transition: transform .1s ease-out, box-shadow .2s; }
+    .m-press { border: 0; cursor: pointer; padding: 12px 22px; border-radius: 999px; background: var(--accent); color: var(--bg); font: 500 15px var(--font); transition: transform .1s ease-out, box-shadow .2s; }
     .m-press:hover { box-shadow: 0 6px 18px rgba(91, 76, 240, .35); }
     .m-press:active { transform: scale(.95); }
     .m-like { border: 0; background: none; cursor: pointer; font-size: 34px; line-height: 1; color: var(--muted); }
@@ -176,7 +179,7 @@ MOTION_HEAD = """
     @keyframes like-pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
     .m-copy { border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; padding: 10px 18px; border-radius: 10px; font: 500 14px var(--font); min-width: 150px; transition: background .2s, color .2s; }
     .m-copy.done { background: #22b07d; color: #fff; border-color: transparent; }
-    @media (prefers-reduced-motion: reduce) { .ease-dot, .m-like.on { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .ease.play .ease-dot, .m-like.on { animation: none; } .ease button { display: none; } .m-press:active { transform: none; } }
   </style>"""
 
 MOTION = {
@@ -207,8 +210,8 @@ MOTION = {
             "Исчезновение делайте **быстрее** появления: убранное пользователю уже не нужно, ждать его незачем.",
         ]),
         ("easing", "Кривые плавности", [
-            "Кривая задаёт, как меняется скорость. В природе ничего не движется с постоянной скоростью, поэтому `linear` выглядит механически:",
-            ("html", '<div class="ease">'
+            "Кривая описывает прогресс анимации во времени. При linear за равные интервалы точка проходит одинаковый путь. Запустите сравнение и посмотрите, какая точка уйдёт вперёд за первые полсекунды.",
+            ("html", '<div class="ease"><button type="button" class="pill">Сравнить кривые</button>'
                      '<div class="ease-row"><span>linear</span><div class="ease-track"><div class="ease-dot" style="--e: linear"></div></div></div>'
                      '<div class="ease-row"><span>ease-in</span><div class="ease-track"><div class="ease-dot" style="--e: ease-in"></div></div></div>'
                      '<div class="ease-row"><span>ease-out</span><div class="ease-track"><div class="ease-dot" style="--e: ease-out"></div></div></div>'
@@ -232,7 +235,7 @@ MOTION = {
 """),
         ]),
         ("perf", "Что анимировать", [
-            "Плавно анимируются только `transform` и `opacity`: браузер двигает уже нарисованный слой на видеокарте. Изменение `width`, `height`, `top`, `margin` заставляет пересчитывать раскладку всей страницы — и анимация дёргается.",
+            "Браузер часто может изменить `transform` и `opacity` на этапе композиции. Изменение размеров и отступов может потребовать пересчёта геометрии и перерисовки. Проверьте оба варианта в Performance на целевом устройстве.",
             ("code", "css", None, r"""
 /* ❌ пересчёт раскладки на каждом кадре */
 .drawer { transition: left .3s; left: -300px; }
@@ -249,11 +252,14 @@ MOTION = {
             ("html", '<div class="micro">'
                      '<div><button class="m-press" type="button">Нажми меня</button><small>Кнопка чуть уменьшается при нажатии</small></div>'
                      '<div><button class="m-like" type="button" aria-pressed="false" aria-label="Нравится">♥</button><small>Лайк «выпрыгивает» с пружиной</small></div>'
-                     '<div><button class="m-copy" type="button">Скопировать</button><small>Кнопка подтверждает действие</small></div>'
+                     '<div><button class="m-copy" type="button">Проверить пример</button><small>Кнопка подтверждает действие</small></div>'
                      "</div>"
                      "<script>"
+                     "const ease = document.querySelector('.ease');"
+                     "ease.querySelector('button').addEventListener('click', () => ease.classList.add('play'));"
+                     "for (const event of ['animationend', 'animationcancel']) ease.addEventListener(event, () => ease.classList.remove('play'));"
                      "document.querySelector('.m-like').addEventListener('click', e => { const b = e.currentTarget; const on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on); });"
-                     "document.querySelector('.m-copy').addEventListener('click', e => { const b = e.currentTarget; b.classList.add('done'); b.textContent = 'Скопировано ✓'; setTimeout(() => { b.classList.remove('done'); b.textContent = 'Скопировать'; }, 1500); });"
+                     "document.querySelector('.m-copy').addEventListener('click', e => { const b = e.currentTarget; b.classList.add('done'); b.textContent = 'Готово ✓'; setTimeout(() => { b.classList.remove('done'); b.textContent = 'Проверить пример'; }, 1500); });"
                      "</script>"),
             ("code", "css", None, r"""
 .button { transition: transform .1s ease-out; }
@@ -277,7 +283,7 @@ MOTION = {
             "Для плавной смены целых экранов есть **View Transitions API**: браузер сам делает плавный переход между старым и новым состоянием страницы.",
             ("code", "javascript", None, r"""
 // Плавно меняем содержимое, если браузер поддерживает API
-if (document.startViewTransition) {
+if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.startViewTransition(() => renderPage(nextPage));
 } else {
   renderPage(nextPage);
@@ -291,7 +297,7 @@ if (document.startViewTransition) {
                 "Много движения одновременно — глаз не понимает, куда смотреть.",
                 "Параллакс и масштабирование при прокрутке у части людей вызывают головокружение и тошноту.",
             ]),
-            "В системах есть настройка «Уменьшить движение». Уважайте её — оставляйте только короткие переходы прозрачности:",
+            "В системах есть настройка «Уменьшить движение». Уважайте её — выключайте декоративное движение. Убедитесь, что логика интерфейса работает и без события animationend.",
             ("code", "css", None, r"""
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -325,7 +331,7 @@ A11Y_HEAD = """
     .focus-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
     .focus-demo > div { background: var(--tile); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
     .focus-demo small { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-    .focus-demo button { border: 0; cursor: pointer; padding: 10px 18px; border-radius: 10px; background: var(--accent); color: #fff; font: 500 14px var(--font); }
+    .focus-demo button { border: 0; cursor: pointer; padding: 10px 18px; border-radius: 10px; background: var(--accent); color: var(--bg); font: 500 14px var(--font); }
     .focus-demo .f-bad:focus { outline: none; }
     .focus-demo .f-good:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   </style>"""
@@ -379,7 +385,7 @@ A11Y = {
 /* Никогда так не делайте */
 *:focus { outline: none; }
 
-/* Фокус только при работе с клавиатуры, а не при клике мышью */
+/* Индикатор, когда браузер считает фокус видимым, например при навигации Tab */
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
@@ -435,7 +441,7 @@ A11Y = {
             ("ul", [
                 "**Без мыши.** Пройдите главный сценарий только клавиатурой: найти товар, добавить в корзину, оформить.",
                 "**Увеличение 200%.** Ничего не должно обрезаться и наезжать.",
-                "**Lighthouse и axe DevTools** — автоматически находят примерно треть проблем: контраст, подписи, alt.",
+                "**Lighthouse и axe DevTools** помогают найти часть проблем с контрастом, подписями и alt. Вручную проверьте смысл подписей и порядок фокуса.",
                 "**Экранная читалка.** NVDA на Windows, VoiceOver на macOS и iPhone, TalkBack на Android — послушайте свой сайт хотя бы пять минут.",
             ]),
             ("tiles", [
@@ -446,7 +452,7 @@ A11Y = {
             ], [
                 "`outline: none` без замены.",
                 "`div` и `span` вместо кнопок и ссылок.",
-                "Кнопка-иконка без `aria-label`.",
+                "Кнопка-иконка без доступного имени. Его можно задать текстом внутри кнопки, aria-label или aria-labelledby.",
                 "Плейсхолдер вместо подписи поля.",
             ]),
         ]),
@@ -466,7 +472,7 @@ STATES_HEAD = """
     .sb.active { background: #3d30b8; transform: scale(.96); }
     .sb.focus { outline: 3px solid #8f83ff; outline-offset: 3px; }
     .sb.disabled { background: #c9cbd2; color: #f4f4f6; }
-    .sb .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: spin .8s linear infinite; }
+    .sb .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: spin .8s linear 4; }
     @keyframes spin { to { transform: rotate(1turn); } }
     .fi { width: 100%; display: flex; flex-direction: column; gap: 4px; font-size: 12px; text-align: left; }
     .fi span { color: var(--muted); }
@@ -478,7 +484,7 @@ STATES_HEAD = """
     .fi.disabled div { background: var(--tile); opacity: .6; }
     .skel { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .skel > div { background: var(--tile); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .skel i { display: block; border-radius: 8px; height: 12px; background: linear-gradient(90deg, var(--line) 25%, var(--bg) 50%, var(--line) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; }
+    .skel i { display: block; border-radius: 8px; height: 12px; background: linear-gradient(90deg, var(--line) 25%, var(--bg) 50%, var(--line) 75%); background-size: 200% 100%; animation: shimmer 1.4s 3 linear; }
     .skel i.img { height: 110px; border-radius: 12px; }
     @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
     .empty { margin-top: 16px; background: var(--tile); border-radius: 18px; padding: 32px 24px; text-align: center; }
@@ -524,11 +530,11 @@ STATES = {
 .button { background: var(--accent); transition: background .15s, transform .1s; }
 .button:hover { background: var(--accent-hover); }
 .button:active { transform: scale(.96); }
-.button:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 3px; }
+.button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .button:disabled { background: var(--disabled); cursor: not-allowed; }
-.button[aria-busy="true"] { pointer-events: none; }   /* защита от двойного нажатия */
+.button[aria-busy="true"] { cursor: progress; } /* только внешний вид */
 """),
-            "Кнопка «Оплатить» в состоянии загрузки должна блокироваться — иначе нетерпеливый пользователь заплатит дважды.",
+            "Атрибут aria-busy сообщает об обновлении. CSS pointer-events влияет только на указатель. В обработчике submit проверяйте флаг отправки и блокируйте кнопку через disabled. На сервере защищайте платёж ключом идемпотентности.",
         ]),
         ("inputs", "Состояния поля ввода", [
             ("html", '<div class="st-grid">'
@@ -671,23 +677,22 @@ TOKENS = {
             ("html", tok_html),
             ("code", "css", "styles.css", r"""
 :root {
-  --bg: #ffffff;
-  --tile: #f2f3f5;
-  --line: #e3e4e8;
-  --text: #1a1a1f;
-  --muted: #6b6f7a;
-  --accent: #5b4cf0;
-  --radius-xl: 32px;
-  --radius-lg: 24px;
+  --bg: #fff;
+  --tile: #f5f5f7;
+  --line: #dedee2;
+  --text: #090909;
+  --muted: #585861;
+  --accent: #4940bd;
+  --radius-xl: 24px;
+  --radius-lg: 16px;
 }
-
 :root[data-theme="dark"] {
-  --bg: #121214;
-  --tile: #1e1f23;
-  --line: #2e2f35;
-  --text: #ececf0;
-  --muted: #9a9ca6;
-  --accent: #8f83ff;
+  --bg: #141416;
+  --tile: #232327;
+  --line: #3a3a40;
+  --text: #f7f7fa;
+  --muted: #b7b7bf;
+  --accent: #bdb1ff;
 }
 """),
         ]),
@@ -713,15 +718,15 @@ TOKENS = {
 """),
         ]),
         ("format", "Токены в JSON и Figma", [
-            "В больших командах токены хранят в JSON в формате **W3C Design Tokens** и генерируют из них CSS, код для iOS и Android. В Figma токены живут в **Variables** — их можно выгрузить и синхронизировать с кодом.",
+            "В больших командах токены хранят в JSON по спецификации **Design Tokens Community Group 2025.10** и генерируют из них CSS, код для iOS и Android. В Figma токены живут в **Variables** — их можно выгрузить и синхронизировать с кодом.",
             ("code", "json", "tokens.json", r"""
 {
   "color": {
-    "accent": { "$value": "#5b4cf0", "$type": "color" },
-    "text":   { "$value": "#1a1a1f", "$type": "color" }
+    "accent": { "$value": {"colorSpace":"srgb","components":[0.357,0.298,0.941]}, "$type": "color" },
+    "text":   { "$value": {"colorSpace":"srgb","components":[0.102,0.102,0.122]}, "$type": "color" }
   },
   "space": {
-    "4": { "$value": "16px", "$type": "dimension" }
+    "4": { "$value": {"value":16,"unit":"px"}, "$type": "dimension" }
   }
 }
 """),

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Очереди в Symfony Messenger — Владимир</title>
+  <meta name="description" content="Соберём шину сообщений в одном файле, затем перенесём обработку заявки в очередь. Разберём падение воркера между отправкой и подтверждением.">
+  <!-- og: создаётся tools/seo.py, не редактируйте вручную -->
+  <link rel="canonical" href="https://bezdomnyibox.github.io/guides/messenger.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Владимир — fullstack-разработчик">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Очереди в Symfony Messenger — Владимир">
+  <meta property="og:description" content="Соберём шину сообщений в одном файле, затем перенесём обработку заявки в очередь. Разберём падение воркера между отправкой и подтверждением.">
+  <meta property="og:url" content="https://bezdomnyibox.github.io/guides/messenger.html">
+  <meta property="og:image" content="https://bezdomnyibox.github.io/og/guides.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Очереди в Symfony Messenger — Владимир">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /og -->
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../theme.js"></script>
+  <script src="../layout.js" data-base="../" data-page="guides" defer></script>
+  <script src="../quiz.js" defer></script>
+  <script src="../vendor/prism.js" defer></script>
+</head>
+<body>
+  <header class="site-header" data-layout="header"></header>
+
+  <main class="wrap">
+    <div class="doc-hero">
+      <div>
+        <div class="crumbs"><a href="../guides.html">Гайды</a> / Symfony · Backend</div>
+        <h1>Очереди в <b>Symfony Messenger</b></h1>
+        <p>Соберём шину сообщений в одном файле, затем перенесём обработку заявки в очередь. Разберём падение воркера между отправкой и подтверждением.</p>
+        <div class="hero-facts"><span>Symfony 7.4 · PHP 8.2+</span><span>5 уроков</span><span>Два режима обработки</span><a class="example-zip" download href="../examples/messenger.zip">Скачать пример (ZIP)</a><a href="#practice">К практике ↓</a></div>
+      </div>
+      <div class="icon i-ts" aria-hidden="true"><img src="../art/icons/mail.svg" alt="" width="20" height="20"></div>
+    </div>
+
+    <div class="guide">
+      <aside class="toc">
+        <p class="toc-title">Содержание</p>
+        <ol><li><a href="#parts">Что происходит после клика</a></li><li><a href="#sync">Запускаем без сервера</a></li><li><a href="#route">Добавляем транспорт Doctrine</a></li><li><a href="#worker">Проверяем очередь по шагам</a></li><li><a href="#retry">Разбираем сбой после отправки</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
+      </aside>
+
+      <div>
+        <section class="lesson" id="parts">
+          <h2><span>01</span>Что происходит после клика</h2>
+          <p>Магазин сохранил заявку №42. Покупатель может сразу увидеть её номер. Подготовка предложения для менеджера займёт ещё несколько секунд. Разделим эти действия и проследим, кто отвечает за каждое.</p>
+          <ul><li><strong>Сообщение</strong> содержит неизменяемые данные задачи. Передадим номер заявки и версию предложения. Полный профиль клиента в очередь не нужен.</li><li><strong>Шина</strong> принимает сообщение через dispatch. Промежуточные обработчики решают, вызвать код здесь или передать данные в транспорт.</li><li><strong>Транспорт</strong> хранит ожидающие задачи. <strong>Воркер</strong> читает их, запускает обработчик и подтверждает успешную обработку.</li></ul>
+          <p>Сначала проверим логику вообще без транспорта. Тогда ошибку в обработчике легко отличить от остановленного воркера.</p>
+        </section>
+        <section class="lesson" id="sync">
+          <h2><span>02</span>Запускаем без сервера</h2>
+          <p>В пустой папке с PHP и Composer выполните команду и сохраните файл рядом с composer.json.</p>
+          <pre><code class="language-bash">composer require "symfony/messenger:^7.4"</code></pre>
+          <pre data-file="demo.php"><code class="language-php">&lt;?php
+declare(strict_types=1);
+
+use Symfony\Component\Messenger\Handler\HandlersLocator;
+use Symfony\Component\Messenger\MessageBus;
+use Symfony\Component\Messenger\Middleware\HandleMessageMiddleware;
+
+require __DIR__ . '/vendor/autoload.php';
+
+final readonly class PrepareOffer
+{
+    public function __construct(public int $id, public int $version) {}
+}
+
+$handle = static function (PrepareOffer $task): void {
+    echo "Предложение {$task-&gt;id}/{$task-&gt;version}", PHP_EOL;
+};
+$handlers = new HandlersLocator([PrepareOffer::class =&gt; [$handle]]);
+$bus = new MessageBus([new HandleMessageMiddleware($handlers)]);
+
+echo "До", PHP_EOL;
+$bus-&gt;dispatch(new PrepareOffer(42, 1));
+echo "После", PHP_EOL;</code></pre>
+          <p>Выполните <code>php demo.php</code>. Получится «До», «Предложение 42/1», «После». Мы зарегистрировали только обработку. Здесь dispatch завершится после вызова функции. Если добавить второй dispatch, функция выполнится ещё раз.</p>
+        </section>
+        <section class="lesson" id="route">
+          <h2><span>03</span>Добавляем транспорт Doctrine</h2>
+          <p>Для этой части нужен отдельный проект Symfony 7.4 с Flex, Doctrine DBAL, доступной учебной базой и автоконфигурацией App. Перенесём классы в src. Установите транспорт командой <code>composer require symfony/messenger symfony/doctrine-messenger</code>.</p>
+          <pre data-file="src/Message/PrepareOffer.php"><code class="language-php">&lt;?php
+namespace App\Message;
+
+final readonly class PrepareOffer
+{
+    public function __construct(public int $id, public int $version) {}
+}</code></pre>
+          <pre data-file="src/MessageHandler/PrepareOfferHandler.php"><code class="language-php">&lt;?php
+namespace App\MessageHandler;
+
+use App\Message\PrepareOffer;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+
+#[AsMessageHandler]
+final class PrepareOfferHandler
+{
+    public function __construct(private LoggerInterface $logger) {}
+
+    public function __invoke(PrepareOffer $task): void
+    {
+        $this-&gt;logger-&gt;info('Заявка {id}, версия {v}', [
+            'id' =&gt; $task-&gt;id, 'v' =&gt; $task-&gt;version,
+        ]);
+    }
+}</code></pre>
+          <p>В учебном обработчике оставляем только запись в лог. Следующий фрагмент объедините с существующей секцией framework.messenger. Для неудачных задач выделим отдельное имя очереди, даже если база одна.</p>
+          <pre data-file="config/packages/messenger.yaml"><code class="language-yaml">framework:
+    messenger:
+        failure_transport: failed
+        transports:
+            offers:
+                dsn: 'doctrine://default?queue_name=offers'
+                retry_strategy:
+                    max_retries: 2
+                    delay: 1000
+                    multiplier: 2
+                    jitter: 0
+            failed: 'doctrine://default?queue_name=failed'
+        routing:
+            'App\Message\PrepareOffer': offers</code></pre>
+          <p>Проверьте регистрацию через <code>php bin/console debug:messenger</code>. В учебной базе создайте таблицу командой <code>php bin/console messenger:setup-transports</code>. В продакшене согласуйте создание таблицы с миграциями.</p>
+        </section>
+        <section class="lesson" id="worker">
+          <h2><span>04</span>Проверяем очередь по шагам</h2>
+          <p>Добавьте консольную команду для отправки одной задачи. Для повторного запуска используйте ту же тестовую заявку.</p>
+          <pre data-file="src/Command/QueueOfferCommand.php"><code class="language-php">&lt;?php
+namespace App\Command;
+
+use App\Message\PrepareOffer;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
+
+#[AsCommand(name: 'app:queue-offer')]
+final class QueueOfferCommand extends Command
+{
+    public function __construct(private MessageBusInterface $bus)
+    {
+        parent::__construct();
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $this-&gt;bus-&gt;dispatch(new PrepareOffer(42, 1));
+        return Command::SUCCESS;
+    }
+}</code></pre>
+          <pre data-file="При остановленных фоновых воркерах"><code class="language-bash">php bin/console app:queue-offer
+php bin/console messenger:stats offers
+php bin/console messenger:consume offers --limit=1 --time-limit=15 -vv
+php bin/console messenger:stats offers</code></pre>
+          <p>В исходно пустой очереди счётчик сначала покажет одну задачу, после успешного запуска воркера — ноль. Если обработчик сработал сразу, проверьте имя класса в routing. Если задача осталась, сверьте название транспорта и окружение воркера.</p>
+        </section>
+        <section class="lesson" id="retry">
+          <h2><span>05</span>Разбираем сбой после отправки</h2>
+          <p>Представьте, что внешняя CRM уже приняла заявку, а процесс завершился до подтверждения сообщения. Транспорт вправе выдать его повторно. Даже в очереди без настроенных повторов это возможно.</p>
+          <p>Для одной версии заявки задайте ключ <code>offer:42:1</code>. При повторе отправляйте его же в CRM, если её API поддерживает идемпотентность. Версии 2 соответствует другой ключ. Локальная отметка после HTTP-вызова оставляет окно между двумя системами.</p>
+          <p>Для записи в свою базу можно выполнить полезное изменение и вставку уникального ключа в одной транзакции. Для согласования записи заказа и публикации задачи применяют transactional outbox. Отдельный процесс публикует сохранённые события, а потребитель допускает повтор.</p>
+          <p>Временная ошибка в нашем примере даёт ещё две попытки примерно через 1 и 2 секунды после очередного сбоя. Проверьте <code>php bin/console messenger:failed:show</code>, устраните причину и повторите конкретное сообщение по его идентификатору. Для проверки используйте только учебные данные.</p>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>CRM приняла предложение 42 версии 1, но процесс завершился до подтверждения сообщения. Выберите ключи для повтора и для новой версии 2.</p>
+            <details><summary>Подсказка</summary><p>Повтор меняет номер попытки, а бизнес-операция остаётся прежней.</p></details>
+            <details><summary>Разбор решения</summary><p>Повтор использует offer:42:1. Новая версия получает offer:42:2. При поддержке ключа CRM вернёт исходный результат повтора. Без такого контракта сначала сверяйте уже созданную запись по внешнему идентификатору.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="2">
+              <legend>1. В каком порядке напечатает сообщения demo.php?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Только До и После</span></label><label><input type="radio" name="q1" value="1" required><span>До → После → Предложение 42/1</span></label><label><input type="radio" name="q1" value="2" required><span>До → Предложение 42/1 → После</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>До → Предложение 42/1 → После</strong></p><p>Шина содержит только HandleMessageMiddleware. Обработчик выполнится синхронно.</p>
+                <a href="#sync">Повторить раздел «Запускаем без сервера»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>2. Задачи копятся в offers, а работает только воркер failed. Что проверить?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Какой транспорт читает воркер</span></label><label><input type="radio" name="q2" value="1" required><span>Размер окна терминала</span></label><label><input type="radio" name="q2" value="2" required><span>Название переменной в конструкторе команды</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Какой транспорт читает воркер</strong></p><p>Воркер читает указанный транспорт. Для этой задачи нужен messenger:consume offers.</p>
+                <a href="#worker">Повторить раздел «Проверяем очередь по шагам»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>3. Сколько всего попыток при max_retries равном двум и постоянном сбое обработчика?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Две с учётом первой</span></label><label><input type="radio" name="q3" value="1" required><span>Три с учётом первой</span></label><label><input type="radio" name="q3" value="2" required><span>Одна</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Три с учётом первой</strong></p><p>К исходному вызову добавятся два повтора, затем задача попадёт в настроенный failure transport.</p>
+                <a href="#retry">Повторить раздел «Разбираем сбой после отправки»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
+        </section>
+        <section class="lesson" id="next">
+          <h2>Что дальше</h2>
+          <p>Замените логирование записью в учебную таблицу с уникальным ключом из id и версии. Повторите одну задачу дважды и сравните количество строк.</p>
+          <div class="next-steps"><a class="pill" href="../guides.html">Все гайды</a><a class="pill ghost" href="symfony-patterns.html#command">Паттерн Command</a><a class="pill ghost" href="https://symfony.com/doc/7.4/messenger.html" target="_blank" rel="noopener">Документация Messenger ↗</a></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" data-layout="footer"></footer>
+</body>
+</html>

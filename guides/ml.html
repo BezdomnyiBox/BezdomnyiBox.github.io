@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
 </head>
 <body>
@@ -40,15 +41,15 @@
         <div class="crumbs"><a href="../guides.html">Гайды</a> / Data · ML</div>
         <h1>Машинное обучение <b>для разработчика</b></h1>
         <p>Как обучаются модели, первая модель на scikit-learn, метрики, переобучение, компьютерное зрение и как встроить модель в веб-сервис.</p>
-        <div class="hero-facts"><span>Python · scikit-learn</span><span>8 уроков</span><span>~25 минут</span></div>
+        <div class="hero-facts"><span>Python · scikit-learn</span><span>8 уроков</span><span>~25 минут</span><a class="example-zip" download href="../examples/ml.zip">Скачать пример (ZIP)</a><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-ml">ML</div>
+      <div class="icon i-ml" aria-hidden="true"><img src="../art/icons/chip.svg" alt="" width="20" height="20"></div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#basics">Что такое машинное обучение</a></li><li><a href="#data">Данные и разбиение</a></li><li><a href="#model">Первая модель</a></li><li><a href="#metrics">Метрики качества</a></li><li><a href="#overfitting">Переобучение и кросс-валидация</a></li><li><a href="#cv">Компьютерное зрение и нейросети</a></li><li><a href="#deploy">Модель в веб-сервисе</a></li><li><a href="#process">Как устроен ML-проект</a></li></ol>
+        <ol><li><a href="#basics">Что такое машинное обучение</a></li><li><a href="#data">Данные и разбиение</a></li><li><a href="#model">Первая модель</a></li><li><a href="#metrics">Метрики качества</a></li><li><a href="#overfitting">Переобучение и кросс-валидация</a></li><li><a href="#cv">Компьютерное зрение и нейросети</a></li><li><a href="#deploy">Модель в веб-сервисе</a></li><li><a href="#process">Как устроен ML-проект</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -59,6 +60,20 @@
         </section>
         <section class="lesson" id="data">
           <h2><span>02</span>Данные и разбиение</h2>
+          <p>Создайте виртуальное окружение и установите <code>python -m pip install pandas scikit-learn joblib fastapi uvicorn</code>. Сначала подготовим 200 вымышленных наблюдений. Метка зависит от давности прошлого заказа с добавлением случайности. Пример нужен для проверки кода, его метрики ничего не говорят о реальных покупателях.</p>
+          <pre data-file="sample.py"><code class="language-python">import csv
+from random import Random
+
+rng = Random(42)
+with open("orders.csv", "w", newline="", encoding="utf-8") as file:
+    rows = csv.writer(file)
+    rows.writerow(["total", "items_count", "days_since_last_order", "city", "will_reorder"])
+    for _ in range(200):
+        days = rng.randint(1, 120)
+        repeat = int(rng.random() &lt; (0.7 if days &lt; 40 else 0.15))
+        rows.writerow([rng.randint(300, 8000), rng.randint(1, 6), days,
+                       rng.choice(["Омск", "Пермь"]), repeat])</code></pre>
+          <p>Запустите <code>python sample.py</code> в отдельной учебной папке. Скрипт создаёт или заменяет файл orders.csv. Следующие блоки составляют train.py. Пример с YOLO независимый.</p>
           <pre><code class="language-python">import pandas as pd
 from sklearn.model_selection import train_test_split
 
@@ -73,7 +88,7 @@ y = df["will_reorder"]    # 1 — сделал повторный заказ, 0 
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
 )</code></pre>
-          <p>Тестовую выборку откладывают <strong>до</strong> обучения и используют один раз — для честной оценки. Модель, проверенная на тех же данных, на которых училась, всегда выглядит лучше, чем есть.</p>
+          <p>Тестовую выборку откладывают <strong>до</strong> обучения и используют один раз — для честной оценки. Случайное разбиение здесь предполагает независимые записи без пропусков. При повторных заказах одного клиента разделяйте по клиенту, для прогноза будущего используйте временную границу. Признаки считайте только на дату прогноза. У каждой записи должно пройти полное окно наблюдения, например 30 дней.</p>
         </section>
         <section class="lesson" id="model">
           <h2><span>03</span>Первая модель</h2>
@@ -103,7 +118,8 @@ probabilities = model.predict_proba(X_test)[:, 1]   # вероятность к�
 
 print(confusion_matrix(y_test, predictions))
 print(classification_report(y_test, predictions))</code></pre>
-          <ul><li><strong>Accuracy</strong> — доля верных ответов. Обманчива при дисбалансе: если повторно заказывают 5%, модель «никто не закажет» получит 95%.</li><li><strong>Precision</strong> — из тех, кого модель назвала «закажет», сколько действительно заказали.</li><li><strong>Recall</strong> — из всех, кто заказал, скольких модель нашла.</li><li><strong>F1</strong> — баланс precision и recall.</li><li>Для регрессии: <strong>MAE</strong> (средняя ошибка в единицах цели) и <strong>RMSE</strong> (сильнее штрафует за большие ошибки).</li></ul>
+          <p>Матрица при порядке классов 0, 1 устроена так. В верхней строке находятся верные отказы и ложные срабатывания, в нижней — пропуски и найденные повторы. Сумма четырёх ячеек должна равняться 40. Например, при матрице [[25, 2], [6, 7]] модель нашла 7 из 13 повторных покупателей, ещё 2 отнесла к ним ошибочно. У класса 1 precision равен 7/9, recall равен 7/13. Если хотите сравнивать модели, отложите этот запуск до завершения кросс-валидации на обучающих данных.</p>
+          <ul><li><strong>Accuracy</strong> — доля верных ответов. Обманчива при дисбалансе: если повторно заказывают 5%, модель «никто не закажет» получит 95%.</li><li><strong>Precision</strong> — из тех, кого модель назвала «закажет», сколько действительно заказали.</li><li><strong>Recall</strong> — из всех, кто заказал, скольких модель нашла.</li><li><strong>F1</strong> — гармоническое среднее precision и recall. Для ненулевой суммы это <code>2 × precision × recall / (precision + recall)</code>.</li><li>Для регрессии: <strong>MAE</strong> (средняя абсолютная ошибка в единицах цели) и <strong>RMSE</strong> (сильнее штрафует за большие ошибки).</li></ul>
         </section>
         <section class="lesson" id="overfitting">
           <h2><span>05</span>Переобучение и кросс-валидация</h2>
@@ -118,44 +134,44 @@ forest = Pipeline([
 
 scores = cross_val_score(forest, X_train, y_train, cv=5, scoring="f1")
 print(scores.mean(), scores.std())   # средний F1 и разброс по 5 разбиениям</code></pre>
-          <p>Кросс-валидация обучает модель 5 раз на разных частях данных, и оценка получается устойчивее, чем на одном разбиении. С переобучением борются простыми моделями, ограничением глубины, регуляризацией и бóльшим объёмом данных.</p>
+          <p>В этом примере кросс-валидация обучает модель 5 раз на разных частях данных, и оценка получается устойчивее, чем на одном разбиении. С переобучением борются простыми моделями, ограничением глубины, регуляризацией и бóльшим объёмом данных.</p>
         </section>
         <section class="lesson" id="cv">
           <h2><span>06</span>Компьютерное зрение и нейросети</h2>
-          <p>Для изображений, текста и звука используют нейросети. Обычно их не обучают с нуля, а берут <strong>предобученную</strong> модель и дообучают на своих данных.</p>
+          <p>Для этого отдельного примера потребуются пакет ultralytics, фотография parts_photo.jpg и размеченный набор для обучения. Исходная модель YOLO знает общие классы объектов. Для артикулов автозапчастей нужны своя разметка и проверка качества. Для изображений, текста и звука используют нейросети. Обычно их не обучают с нуля, а берут <strong>предобученную</strong> модель и дообучают на своих данных.</p>
           <pre><code class="language-python">from ultralytics import YOLO
 
-model = YOLO("yolov8n.pt")           # предобученная модель детекции
-results = model("parts_photo.jpg")    # найти объекты на фото
+detector = YOLO("yolov8n.pt")           # предобученная модель детекции
+results = detector("parts_photo.jpg")    # найти объекты на фото
 
 for box in results[0].boxes:
-    name = results[0].names[int(box.cls)]
-    print(name, float(box.conf), box.xyxy.tolist())
+    name = results[0].names[int(box.cls.item())]
+    print(name, float(box.conf.item()), box.xyxy.tolist())
 
 # Дообучение на своих классах (описание датасета — в data.yaml)
-model.train(data="data.yaml", epochs=50, imgsz=640)</code></pre>
+detector.train(data="data.yaml", epochs=50, imgsz=640)</code></pre>
           <ul><li><strong>Детекция</strong> — где на картинке объекты (рамки). <strong>Классификация</strong> — что изображено. <strong>Сегментация</strong> — точные контуры.</li><li>Инструменты: <strong>PyTorch</strong> для своих моделей, <strong>Ultralytics YOLO</strong> для детекции, <strong>OpenCV</strong> для обработки изображений.</li></ul>
         </section>
         <section class="lesson" id="deploy">
           <h2><span>07</span>Модель в веб-сервисе</h2>
-          <p>Обученную модель сохраняют в файл и загружают в API один раз при старте.</p>
+          <p>Вернёмся к прогнозу повторных заказов. Сохраните обученный Pipeline с логистической регрессией вместе с преобразованиями. В API используйте те же версии библиотек и Pydantic 2. Загружайте только собственные доверенные файлы joblib, поскольку при загрузке возможен запуск кода.</p>
           <pre data-file="train.py"><code class="language-python">import joblib
 
 joblib.dump(model, "reorder_model.joblib")</code></pre>
           <pre data-file="app/main.py"><code class="language-python">import joblib
 import pandas as pd
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 app = FastAPI()
 model = joblib.load("reorder_model.joblib")   # загружаем один раз при старте
 
 
 class Customer(BaseModel):
-    total: float
-    items_count: int
-    days_since_last_order: int
-    city: str
+    total: float = Field(ge=0, allow_inf_nan=False)
+    items_count: int = Field(gt=0)
+    days_since_last_order: int = Field(ge=0)
+    city: str = Field(min_length=1)
 
 
 @app.post("/predict")
@@ -165,8 +181,53 @@ def predict(customer: Customer):
         </section>
         <section class="lesson" id="process">
           <h2><span>08</span>Как устроен ML-проект</h2>
+          <p>После <code>python train.py</code> запустите <code>python -m uvicorn app.main:app</code> из той же папки. В <code>http://127.0.0.1:8000/docs</code> отправьте на /predict учебный объект. Значение reorder_probability должно быть между 0 и 1. Замените items_count на 0 и проверьте ответ 422.</p>
+          <pre data-file="Тело POST /predict"><code class="language-json">{"total": 1490, "items_count": 1, "days_since_last_order": 15, "city": "Омск"}</code></pre>
           <ul><li><strong>Постановка:</strong> что предсказываем и какая метрика важна бизнесу.</li><li><strong>Данные:</strong> сбор, очистка, пропуски, выбросы.</li><li><strong>Бейзлайн:</strong> простая модель или даже правило «как в прошлом месяце» — точка отсчёта.</li><li><strong>Итерации:</strong> признаки, модели, подбор параметров — каждый шаг сравнивается с бейзлайном.</li><li><strong>Внедрение и мониторинг:</strong> данные со временем меняются, качество модели нужно отслеживать.</li></ul>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Тестовая выборка откладывается до обучения и используется один раз.</li><li>Подготовка данных — внутри <code>Pipeline</code>.</li><li>Метрика выбирается под задачу; accuracy подходит не всегда.</li><li>Начинайте с простого бейзлайна.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Утечка данных: признак, который «знает» ответ (например, дата повторного заказа).</li><li>Масштабирование на всех данных до разбиения на train и test.</li><li>Accuracy на несбалансированных классах.</li><li>Сразу нейросеть там, где хватит логистической регрессии.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>В выборке из 100 покупателей 10 вернулись. Модель выбрала 8 человек, из них вернулись 6. Посчитайте precision, recall и число пропущенных возвратов.</p>
+            <details><summary>Подсказка</summary><p>Знаменатель precision — число выбранных моделью, знаменатель recall — все реальные положительные примеры.</p></details>
+            <details><summary>Разбор решения</summary><p>Precision равен 6/8 = 75%, recall равен 6/10 = 60%. Пропущено 4 покупателя. Если важнее найти всех возвращающихся, сравните полноту при разных порогах на валидационных данных.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="1">
+              <legend>1. Как оценить прогноз для заказов следующего месяца?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Смешать даты и проверить на обучающих строках</span></label><label><input type="radio" name="q1" value="1" required><span>Обучиться на прошлом и проверить на более позднем периоде</span></label><label><input type="radio" name="q1" value="2" required><span>Добавить дату следующей покупки в признаки</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Обучиться на прошлом и проверить на более позднем периоде</strong></p><p>Временная граница имитирует внедрение. Любой признак должен быть известен на момент прогноза.</p>
+                <a href="#data">Повторить раздел «Данные и разбиение»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>2. Где обучить StandardScaler при кросс-валидации?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Заранее на всей таблице</span></label><label><input type="radio" name="q2" value="1" required><span>Только на тесте</span></label><label><input type="radio" name="q2" value="2" required><span>В Pipeline на обучающей части каждого разбиения</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>В Pipeline на обучающей части каждого разбиения</strong></p><p>Иначе статистика проверочных строк повлияет на обучение.</p>
+                <a href="#model">Повторить раздел «Первая модель»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>3. Из 100 покупателей вернулось пять. Модель всегда говорит «нет». Какова полнота для вернувшихся?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>0%</span></label><label><input type="radio" name="q3" value="1" required><span>95%</span></label><label><input type="radio" name="q3" value="2" required><span>5%</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>0%</strong></p><p>Модель упустила все пять положительных примеров. 95% здесь означает долю правильных ответов по всем классам.</p>
+                <a href="#metrics">Повторить раздел «Метрики качества»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

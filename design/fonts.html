@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="design" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
   <link rel="stylesheet" href="../fonts/samples.css">
   <style>
@@ -58,15 +59,15 @@
         <div class="crumbs"><a href="../design.html">Дизайн</a> / Типографика</div>
         <h1>Шрифты <b>и типографика</b></h1>
         <p>Как выбрать шрифт с кириллицей, собрать пару, настроить размеры и интервалы и правильно подключить веб-шрифты.</p>
-        <div class="hero-facts"><span>8 уроков</span><span>~15 минут</span><span>Google Fonts</span></div>
+        <div class="hero-facts"><span>8 уроков</span><span>~15 минут</span><span>Google Fonts</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-css">Aa</div>
+      <div class="icon i-css" aria-hidden="true">Aa</div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#kinds">Виды шрифтов</a></li><li><a href="#choose">Как выбрать шрифт</a></li><li><a href="#pairs">Пары шрифтов</a></li><li><a href="#scale">Размеры и модульная шкала</a></li><li><a href="#spacing">Интерлиньяж, длина строки и трекинг</a></li><li><a href="#hierarchy">Типографическая иерархия</a></li><li><a href="#loading">Подключение веб-шрифтов</a></li><li><a href="#rules">Шпаргалка</a></li></ol>
+        <ol><li><a href="#kinds">Виды шрифтов</a></li><li><a href="#choose">Как выбрать шрифт</a></li><li><a href="#pairs">Пары шрифтов</a></li><li><a href="#scale">Размеры и модульная шкала</a></li><li><a href="#spacing">Интерлиньяж, длина строки и трекинг</a></li><li><a href="#hierarchy">Типографическая иерархия</a></li><li><a href="#loading">Подключение веб-шрифтов</a></li><li><a href="#rules">Шпаргалка</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -88,7 +89,7 @@
         </section>
         <section class="lesson" id="pairs">
           <h2><span>03</span>Пары шрифтов</h2>
-          <p>Правило: <strong>не больше двух гарнитур</strong> на сайте. Пара работает, когда шрифты контрастны по роли, а не спорят друг с другом.</p>
+          <p>Для первого макета начните с одной или двух гарнитур. Это ориентир, количество зависит от задачи. Пара работает, когда шрифты контрастны по роли, а не спорят друг с другом.</p>
           <div class="font-grid">
             <div class="font-card pair-card"><span>Акцидентный + гротеск</span><h5 style="font-family: Unbounded, sans-serif">Запчасти за 2 часа</h5><p style="font-family: Onest, sans-serif">Заголовок с характером, текст спокойный и читаемый. Подходит для лендингов.</p></div>
             <div class="font-card pair-card"><span>Антиква + гротеск</span><h5 style="font-family: 'PT Serif', serif">История одного заказа</h5><p style="font-family: 'PT Sans', sans-serif">Классическое сочетание для блогов и медиа: заголовок солидный, текст лёгкий.</p></div>
@@ -141,7 +142,7 @@ article { max-width: 65ch; }</code></pre>
 &lt;link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&amp;display=swap"&gt;
   &lt;link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&amp;display=swap" media="print" onload="this.media='all'"&gt;
   &lt;noscript&gt;&lt;link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&amp;display=swap"&gt;&lt;/noscript&gt;</code></pre>
-          <p>Для продакшена шрифт лучше хранить у себя — так быстрее и не зависит от внешнего сервиса:</p>
+          <p>Локальное подключение убирает запрос к стороннему серверу. Проверьте право на размещение веб-шрифта, поддержку кириллицы и диапазон начертаний в самом файле.</p>
           <pre data-file="fonts.css"><code class="language-css">@font-face {
   font-family: 'Onest';
   src: url('/fonts/onest-variable.woff2') format('woff2');
@@ -156,6 +157,49 @@ body {
         <section class="lesson" id="rules">
           <h2><span>08</span>Шпаргалка</h2>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Одна-две гарнитуры на весь сайт.</li><li>Размеры — из шкалы, а не «на глаз».</li><li>Текст 16–18 px, интерлиньяж 1,5–1,7, строка до 75 знаков.</li><li>Всегда проверяйте кириллицу и нужные начертания.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Три-четыре разных шрифта на одной странице.</li><li>Декоративный или рукописный шрифт в длинном тексте.</li><li>Серый текст на сером фоне — низкий контраст.</li><li>Текст во всю ширину широкого экрана.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>В карточке товара меняется цена, и последняя цифра постоянно сдвигается. Сравните строки «1 111 ₽» и «8 888 ₽» при одинаковом размере. Как сохранить положение столбца?</p>
+            <details><summary>Подсказка</summary><p>Включите табличные цифры и проверьте поддержку функции конкретным шрифтом.</p></details>
+            <details><summary>Разбор решения</summary><p>Задайте <code>font-variant-numeric: tabular-nums</code> и выровняйте числа по правому краю. Если шрифт не содержит табличных цифр, подберите другой для столбца. Проверьте также знак рубля, неразрывный пробел и кириллицу.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="0">
+              <legend>1. Как показать запасную гарнитуру, пока загружается файл?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>font-display: swap</span></label><label><input type="radio" name="q1" value="1" required><span>font-style: italic</span></label><label><input type="radio" name="q1" value="2" required><span>letter-spacing: 0</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>font-display: swap</strong></p><p>swap разрешает быстро показать запасную гарнитуру и заменить её после загрузки. Разные метрики могут сдвинуть строки.</p>
+                <a href="#loading">Повторить раздел «Подключение веб-шрифтов»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>2. Латиница выглядит правильно, а кириллица отличается. Что проверить первым?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Цвет фона</span></label><label><input type="radio" name="q2" value="1" required><span>Скругление карточки</span></label><label><input type="radio" name="q2" value="2" required><span>Набор символов и фактически отрисованный шрифт</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Набор символов и фактически отрисованный шрифт</strong></p><p>Браузер подставит другую гарнитуру для отсутствующих символов. Список отрисованных шрифтов доступен в DevTools.</p>
+                <a href="#choose">Повторить раздел «Как выбрать шрифт»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>3. Что ограничивает крайние значения в clamp(1rem, 3vw, 2rem)?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Первый и последний аргументы</span></label><label><input type="radio" name="q3" value="1" required><span>Только 3vw</span></label><label><input type="radio" name="q3" value="2" required><span>Гарнитура</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Первый и последний аргументы</strong></p><p>Первое значение задаёт минимум, третье максимум. Между ними размер следует предпочтительному значению.</p>
+                <a href="#scale">Повторить раздел «Размеры и модульная шкала»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

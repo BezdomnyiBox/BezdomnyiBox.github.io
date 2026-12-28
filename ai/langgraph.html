@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LangGraph и подтверждение заказа — Владимир</title>
+  <meta name="description" content="Соберём граф для подбора щёток. Покупатель увидит предложение и решит, нужна ли заявка. Неизвестный кузов отправит диалог на ручную проверку.">
+  <!-- og: создаётся tools/seo.py, не редактируйте вручную -->
+  <link rel="canonical" href="https://bezdomnyibox.github.io/ai/langgraph.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Владимир — fullstack-разработчик">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="LangGraph и подтверждение заказа — Владимир">
+  <meta property="og:description" content="Соберём граф для подбора щёток. Покупатель увидит предложение и решит, нужна ли заявка. Неизвестный кузов отправит диалог на ручную проверку.">
+  <meta property="og:url" content="https://bezdomnyibox.github.io/ai/langgraph.html">
+  <meta property="og:image" content="https://bezdomnyibox.github.io/og/ai.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="LangGraph и подтверждение заказа — Владимир">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /og -->
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../theme.js"></script>
+  <script src="../layout.js" data-base="../" data-page="ai" defer></script>
+  <script src="../quiz.js" defer></script>
+  <script src="../vendor/prism.js" defer></script>
+</head>
+<body>
+  <header class="site-header" data-layout="header"></header>
+
+  <main class="wrap">
+    <div class="doc-hero">
+      <div>
+        <div class="crumbs"><a href="../ai.html">AI и LLM</a> / Python · LangChain</div>
+        <h1>LangGraph <b>и подтверждение заказа</b></h1>
+        <p>Соберём граф для подбора щёток. Покупатель увидит предложение и решит, нужна ли заявка. Неизвестный кузов отправит диалог на ручную проверку.</p>
+        <div class="hero-facts"><span>Python 3.12 · LangGraph 1.x</span><span>5 уроков</span><span>Без API-ключа</span><a class="example-zip" download href="../examples/langgraph.zip">Скачать пример (ZIP)</a><a href="#practice">К практике ↓</a></div>
+      </div>
+      <div class="icon i-react" aria-hidden="true"><img src="../art/icons/graph.svg" alt="" width="20" height="20"></div>
+    </div>
+
+    <div class="guide">
+      <aside class="toc">
+        <p class="toc-title">Содержание</p>
+        <ol><li><a href="#route">Рисуем три исхода на бумаге</a></li><li><a href="#state">Описываем состояние и каталог</a></li><li><a href="#interrupt">Останавливаемся до решения</a></li><li><a href="#resume">Возобновляем тот же диалог</a></li><li><a href="#cases">Проверяем отказ и неизвестный кузов</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
+      </aside>
+
+      <div>
+        <section class="lesson" id="route">
+          <h2><span>01</span>Рисуем три исхода на бумаге</h2>
+          <p>По запросу «Дворники на Corolla» нельзя обещать совместимость. В учебной задаче у нас одна модель и два кузова. Каталог вымышлен. Для реальной продажи понадобится проверка модификации и крепления по данным поставщика.</p>
+          <ul><li>Если кузов известен, найдём предложение и остановимся до ответа покупателя.</li><li>Если покупатель подтвердил цену, подготовим черновик. Если передумал, вернём отмену.</li><li>Для отсутствующего варианта вернём задачу специалисту без цены и артикула.</li></ul>
+          <p>Инструмент LangChain читает данные. LangGraph отвечает за порядок шагов и точку остановки. Здесь достаточно словаря и точного сравнения. Модель может понадобиться раньше, при разборе свободного текста.</p>
+        </section>
+        <section class="lesson" id="state">
+          <h2><span>02</span>Описываем состояние и каталог</h2>
+          <p>Понадобятся Python 3.12 и чистое виртуальное окружение. В Windows запустите <code>py -3.12 -m venv .venv</code> и <code>.venv\Scripts\activate.bat</code> в cmd. В Linux или macOS выполните <code>python3.12 -m venv .venv</code> и <code>source .venv/bin/activate</code>.</p>
+          <pre><code class="language-bash">python -m pip install "langgraph&gt;=1,&lt;2" "langchain&gt;=1,&lt;2"</code></pre>
+          <p>Дальше все блоки Python идут в один файл order.py по порядку. TypedDict описывает поля для анализатора типов. Проверку внешнего ввода выполняет приложение.</p>
+          <pre data-file="order.py · 1/4"><code class="language-python">from typing import TypedDict
+from langchain.tools import tool
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import START, END, StateGraph
+from langgraph.types import Command, interrupt
+
+class State(TypedDict, total=False):
+    body: str
+    offer: str | None
+    status: str
+
+@tool
+def lookup(body: str) -&gt; str | None:
+    """Найти учебное предложение по кузову."""
+    return {"седан": "DM-14 · 1490 ₽",
+            "хэтчбек": "DM-31 · 1890 ₽"}.get(body)
+
+def search(state: State) -&gt; State:
+    offer = lookup.invoke({"body": state["body"].strip().lower()})
+    return {"offer": offer, "status": "ожидает ответа" if offer else "к специалисту"}</code></pre>
+          <p>Функция search возвращает только изменения. Поле body остаётся в состоянии. Результат None нужен, чтобы при отсутствии товара граф завершился без показа неподтверждённой цены.</p>
+        </section>
+        <section class="lesson" id="interrupt">
+          <h2><span>03</span>Останавливаемся до решения</h2>
+          <pre data-file="order.py · 2/4"><code class="language-python">def confirm(state: State) -&gt; State:
+    answer = interrupt({"offer": state["offer"], "question": "Создать заявку?"})
+    if type(answer) is not bool:
+        raise ValueError("Ожидается True или False")
+    return {"status": "черновик" if answer else "отмена"}
+
+builder = StateGraph(State)
+builder.add_node("search", search)
+builder.add_node("confirm", confirm)
+builder.add_edge(START, "search")
+builder.add_conditional_edges(
+    "search", lambda state: "confirm" if state["offer"] else END
+)
+builder.add_edge("confirm", END)
+graph = builder.compile(checkpointer=InMemorySaver())</code></pre>
+          <p>При вызове interrupt граф сохраняет контрольную точку и возвращает вопрос вызывающей стороне. После продолжения узел confirm запустится с начала. Строки перед interrupt выполнятся повторно, поэтому оставьте там лишь безопасные вычисления.</p>
+        </section>
+        <section class="lesson" id="resume">
+          <h2><span>04</span>Возобновляем тот же диалог</h2>
+          <pre data-file="order.py · 3/4"><code class="language-python">cfg = {"configurable": {"thread_id": "demo-42"}}
+paused = graph.invoke({"body": "Седан"}, config=cfg)
+question = paused["__interrupt__"][0].value
+print(question["offer"], question["question"])
+
+# В приложении здесь ждём отдельное нажатие покупателя.
+result = graph.invoke(Command(resume=True), config=cfg)
+print(result["status"])
+assert result["status"] == "черновик"</code></pre>
+          <p>Выполните <code>python order.py</code>. Ожидаются строки «DM-14 · 1490 ₽ Создать заявку?» и «черновик». Обе операции используют один thread_id и один экземпляр графа. Временное хранилище исчезнет при остановке процесса.</p>
+          <p>Значение True здесь имитирует подтверждение. Сервер должен проверить, кому принадлежит диалог и какая версия предложения показана. Не используйте bool от произвольной строки. Даже непустая строка «нет» в Python истинна.</p>
+        </section>
+        <section class="lesson" id="cases">
+          <h2><span>05</span>Проверяем отказ и неизвестный кузов</h2>
+          <pre data-file="order.py · 4/4"><code class="language-python">other = {"configurable": {"thread_id": "demo-43"}}
+pending = graph.invoke({"body": "хэтчбек"}, config=other)
+assert pending["__interrupt__"][0].value["offer"].startswith("DM-31")
+cancelled = graph.invoke(Command(resume=False), config=other)
+assert cancelled["status"] == "отмена"
+
+manual = graph.invoke(
+    {"body": "не знаю"}, config={"configurable": {"thread_id": "demo-44"}}
+)
+assert manual["status"] == "к специалисту"
+assert manual["offer"] is None and not manual.get("__interrupt__")
+print("Все три сценария прошли")</code></pre>
+          <p>Снова запустите файл. Если нет последней строки, найдите первое неудачное утверждение. При неожиданном артикуле проверьте словарь, при отсутствии вопроса проверьте переход из search.</p>
+          <p>Для реального чата нужны долговременное хранилище, срок действия предложения и повторная сверка цены перед записью. Если цена изменилась, покажите новое предложение и запросите подтверждение заново. В демонстрации никаких записей в CRM нет.</p>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Добавьте в каталог универсал с учебным кодом DM-52. Проверьте отказ от этого предложения в новом диалоге. Должны ли измениться три предыдущих сценария?</p>
+            <details><summary>Подсказка</summary><p>Добавьте запись в словарь, выделите отдельный thread_id и проверьте вопрос до продолжения.</p></details>
+            <details><summary>Разбор решения</summary><p>Добавьте <code>'универсал': 'DM-52 · 1990 ₽'</code>. Скопируйте ветку demo-43 с идентификатором demo-45, замените кузов и ожидаемый артикул. После <code>Command(resume=False)</code> получите отмену. Условие для «не знаю» должно по-прежнему вести к специалисту.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="2">
+              <legend>1. Что должен получить покупатель с неизвестным кузовом?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Артикул седана по умолчанию</span></label><label><input type="radio" name="q1" value="1" required><span>Самый дорогой вариант</span></label><label><input type="radio" name="q1" value="2" required><span>Предложение уточнить данные у специалиста</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Предложение уточнить данные у специалиста</strong></p><p>У графа нет подтверждённого предложения. Переход к оплате здесь был бы ошибкой.</p>
+                <a href="#route">Повторить раздел «Рисуем три исхода на бумаге»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>2. Что происходит с узлом confirm при возобновлении?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Он всегда пропускается</span></label><label><input type="radio" name="q2" value="1" required><span>Он вызывается только после перезапуска Python</span></label><label><input type="radio" name="q2" value="2" required><span>Он снова выполняется с начала</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Он снова выполняется с начала</strong></p><p>Вызов interrupt получает сохранённый ответ. Действия перед ним могут произойти повторно.</p>
+                <a href="#interrupt">Повторить раздел «Останавливаемся до решения»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>3. Как продолжить именно остановленный разговор?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Отправить новый случайный thread_id</span></label><label><input type="radio" name="q3" value="1" required><span>Создать новый InMemorySaver</span></label><label><input type="radio" name="q3" value="2" required><span>Передать Command с ответом и прежний thread_id в тот же граф с хранилищем</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Передать Command с ответом и прежний thread_id в тот же граф с хранилищем</strong></p><p>Контрольная точка связана с идентификатором в хранилище. При утрате одного из них прежнее состояние недоступно.</p>
+                <a href="#resume">Повторить раздел «Возобновляем тот же диалог»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
+        </section>
+        <section class="lesson" id="next">
+          <h2>Что дальше</h2>
+          <p>Сравните этот скрипт с диалогом в портфолио. В браузере открываются заранее рассчитанные экраны, поэтому для просмотра не требуется Python.</p>
+          <div class="next-steps"><a class="pill" href="../ai.html">Весь раздел «AI и LLM»</a><a class="pill ghost" href="../projects/parts-manager.html">Попробовать ИИ-менеджера</a><a class="pill ghost" href="https://docs.langchain.com/oss/python/langgraph/interrupts" target="_blank" rel="noopener">Паузы в LangGraph ↗</a><a class="pill ghost" href="https://docs.langchain.com/oss/python/langchain/tools" target="_blank" rel="noopener">Инструменты LangChain ↗</a></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" data-layout="footer"></footer>
+</body>
+</html>

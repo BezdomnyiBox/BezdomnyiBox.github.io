@@ -35,7 +35,7 @@ export function PartCard({ title, price, inStock }: PartCardProps) {
 """),
             ("ul", [
                 "Имя компонента пишется с большой буквы, иначе React примет его за HTML-тег.",
-                "Компонент возвращает **один** корневой элемент. Если обёртка не нужна — используйте фрагмент `<>...</>`.",
+                "Соседние JSX-теги в одном выражении объедините во фрагмент `<>...</>`.",
             ]),
         ]),
         ("state", "Состояние: useState", [
@@ -71,28 +71,43 @@ setItems(prev => prev.map(i => (i.id === id ? { ...i, qty: i.qty + 1 } : i)));
             ("code", "tsx", "src/components/PartList.tsx", r"""
 import { useEffect, useState } from 'react';
 
+type Part = { id: number; title: string };
+
 export function PartList({ query }: { query: string }) {
   const [parts, setParts] = useState<Part[]>([]);
+
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
 
+    setFailed(false);
+    setParts([]);
     fetch(`/api/parts?q=${encodeURIComponent(query)}`, { signal: controller.signal })
-      .then(res => res.json())
-      .then(setParts)
-      .catch(err => {
-        if (err.name !== 'AbortError') console.error(err);
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(data => {
+        if (!Array.isArray(data) || !data.every(p =>
+          Number.isInteger(p?.id) && typeof p.title === 'string'
+        )) throw new Error('Проверьте формат деталей');
+        if (!controller.signal.aborted) setParts(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
       });
 
     return () => controller.abort(); // очистка: отменяем старый запрос при смене query
   }, [query]);
 
+  if (failed) return <p role="alert">Не удалось загрузить детали</p>;
   return <ul>{parts.map(p => <li key={p.id}>{p.title}</li>)}</ul>;
 }
 """),
             ("ul", [
-                "`[]` — эффект выполнится один раз после первой отрисовки.",
-                "Без массива — после **каждой** отрисовки. Почти всегда это ошибка.",
+                "`[]` привязывает эффект к монтированию. В режиме разработки Strict Mode может дополнительно выполнить запуск, очистку и повторный запуск. Проверьте, что при этом остаётся одна подписка.",
+                "Без массива эффект выполняется после каждого зафиксированного рендера. Добавляйте в зависимости все реактивные значения, которые читает эффект.",
                 "Функция, которую вернул эффект, — очистка: она вызывается перед следующим запуском и при удалении компонента.",
             ]),
             "В реальных проектах загрузку данных удобнее отдать **TanStack Query**: он сам кеширует ответы, повторяет запросы и хранит статус загрузки.",
@@ -125,7 +140,9 @@ export function SearchForm({ onSearch }: { onSearch: (q: string) => void }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Артикул или название" />
+      <label>Артикул или название
+        <input value={query} onChange={e => setQuery(e.target.value)} />
+      </label>
       <button type="submit" disabled={!query.trim()}>Найти</button>
     </form>
   );
@@ -175,11 +192,13 @@ export function useDebounce<T>(value: T, delay = 300): T {
   return debounced;
 }
 
-// Поиск не дёргает API на каждую букву
-const debouncedQuery = useDebounce(query, 400);
+// Этот хук вызывают на верхнем уровне компонента поиска.
+export function useSearchQuery(query: string) {
+  return useDebounce(query.trim(), 400);
+}
 """),
             ("ul", [
-                "Хуки вызываются только на верхнем уровне компонента — не внутри `if`, циклов и колбэков.",
+                "Вызывайте `useState`, `useEffect` и свои хуки на верхнем уровне компонента или другого хука до ранних возвратов. У API `use` в React 19 есть отдельные правила.",
                 "Порядок вызова хуков должен быть одинаковым при каждой отрисовке.",
             ]),
         ]),
@@ -232,7 +251,7 @@ function total(price: number, qty: number): number {
 
 total(890, '2'); // ❌ ошибка компиляции: string нельзя передать вместо number
 """),
-            "Включайте строгий режим — без него TypeScript пропускает половину ошибок:",
+            "Включите строгие проверки и отдельно проверку доступа по индексу. Даже у массива чисел элемент с заданным индексом может отсутствовать.",
             ("code", "json", "tsconfig.json", r"""
 {
   "compilerOptions": {
@@ -246,7 +265,7 @@ total(890, '2'); // ❌ ошибка компиляции: string нельзя �
             ("code", "typescript", None, r"""
 let title: string = 'Фильтр';
 let price = 890;              // тип number выведен автоматически
-const status = 'paid';        // тип — литерал 'paid', а не просто string
+const paidStatus = 'paid';        // тип — литерал 'paid', а не просто string
 let tags: string[] = ['двигатель', 'ТО'];
 let point: [number, number] = [43.1, 131.9]; // кортеж
 
@@ -306,6 +325,7 @@ function first<T>(items: T[]): T | undefined {
   return items[0];
 }
 
+declare const parts: Part[];
 const part = first(parts);      // Part | undefined
 const tag = first(['a', 'b']);  // string | undefined
 
@@ -318,7 +338,8 @@ interface ApiResponse<T> {
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
-  return res.json() as Promise<T>;
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json() as Promise<T>; // доверяем контракту, проверки полей пока нет
 }
 
 const list = await getJson<ApiResponse<Part[]>>('/api/parts?page=1');
@@ -372,7 +393,7 @@ type Loaded = Awaited<ReturnType<typeof fetchPart>>;   // Part — резуль�
                 "`any` выключает проверку типов — ошибки доживут до продакшена. Избегайте.",
                 "`unknown` — «что-то неизвестное»: использовать можно только после проверки.",
             ]),
-            "Данные из сети, `localStorage` и форм на самом деле `unknown`. Схема **Zod** проверяет их во время выполнения и сама выводит тип:",
+            "Ответ `res.json()` обычно имеет тип `any`. Присвойте его переменной типа `unknown`, чтобы проверка стала обязательной. Для примера установите `npm install zod`. Это отдельный модуль, тип детали в нём выведем из схемы.",
             ("code", "typescript", None, r"""
 import { z } from 'zod';
 
@@ -385,8 +406,11 @@ const PartSchema = z.object({
 
 type Part = z.infer<typeof PartSchema>; // тип выводится из схемы — не нужно описывать дважды
 
-const json: unknown = await res.json();
-const part = PartSchema.parse(json);    // бросит ошибку, если сервер прислал не то
+export async function readPart(res: Response): Promise<Part> {
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json: unknown = await res.json();
+  return PartSchema.parse(json); // ZodError при нарушении схемы
+}
 """),
             ("tiles", [
                 "`strict: true` с первого дня.",
@@ -417,13 +441,24 @@ DOCKER = {
         ("concepts", "Образ и контейнер", [
             ("ul", [
                 "**Образ** — неизменяемый шаблон: система, зависимости и код. Собирается по `Dockerfile`.",
-                "**Контейнер** — запущенный экземпляр образа. Из одного образа можно запустить сколько угодно контейнеров.",
+                "**Контейнер** — экземпляр образа со своим записываемым слоем. Остановленный контейнер сохраняет этот слой до удаления. Из одного образа можно запустить сколько угодно контейнеров.",
                 "**Реестр** (Docker Hub) — хранилище готовых образов: `postgres:16`, `redis:7`, `nginx`.",
             ]),
             "Главная польза: у всех разработчиков и на сервере одинаковое окружение. Фраза «у меня работает» перестаёт быть проблемой.",
         ]),
         ("dockerfile", "Dockerfile", [
-            "Dockerfile — рецепт сборки образа. Пример для бэкенда на FastAPI:",
+            "Создайте папку backend с файлами ниже. Обработчик /health отвечает за проверку самого приложения. Доступ к PostgreSQL и Redis проверим отдельно. Для простоты зависимости ограничены основными версиями. Для воспроизводимой сборки зафиксируйте точные версии после проверки.",
+            ("code", "text", "backend/requirements.txt", "fastapi>=0.115,<1\nuvicorn>=0.30,<1"),
+            ("code", "python", "backend/app/main.py", r"""
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/health")
+def health():
+    return {"ok": True}
+"""),
+            "Dockerfile задаёт рецепт сборки образа.",
             ("code", "docker", "backend/Dockerfile", r"""
 FROM python:3.12-slim
 
@@ -439,18 +474,18 @@ COPY . .
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 """),
-            "Каждая инструкция создаёт **слой**. Docker переиспользует слои, пока их входные файлы не изменились, — поэтому редко меняющееся ставят выше, а код копируют последним.",
+            "Команды `COPY` и `RUN` могут создавать слои файловой системы. `EXPOSE` описывает порт в метаданных. Для доступа с хоста порт публикуют отдельно. Docker переиспользует слои, пока их входные файлы не изменились, — поэтому редко меняющееся ставят выше, а код копируют последним.",
         ]),
         ("commands", "Основные команды", [
             ("code", "bash", None, r"""
 docker build -t zapchasti-api ./backend               # собрать образ с именем
-docker run -d -p 8000:8000 --name api zapchasti-api  # запустить в фоне: порт хоста:порт контейнера
+docker run -d -p 127.0.0.1:8000:8000 --name api zapchasti-api  # запустить в фоне: порт хоста:порт контейнера
 docker ps                                            # запущенные контейнеры
 docker logs -f api                                   # логи в реальном времени
 docker exec -it api sh                               # зайти внутрь контейнера
 docker stop api && docker rm api                     # остановить и удалить
 docker images                                        # список образов
-docker system prune                                  # удалить всё неиспользуемое
+docker system df                                     # проверить занятое место
 """),
         ]),
         ("compose", "Docker Compose", [
@@ -460,7 +495,7 @@ services:
   api:
     build: ./backend
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file: .env
     depends_on:
       db:
@@ -470,7 +505,7 @@ services:
     image: postgres:16
     environment:
       POSTGRES_USER: app
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Задайте пароль в .env}
       POSTGRES_DB: app
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -486,6 +521,7 @@ volumes:
   pgdata:
 """),
             ("code", "bash", None, r"""
+# Сначала создайте .env из следующего раздела рядом с compose.yaml
 docker compose up -d --build        # собрать и запустить всё
 docker compose logs -f api          # логи одного сервиса
 docker compose exec db psql -U app  # консоль базы
@@ -493,6 +529,7 @@ docker compose down                 # остановить (данные в то
 """),
         ]),
         ("network", "Сети и тома", [
+            "Поместите .env рядом с compose.yaml и запустите команду up из предыдущего раздела. Откройте `http://127.0.0.1:8000/health`. Должно вернуться поле ok со значением true. Состояние БД смотрите в `docker compose ps`. Изменение пароля в .env не обновит роль в уже созданной базе.",
             ("ul", [
                 "Сервисы одного Compose-файла видят друг друга **по имени**: из `api` база доступна как `db:5432`, а не `localhost`.",
                 "`localhost` внутри контейнера — это сам контейнер.",
@@ -500,12 +537,14 @@ docker compose down                 # остановить (данные в то
                 "**Bind mount** (`./backend:/app`) пробрасывает папку с компьютера: удобно в разработке, код обновляется без пересборки.",
             ]),
             ("code", "bash", ".env", r"""
-DATABASE_URL=postgresql://app:secret@db:5432/app
+# Временный пример для локальной базы. Вставьте свой пароль без спецсимволов.
+POSTGRES_PASSWORD=local-example-482
+DATABASE_URL=postgresql://app:${POSTGRES_PASSWORD}@db:5432/app
 REDIS_URL=redis://redis:6379/0
 """),
         ]),
         ("multistage", "Многоэтапная сборка", [
-            "Фронтенду Node.js нужен только для сборки. Многоэтапный Dockerfile собирает проект в одном образе, а в итоговый кладёт лишь готовые файлы и nginx — образ получается в десятки раз меньше.",
+            "Для статического фронтенда на Vite Node.js нужен на этапе сборки. В примере есть файл `package-lock.json` для `npm ci`. Многоэтапный Dockerfile собирает проект в одном образе, а в итоговый кладёт лишь готовые файлы и nginx — размер итогового образа можно сравнить командой `docker images`.",
             ("code", "docker", "frontend/Dockerfile", r"""
 # Этап 1: сборка
 FROM node:22-alpine AS build
@@ -521,8 +560,8 @@ COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
 """),
         ]),
-        ("practice", "Хорошие практики", [
-            ("code", "ignore", ".dockerignore", r"""
+        ("good-practices", "Хорошие практики", [
+            ("code", "ignore", "backend/.dockerignore", r"""
 node_modules
 .git
 .env
@@ -530,7 +569,7 @@ __pycache__
 dist
 """),
             ("tiles", [
-                "Фиксируйте версии образов: `postgres:16`, а не `postgres:latest`.",
+                "Тег `postgres:16` фиксирует основную версию. Для точного воспроизведения укажите digest образа и планируйте его обновление.",
                 "Зависимости копируйте до кода — сборка будет быстрой.",
                 "Добавьте `.dockerignore`, чтобы не тащить в образ `node_modules` и `.git`.",
                 "Для зависимостей между сервисами — `healthcheck` и `condition: service_healthy`.",
@@ -574,26 +613,37 @@ CREATE TABLE orders (
 CREATE TABLE parts (
   id    INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   title TEXT NOT NULL,
-  stock INT NOT NULL DEFAULT 0
+  stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0)
 );
 
 CREATE TABLE order_items (
   order_id INT REFERENCES orders (id),
   part_id  INT REFERENCES parts (id),
-  qty      INT NOT NULL,
+  qty      INT NOT NULL CHECK (qty > 0),
   PRIMARY KEY (order_id, part_id)
 );
 """),
             "`REFERENCES` — внешний ключ: база не даст создать заказ несуществующего клиента. `NUMERIC` — точный тип для денег; `FLOAT` для денег не используют из-за ошибок округления.",
         ]),
         ("select", "SELECT и фильтры", [
+            "Откройте пустую учебную базу, выполните схему и один раз запустите эти вставки. Идентификаторы начнутся с единицы. В примерах выручкой считаем сумму оплаченных заказов за день их создания.",
+            ("code", "sql", "Данные для всех запросов", r"""
+INSERT INTO customers (name, city) VALUES
+  ('Анна', 'Пермь'), ('Борис', 'Омск'), ('Вера', 'Пермь');
+INSERT INTO parts (title, stock) VALUES ('Фильтр', 1), ('Ремень', 0);
+INSERT INTO orders (customer_id, status, total, created_at) VALUES
+  (1, 'paid', 105000, now() - interval '1 day'),
+  (1, 'paid', 5000, now()),
+  (2, 'new', 7000, now());
+"""),
+            "Сначала поставьте `OFFSET 0`. Увидите заказы 2 и 1. Верните смещение 40, и результат окажется пустым. Для устойчивого порядка при совпадении времени сортируем также по уникальному `id`.",
             ("code", "sql", None, r"""
 SELECT id, total, created_at
 FROM orders
 WHERE status = 'paid'
   AND total >= 5000
   AND created_at >= now() - interval '30 days'
-ORDER BY created_at DESC
+ORDER BY created_at DESC, id DESC
 LIMIT 20 OFFSET 40;   -- третья страница по 20 штук
 """),
             ("ul", [
@@ -635,7 +685,7 @@ GROUP BY c.city
 HAVING SUM(o.total) > 100000   -- фильтр по агрегату
 ORDER BY revenue DESC;
 """),
-            "Порядок выполнения: `FROM/JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY` → `LIMIT`. Поэтому в `WHERE` нельзя использовать агрегаты — для них есть `HAVING`.",
+            "Логический порядок обработки запроса: `FROM/JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY` → `LIMIT`. Поэтому в `WHERE` нельзя использовать агрегаты — для них есть `HAVING`.",
         ]),
         ("cte", "Подзапросы и CTE", [
             "CTE (`WITH`) — именованный подзапрос. Сложный запрос читается как набор шагов.",
@@ -652,6 +702,7 @@ JOIN customers c ON c.id = s.customer_id
 WHERE s.spent > (SELECT AVG(spent) FROM customer_stats)   -- больше среднего
 ORDER BY s.spent DESC;
 """),
+            "На исходных данных результат пуст. Только Анна что-то оплатила, и её сумма равна среднему. Измените в учебной базе статус заказа 3 на paid и повторите запрос. Среднее станет 58500, в результате останется Анна с суммой 110000. Верните статус new перед следующим разделом.",
         ]),
         ("window", "Оконные функции", [
             "Оконная функция считает значение по группе строк, но, в отличие от `GROUP BY`, **не схлопывает** строки.",
@@ -660,7 +711,7 @@ ORDER BY s.spent DESC;
 SELECT *
 FROM (
   SELECT o.*,
-         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn
+         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn
   FROM orders o
 ) t
 WHERE rn = 1;
@@ -670,39 +721,47 @@ SELECT created_at::date AS day,
        SUM(total) AS revenue,
        SUM(SUM(total)) OVER (ORDER BY created_at::date) AS revenue_cumulative
 FROM orders
+WHERE status = 'paid'
 GROUP BY created_at::date
 ORDER BY day;
 """),
+            "В первом запросе получите заказы 2 и 3. Во втором увидите два дня с суммами 105000 и 5000. Накопительный итог вырастет до 110000. Заказ со статусом new не войдёт в расчёт. Для timestamptz границы дня зависят от часового пояса сеанса.",
             "Задача «последняя запись в каждой группе» — один из самых частых вопросов на собеседованиях.",
         ]),
         ("indexes", "Индексы и EXPLAIN", [
-            "Индекс — отсортированная структура (обычно B-tree), по которой база находит строки без полного перебора таблицы.",
+            "B-tree хранит ключи в порядке сортировки. Планировщик решает, выгоднее ли читать индекс или таблицу. У других индексов, например GIN, устройство и назначение отличаются.",
             ("code", "sql", None, r"""
 CREATE INDEX idx_orders_customer ON orders (customer_id);
 -- Составной индекс: подходит для WHERE status = ... ORDER BY created_at
-CREATE INDEX idx_orders_status_created ON orders (status, created_at DESC);
+CREATE INDEX idx_orders_status_created ON orders (status, created_at DESC, id DESC);
 
 EXPLAIN ANALYZE
-SELECT * FROM orders WHERE status = 'paid' ORDER BY created_at DESC LIMIT 20;
--- Seq Scan   — полный перебор таблицы: на больших таблицах медленно
--- Index Scan — поиск по индексу: быстро
+SELECT * FROM orders WHERE status = 'paid' ORDER BY created_at DESC, id DESC LIMIT 20;
+-- Seq Scan   — последовательное чтение, часто выгодно для трёх строк
+-- Index Scan — чтение через индекс с обращениями к таблице
 """),
             ("ul", [
-                "Индексируйте внешние ключи и поля из частых `WHERE`, `JOIN`, `ORDER BY`.",
-                "Порядок полей в составном индексе важен: индекс `(status, created_at)` поможет запросу по `status`, но не запросу только по `created_at`.",
+                "Сравнивайте план и время до и после добавления индекса на типичных данных. `EXPLAIN ANALYZE` реально выполняет запрос, включая запись.",
+                "Порядок полей в составном индексе важен: индекс `(status, created_at)` поможет запросу по `status`, для поиска только по дате часто эффективнее отдельный индекс.",
                 "Индексы ускоряют чтение, но замедляют запись — не создавайте их «на всякий случай».",
             ]),
         ]),
         ("tx", "Транзакции и N+1", [
-            "Транзакция выполняет несколько запросов как одно целое: применяются либо все, либо ни один (свойства **ACID**).",
-            ("code", "sql", None, r"""
+            "Атомарность — одно из свойств ACID. Транзакция позволяет зафиксировать изменения вместе или отменить их. Но успешный `UPDATE` может затронуть ноль строк. Поэтому вставку строки заказа связываем с фактическим списанием.",
+            ("code", "sql", "Резерв одной детали для заказа 3", r"""
 BEGIN;
-
-UPDATE parts SET stock = stock - 1 WHERE id = 42 AND stock > 0;
-INSERT INTO order_items (order_id, part_id, qty) VALUES (1001, 42, 1);
-
-COMMIT;   -- или ROLLBACK, если что-то пошло не так
+WITH reserved AS (
+  UPDATE parts SET stock = stock - 1
+  WHERE id = 1 AND stock > 0
+  RETURNING id
+)
+INSERT INTO order_items (order_id, part_id, qty)
+SELECT 3, id, 1 FROM reserved
+RETURNING part_id, qty;
+COMMIT;
 """),
+            "В первый раз вернётся строка `(1, 1)`. Повторите весь блок. Остаток уже нулевой, поэтому `reserved` пуст и вставлять нечего. Приложение должно распознать пустой результат и сообщить об отсутствии товара. Если вставка нарушит ограничение, откатите транзакцию командой `ROLLBACK`.",
+            "При уровне Read Committed второй конкурентный UPDATE той же строки дождётся окончания первого, затем после его фиксации заново проверит условие на свежей версии строки. Проверка остатка отдельным SELECT без блокировки такой гарантии не даёт.",
             "Проблема **N+1** — частая беда ORM: один запрос за списком заказов и ещё по запросу на клиента каждого заказа. Решение — загрузить связь сразу: `JOIN` в SQL, `leftJoin()->addSelect()` в Doctrine, `selectinload()` в SQLAlchemy.",
             ("tiles", [
                 "Сначала `WHERE`, потом `GROUP BY`, потом `HAVING`.",

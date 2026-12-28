@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="design" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
   <style>
     .ramp { display: flex; border-radius: 16px; overflow: hidden; margin-top: 16px; }
@@ -57,25 +58,25 @@
         <div class="crumbs"><a href="../design.html">Дизайн</a> / Цвет</div>
         <h1>Цвет <b>и палитры</b></h1>
         <p>Как построить палитру из одного цвета, подобрать гармонию, выбрать нейтральные и смысловые цвета и правильно сделать тёмную тему.</p>
-        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>OKLCH и CSS</span></div>
+        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>OKLCH и CSS</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-ml">Co</div>
+      <div class="icon i-ml" aria-hidden="true"><img src="../art/icons/paint.svg" alt="" width="20" height="20"></div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#models">Цветовые модели</a></li><li><a href="#ramp">Палитра из одного цвета</a></li><li><a href="#harmony">Цветовые гармонии</a></li><li><a href="#neutral">Нейтральные и смысловые цвета</a></li><li><a href="#dark">Тёмная тема: правила</a></li><li><a href="#css">Тёмная тема в CSS</a></li><li><a href="#tools">Инструменты и шпаргалка</a></li></ol>
+        <ol><li><a href="#models">Цветовые модели</a></li><li><a href="#ramp">Палитра из одного цвета</a></li><li><a href="#harmony">Цветовые гармонии</a></li><li><a href="#neutral">Нейтральные и смысловые цвета</a></li><li><a href="#dark">Тёмная тема: правила</a></li><li><a href="#css">Тёмная тема в CSS</a></li><li><a href="#tools">Инструменты и шпаргалка</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
         <section class="lesson" id="models">
           <h2><span>01</span>Цветовые модели</h2>
-          <ul><li><strong>HEX и RGB</strong> (<code>#5b4cf0</code>, <code>rgb(91 76 240)</code>) — привычные, но по числам не понять, светлый цвет или тёмный.</li><li><strong>HSL</strong> (<code>hsl(246 85% 62%)</code>) — оттенок, насыщенность, светлота. Понятнее, но жёлтый и синий с одинаковой «светлотой» выглядят по-разному яркими.</li><li><strong>OKLCH</strong> (<code>oklch(57% .2 280)</code>) — светлота, насыщенность, оттенок, рассчитанные под восприятие глаза. Одинаковая светлота действительно выглядит одинаково — идеально для палитр и тёмной темы. Поддерживается всеми современными браузерами.</li></ul>
+          <ul><li><strong>HEX и RGB</strong> (<code>#5b4cf0</code>, <code>rgb(91 76 240)</code>) — привычные, но по числам не понять, светлый цвет или тёмный.</li><li><strong>HSL</strong> (<code>hsl(246 85% 62%)</code>) — оттенок, насыщенность, светлота. Понятнее, но жёлтый и синий с одинаковой «светлотой» выглядят по-разному яркими.</li><li><strong>OKLCH</strong> (<code>oklch(57% .2 280)</code>) — светлота, насыщенность, оттенок, рассчитанные под восприятие глаза. При близкой светлоте L оттенки выглядят более однородно, чем в HSL. Фактический контраст текста с фоном измеряйте отдельно. При высокой цветности цвет может выйти за охват экрана. Поддерживается всеми современными браузерами.</li></ul>
           <pre><code class="language-css">:root {
   --accent: #5b4cf0;                       /* HEX */
-  --accent: hsl(246 85% 62%);              /* HSL */
-  --accent: oklch(57% 0.2 280);            /* OKLCH: светлота, насыщенность, оттенок */
+  --example-hsl: hsl(246 85% 62%);              /* HSL */
+  --example-oklch: oklch(57% 0.2 280);            /* OKLCH: светлота, насыщенность, оттенок */
   --accent-soft: color-mix(in oklch, var(--accent) 15%, white);   /* смешивание цветов */
 }</code></pre>
         </section>
@@ -142,6 +143,49 @@
           <h2><span>07</span>Инструменты и шпаргалка</h2>
           <ul><li><strong>oklch.com</strong> — подбор цвета в OKLCH с проверкой охвата.</li><li><strong>Realtime Colors</strong> — примерка палитры сразу на макете сайта.</li><li><strong>Проверка контраста</strong> — встроена в DevTools браузера: кликните по цвету текста в панели стилей.</li></ul>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Один основной цвет + шкала его оттенков.</li><li>Нейтральные серые с каплей основного оттенка.</li><li>Смысловые цвета только для статусов.</li><li>В тёмной теме глубина — светлотой, а не тенями.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Пять ярких цветов «чтобы было весело».</li><li>Чисто чёрный фон и чисто белый текст.</li><li>Тёмная тема через <code>filter: invert(1)</code>.</li><li>Красный акцент рядом с красными ошибками.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>На светлом фоне ссылка тёмно-фиолетовая. В тёмной теме её почти не видно. Как исправить это, сохранив оттенок бренда?</p>
+            <details><summary>Подсказка</summary><p>Проверьте контраст ссылки с двумя поверхностями, страницей и карточкой.</p></details>
+            <details><summary>Разбор решения</summary><p>Добавьте семантический токен для ссылки, повысьте светлоту в тёмной теме и проверьте обе пары в DevTools. Для обычного текста нужен контраст от 4,5 к 1. Проверьте фокус и наведение. Подчёркивание помогает отличить ссылку от текста.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="2">
+              <legend>1. Какая координата OKLCH отвечает за светлоту?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>H</span></label><label><input type="radio" name="q1" value="1" required><span>C</span></label><label><input type="radio" name="q1" value="2" required><span>L</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>L</strong></p><p>L — светлота, C — цветность, H — угол оттенка.</p>
+                <a href="#models">Повторить раздел «Цветовые модели»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>2. Где переопределить общий акцент после явного выбора тёмной темы?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>В :root[data-theme=dark]</span></label><label><input type="radio" name="q2" value="1" required><span>В каждом обработчике клика</span></label><label><input type="radio" name="q2" value="2" required><span>Только в prefers-color-scheme</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>В :root[data-theme=dark]</strong></p><p>Атрибут позволяет уважать выбор пользователя, даже когда системная тема светлая.</p>
+                <a href="#css">Повторить раздел «Тёмная тема в CSS»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>3. Как сообщить об ошибке человеку, который не различает цвета?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Изменить оттенок рамки</span></label><label><input type="radio" name="q3" value="1" required><span>Добавить текст с причиной и способом исправления</span></label><label><input type="radio" name="q3" value="2" required><span>Усилить красный</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Добавить текст с причиной и способом исправления</strong></p><p>Смысл состояния должен сохраняться и без цвета.</p>
+                <a href="#neutral">Повторить раздел «Нейтральные и смысловые цвета»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

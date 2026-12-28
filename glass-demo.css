@@ -69,64 +69,7 @@
   box-shadow: var(--glass-rim), 0 6px 16px -10px rgba(40, 30, 110, .35);
 }
 .demo .tabs button:hover { background: var(--glass); }
-.demo .tabs button[aria-selected="true"] {
+.demo .tabs button[aria-pressed="true"] {
   background: var(--glass-strong); border-color: var(--glass-edge);
   box-shadow: var(--glass-rim), 0 6px 14px -6px rgba(91, 76, 240, .45);
 }
-.demo .icon {
-  --tint: #5b4cf0; --tint-2: #b3a9ff;
-  --glyph: color-mix(in srgb, var(--tint) 80%, #000);
-  --top-light: rgba(255, 255, 255, .85);
-  --body-a: color-mix(in srgb, var(--tint-2) 20%, rgba(255, 255, 255, .5));
-  --body-b: color-mix(in srgb, var(--tint) 26%, rgba(255, 255, 255, .2));
-  --band: color-mix(in srgb, var(--tint-2) 22%, rgba(255, 255, 255, .32));
-  --edge: rgba(255, 255, 255, .8);
-  --bevel: rgba(255, 255, 255, .95);
-  --streak: .9;
-  width: 46%; aspect-ratio: 1; border-radius: 30%;
-  display: grid; place-items: center; position: relative;
-  color: var(--glyph); font-weight: 700; font-size: clamp(28px, 3vw, 40px); letter-spacing: -.03em;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .8), 0 6px 14px color-mix(in srgb, var(--tint) 45%, transparent);
-  background:
-    radial-gradient(130% 75% at 50% -12%, var(--top-light), transparent 62%),
-    radial-gradient(85% 55% at 50% 112%, color-mix(in srgb, var(--tint-2) 65%, transparent), transparent 72%),
-    linear-gradient(160deg, var(--body-a), var(--body-b));
-  box-shadow:
-    inset 0 0 0 1.5px var(--edge),                                                       /* тонкая кромка */
-    inset 0 0 0 6px var(--band),                                                         /* толщина стекла: светлая полоса по краю */
-    inset 0 0 0 7px color-mix(in srgb, var(--tint) 14%, transparent),                    /* внутренняя граница фаски */
-    inset 3px 4px 3px -1px var(--bevel),                                                 /* фаска: свет на верхнем левом крае */
-    inset -3px -4px 5px -1px color-mix(in srgb, var(--tint-2) 60%, rgba(255, 255, 255, .3)), /* преломление на нижнем правом */
-    inset 0 -14px 22px -10px color-mix(in srgb, var(--tint) 50%, transparent),           /* свет, скопившийся внизу толщи */
-    0 2px 5px rgba(20, 20, 60, .08),
-    0 22px 36px -14px var(--glow);                                                       /* цветная тень-каустика */
-}
-/* Тёмная тема: дымчатое стекло, светящийся знак */
-:root[data-theme="dark"] .demo .icon {
-  --glyph: color-mix(in srgb, var(--tint-2) 85%, #fff);
-  --top-light: rgba(255, 255, 255, .32);
-  --body-a: color-mix(in srgb, var(--tint-2) 34%, rgba(255, 255, 255, .06));
-  --body-b: color-mix(in srgb, var(--tint) 50%, rgba(8, 8, 16, .4));
-  --band: color-mix(in srgb, var(--tint-2) 22%, rgba(255, 255, 255, .07));
-  --edge: rgba(255, 255, 255, .34);
-  --bevel: rgba(255, 255, 255, .55);
-  --streak: .55;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 0 18px color-mix(in srgb, var(--tint-2) 60%, transparent);
-}
-/* Блик — отражение окна у верхнего края */
-.demo .icon::before {
-  content: ""; position: absolute; top: 7%; left: 13%; width: 36%; height: 13%;
-  border-radius: 50%; background: rgba(255, 255, 255, .9); filter: blur(2px);
-  transform: rotate(-14deg); opacity: var(--streak);
-}
-/* Радужный ободок: свет раскладывается на кромке, как в призме. Маска оставляет только полоску в 1.5px */
-.demo .icon::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from 210deg, rgba(255, 255, 255, .95), color-mix(in srgb, var(--tint-2) 80%, transparent), rgba(255, 170, 215, .75), rgba(150, 215, 255, .75), rgba(255, 240, 170, .7), rgba(255, 255, 255, .95));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: var(--rainbow, .9);
-}
-:root[data-theme="dark"] .demo .icon { --rainbow: .55; }
-.demo .i-ts     { --tint: #2f7fd4; --tint-2: #7dbcf7; --glow: rgba(47, 127, 212, .5); }

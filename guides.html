@@ -41,11 +41,28 @@
 
     .card .desc { font-size: 14px; color: var(--muted); margin-top: 2px; }
     .card .meta { margin-top: 6px; }
-    .badge-ext { font-size: 12px; }
+    .catalog-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 32px 0; flex-wrap: wrap; }
+    .catalog-tools .tabs { margin: 0; flex-wrap: wrap; overflow: visible; }
+    .catalog-tools input { background: var(--tile); color: var(--text); border: 1px solid var(--line); padding: 11px 18px; border-radius: 24px; font: inherit; width: min(100%, 300px); }
+    .catalog-tools input::placeholder { color: var(--muted); }
+    #guides .meta { margin-top: auto; padding-top: 10px; }
+    #guides h2 { overflow-wrap: anywhere; }
+    @media (max-width: 1000px) {
+      .catalog-tools input { width: 100%; }
+      .catalog-tools { margin: 22px 0 30px; }
+    }
     .empty { text-align: center; color: var(--muted); padding: 40px 0; }
 
     @media (max-width: 640px) {
-      .hero-sm { padding: 56px 20px 64px; border-radius: var(--radius-lg); }
+      .hero-sm { padding: 36px 20px; border-radius: var(--radius-lg); }
+      .hero-sm p { font-size: 16px; }
+      #guides { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      #guides .card:not([hidden]) { display: grid; grid-template-columns: 24% minmax(0,1fr); column-gap: 16px; align-content: start; }
+      #guides .tile { grid-row: 1 / 5; margin: 0; aspect-ratio: 1; align-self: start; background: transparent; }
+      #guides .icon { width: 94%; font-size: clamp(20px, 6vw, 32px); }
+      #guides .i-sf { font-size: 32px; }
+      #guides .meta { padding-top: 4px; }
+      .tabs button { padding: 10px 12px; }
     }
   </style>
 </head>
@@ -55,15 +72,22 @@
   <main class="wrap">
     <div class="hero-sm">
       <h1>Гайды <b>по технологиям</b></h1>
-      <p>Учебники, которые я пишу сам, и материалы, по которым учусь.</p>
+      <p>Разбирайте примеры из интернет-магазина, решайте задачи и проверяйте себя в конце каждого урока.</p>
     </div>
 
-    <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-filter="all">Все</button>
-      <button role="tab" aria-selected="false" data-filter="own">Мои учебники</button>
-      <button role="tab" aria-selected="false" data-filter="link">Полезные ссылки</button>
+    <div class="catalog-tools">
+      <div class="tabs" role="group" aria-label="Темы гайдов">
+        <button type="button" aria-pressed="true" data-filter="all">Все</button>
+        <button type="button" aria-pressed="false" data-filter="own">Мои учебники</button>
+        <button type="button" aria-pressed="false" data-filter="dev">Разработка</button>
+        <button type="button" aria-pressed="false" data-filter="ai">AI и LLM</button>
+        <button type="button" aria-pressed="false" data-filter="design">Дизайн</button>
+        <button type="button" aria-pressed="false" data-filter="link">Полезные ссылки</button>
+      </div>
+      <input id="find-guide" type="search" autocomplete="off" placeholder="Поиск по гайдам" aria-label="Поиск по гайдам">
     </div>
 
+    <p class="empty" role="status" hidden>Ничего не нашлось. Измените запрос или выберите «Все».</p>
     <div class="grid" id="guides"></div>
   </main>
 
@@ -77,12 +101,14 @@
 
       const card = (g, kind) => {
         const external = /^https?:/.test(g.url);
-        return `<a class="card" data-kind="${kind}" href="${esc(g.url)}"${external ? ' target="_blank" rel="noopener"' : ''}>
-          <div class="tile"><div class="icon i-${esc(g.color || 'link')}">${esc(g.icon || '↗')}</div></div>
+        const topic = g.url.startsWith('ai/') ? 'ai' : g.url.startsWith('design/') || g.url === 'guide.html' ? 'design' : 'dev';
+        const glyph = g.pixel ? `<img src="art/icons/${esc(g.pixel)}.svg" alt="" width="20" height="20">` : esc(g.icon || '↗');
+        return `<a class="card" data-kind="${kind}" data-topic="${external ? 'link' : topic}" href="${esc(g.url)}"${external ? ' target="_blank" rel="noopener"' : ''}>
+          <div class="tile"><div class="icon i-${esc(g.color || 'link')}" aria-hidden="true">${glyph}</div></div>
           <span class="cat">${esc(g.category || '')}</span>
           <h2>${esc(g.title)}</h2>
           <span class="desc">${esc(g.description || '')}</span>
-          <span class="meta">${external ? '<b>Внешний сайт ↗</b>' : '<b>Читать учебник →</b>'}</span>
+          <span class="meta">${external ? '<b>Внешний сайт ↗</b>' : '<b>Урок и тест →</b>'}</span>
         </a>`;
       };
 
@@ -91,11 +117,25 @@
         (window.LINKS || []).map(g => card(g, 'link')).join('');
 
       const tabs = document.querySelectorAll('.tabs button');
+      const search = document.getElementById('find-guide');
+      const cards = [...grid.children];
+      let topic = 'all';
+      function update() {
+        const words = search.value.toLowerCase().trim().split(/\s+/);
+        for (const card of cards) {
+          const match = [card.dataset.kind, card.dataset.topic, 'all'].includes(topic);
+          const text = card.textContent.toLowerCase();
+          card.hidden = !match || !words.every(word => text.includes(word));
+        }
+        document.querySelector('.empty').hidden = cards.some(card => !card.hidden);
+      }
       tabs.forEach(tab => tab.addEventListener('click', () => {
-        tabs.forEach(t => t.setAttribute('aria-selected', t === tab));
-        const f = tab.dataset.filter;
-        grid.querySelectorAll('.card').forEach(c => { c.hidden = f !== 'all' && c.dataset.kind !== f; });
+        tabs.forEach(t => t.setAttribute('aria-pressed', t === tab));
+        topic = tab.dataset.filter;
+        update();
       }));
+      search.addEventListener('input', update);
+      update();
     });
   </script>
 </body>

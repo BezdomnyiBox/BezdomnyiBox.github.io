@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Symfony AI на практике — Владимир</title>
-  <meta name="description" content="Пакеты, конфигурация агента и чата, инструменты на атрибутах, контекст запроса, история в базе и карточки товаров рядом с ответом — по шагам.">
+  <meta name="description" content="Пакеты, конфигурация агента, инструменты на атрибутах, контекст запроса, история в базе и карточки товаров рядом с ответом — по шагам.">
   <!-- og: создаётся tools/seo.py, не редактируйте вручную -->
   <link rel="canonical" href="https://bezdomnyibox.github.io/ai/symfony-ai.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Владимир — fullstack-разработчик">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:title" content="Symfony AI на практике — Владимир">
-  <meta property="og:description" content="Пакеты, конфигурация агента и чата, инструменты на атрибутах, контекст запроса, история в базе и карточки товаров рядом с ответом — по шагам.">
+  <meta property="og:description" content="Пакеты, конфигурация агента, инструменты на атрибутах, контекст запроса, история в базе и карточки товаров рядом с ответом — по шагам.">
   <meta property="og:url" content="https://bezdomnyibox.github.io/ai/symfony-ai.html">
   <meta property="og:image" content="https://bezdomnyibox.github.io/og/ai.jpg">
   <meta property="og:image:width" content="1200">
@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="ai" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
 </head>
 <body>
@@ -39,89 +40,104 @@
       <div>
         <div class="crumbs"><a href="../ai.html">AI и LLM</a> / PHP · Symfony</div>
         <h1>Symfony AI <b>на практике</b></h1>
-        <p>Пакеты, конфигурация агента и чата, инструменты на атрибутах, контекст запроса, история в базе и карточки товаров рядом с ответом — по шагам.</p>
-        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>Symfony 7 · PHP 8.2+</span></div>
+        <p>Пакеты, конфигурация агента, инструменты на атрибутах, контекст запроса, история в базе и карточки товаров рядом с ответом — по шагам.</p>
+        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>Symfony 7.4 · AI 0.15</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-sf">sf</div>
+      <div class="icon i-sf" aria-hidden="true">sf</div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#packages">Пакеты</a></li><li><a href="#config">Агент и чат в конфигурации</a></li><li><a href="#tools">Инструменты на атрибутах</a></li><li><a href="#context">Контекст запроса</a></li><li><a href="#history">История диалога</a></li><li><a href="#channels">Карточки и кнопки рядом с текстом</a></li><li><a href="#ops">Эксплуатация</a></li></ol>
+        <ol><li><a href="#packages">Пакеты</a></li><li><a href="#config">Настраиваем агента</a></li><li><a href="#tools">Инструменты на атрибутах</a></li><li><a href="#context">Контекст запроса</a></li><li><a href="#history">История диалога</a></li><li><a href="#channels">Карточки и кнопки рядом с текстом</a></li><li><a href="#ops">Эксплуатация</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
         <section class="lesson" id="packages">
           <h2><span>01</span>Пакеты</h2>
-          <p>Symfony AI — набор компонентов для работы с моделями: платформы (провайдеры), агент с инструментами, чат с хранением истории и бандл для конфигурации.</p>
-          <pre><code class="language-bash">composer require symfony/ai-bundle symfony/ai-agent symfony/ai-chat symfony/ai-open-router-platform</code></pre>
-          <p>Компоненты пока в версиях 0.x, и API между ними меняется. Фиксируйте версии в <code>composer.json</code> и читайте журнал изменений перед обновлением.</p>
+          <p>Symfony AI — набор компонентов для работы с моделями: платформы (провайдеры), агент с инструментами и бандл для конфигурации.</p>
+          <pre><code class="language-bash">composer require "symfony/ai-bundle:^0.15" "symfony/ai-agent:^0.15" "symfony/ai-open-router-platform:^0.15"</code></pre>
+          <p>Пример относится к ветке 0.15 и PHP 8.2+. Сохраните composer.lock. Для других версий сверьте структуру через <code>php bin/console config:dump-reference ai</code>. В окружении задайте OPENROUTER_API_KEY и OPENROUTER_MODEL с идентификатором модели, которая поддерживает инструменты.</p>
         </section>
         <section class="lesson" id="config">
-          <h2><span>02</span>Агент и чат в конфигурации</h2>
+          <h2><span>02</span>Настраиваем агента</h2>
           <pre data-file="config/packages/ai.yaml"><code class="language-yaml">ai:
     platform:
         openrouter:
             api_key: '%env(OPENROUTER_API_KEY)%'
-            http_client: openrouter.client       # клиент с таймаутом и повторами
 
     agent:
         assistant:
             platform: 'ai.platform.openrouter'
-            model: 'anthropic/claude-haiku-5.5'
+            model: '%env(OPENROUTER_MODEL)%'
             prompt: |
                 Ты — помощник магазина автозапчастей. Отвечай коротко, по-русски, на «вы».
                 Цену, наличие и адрес бери только из инструментов.
-            tools: true                          # все сервисы с #[AsTool]
-            max_tool_calls: 8                    # защита от зацикливания
-
-    chat:
-        assistant:
-            agent: 'ai.agent.assistant'
-            message_store: 'App\Ai\ChatMessageStore'   # своя история в базе</code></pre>
+            tools:
+                - 'App\Ai\Tool\FindPartsTool'
+            max_tool_calls: 8                    # защита от зацикливания</code></pre>
         </section>
         <section class="lesson" id="tools">
           <h2><span>03</span>Инструменты на атрибутах</h2>
-          <p>Любой сервис с <code>#[AsTool]</code> попадает в набор инструментов агента. Параметры <code>__invoke()</code> превращаются в JSON-схему, а описание — в подсказку модели.</p>
-          <pre><code class="language-php">#[AsTool(
+          <p>В конфигурации задан явный список разрешённых сервисов. Сохраните класс ниже в src/Ai/Tool/FindPartsTool.php, добавив в начало файла <code>&lt;?php</code>. При стандартной регистрации сервисов App проверьте агента через <code>php bin/console debug:container ai.agent.assistant</code>. Параметры <code>__invoke()</code> превращаются в JSON-схему, а описание — в подсказку модели.</p>
+          <pre><code class="language-php">namespace App\Ai\Tool;
+
+use Symfony\AI\Agent\Toolbox\Attribute\AsTool;
+
+#[AsTool(
     name: 'find_parts',
     description: 'Цена и наличие запчасти по артикулу в выбранном пункте выдачи. Карточки клиент видит отдельно — не придумывай другие цены.',
 )]
 final class FindPartsTool
 {
-    public function __invoke(string $article, ?string $brand = null): string { /* … */ }
+    public function __invoke(string $article): string
+    {
+        // Учебный каталог одного пункта выдачи
+        return match (strtoupper(trim($article))) {
+            'DM-14' =&gt; 'Щётки, 1490 рублей, в наличии 2 комплекта.',
+            default =&gt; 'Артикул не найден. Уточните номер.',
+        };
+    }
 }</code></pre>
         </section>
         <section class="lesson" id="context">
           <h2><span>04</span>Контекст запроса</h2>
           <p>Инструментам нужно знать, кто в чате, но модель не должна передавать это аргументом. Решение — сервис-контекст: контроллер заполняет его перед вызовом модели, инструменты читают.</p>
-          <pre><code class="language-php">final class ChatContext
+          <pre><code class="language-php">use Symfony\Contracts\Service\ResetInterface;
+
+final class ChatContext implements ResetInterface
 {
     private ?ChatProfile $profile = null;
 
     public function set(ChatProfile $profile): void { $this-&gt;profile = $profile; }
     public function profile(): ?ChatProfile { return $this-&gt;profile; }
-}
-
-// в инструменте: телефон из аргумента, если клиент назвал его в чате, иначе — из профиля
-$phone = PhoneNormalizer::normalize($phone ?? $this-&gt;context-&gt;profile()?-&gt;getPhone());</code></pre>
-          <p>Профиль чата хранится в базе: телефон с сайта, выбранный пункт выдачи, имя, город, VIN — всё, что ассистент узнал за разговор. Чтобы модель не переспрашивала, <strong>процессор входа</strong> агента (<code>InputProcessorInterface</code>) перед каждым вызовом добавляет эти данные в начало истории.</p>
+    public function reset(): void { $this-&gt;profile = null; }
+}</code></pre>
+          <p>Профиль собирает сервер из текущей сессии. Права проверяйте при каждом обращении к данным. Долгоживущий процесс обязан очищать контекст и накопленные карточки после запроса даже при исключении. В параллельных обработчиках выделите отдельный контекст на каждый запрос.</p>
         </section>
         <section class="lesson" id="history">
           <h2><span>05</span>История диалога</h2>
-          <p>Компонент чата сам добавляет новое сообщение к истории и отправляет её агенту. Историю храним в своей таблице через <code>MessageStoreInterface</code>:</p>
-          <pre><code class="language-php">use Symfony\AI\Chat\ChatInterface;
+          <p>Загрузите из своего хранилища MessageBag по владельцу и идентификатору диалога. Проверьте доступ до загрузки. Установите срок хранения и ограничьте размер истории. Пакет symfony/ai-chat снят с поддержки, здесь используем AgentInterface из ветки 0.15.</p>
+          <pre data-file="Фрагмент сервиса диалога"><code class="language-php">use Symfony\AI\Agent\AgentInterface;
 use Symfony\AI\Platform\Message\Message;
+use Symfony\AI\Platform\Message\MessageBag;
 
-$this-&gt;context-&gt;set($profile);                       // кто в чате — для инструментов
-$answer = $this-&gt;chat-&gt;submit(Message::ofUser($request-&gt;message));
+final class Reply
+{
+    public function __construct(private AgentInterface $agent) {}
 
-return [
-    'reply' =&gt; trim((string) $answer-&gt;asText()),
-    'products' =&gt; $this-&gt;offers-&gt;all(),              // карточки, которые положил find_parts
-    'options' =&gt; $this-&gt;replyOptions-&gt;all(),         // кнопки быстрых ответов
-];</code></pre>
+    public function answer(MessageBag $history, string $text): MessageBag
+    {
+        $messages = $history-&gt;with(Message::ofUser($text));
+        $reply = $this-&gt;agent-&gt;call($messages)-&gt;getContent();
+        if (!is_string($reply) || trim($reply) === '') {
+            throw new \RuntimeException('Ожидался текстовый ответ');
+        }
+
+        return $messages-&gt;with(Message::ofAssistant($reply));
+    }
+}</code></pre>
+          <p>В примере один агент, ответ текстовый. Сохраните возвращённый MessageBag только в исходный диалог. При одновременных запросах проверяйте версию истории. Если сохраняете промежуточные вызовы инструментов, записывайте их вместе с соответствующими результатами.</p>
         </section>
         <section class="lesson" id="channels">
           <h2><span>06</span>Карточки и кнопки рядом с текстом</h2>
@@ -130,8 +146,51 @@ return [
         </section>
         <section class="lesson" id="ops">
           <h2><span>07</span>Эксплуатация</h2>
-          <ul><li>Если ключ не задан, эндпоинт отвечает <code>503 «Ассистент не настроен»</code>, а не падает.</li><li>Ошибки провайдера → <code>502</code> с понятным текстом; ключ в логах маскируется.</li><li>Модель меняется одной строкой конфига — держите запасные варианты закомментированными с пометками о скорости и цене.</li></ul>
+          <ul><li>Если ключ не задан, эндпоинт отвечает <code>503 «Ассистент не настроен»</code>, а не падает.</li><li>Ошибки провайдера → <code>502</code> с понятным текстом; ключ в логах маскируется.</li><li>Перед переключением проверьте поддерживаемые инструменты, задержку, цену и частоту отказов.</li></ul>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Фиксируйте версии пакетов 0.x.</li><li>Инструменты — сервисы с #[AsTool].</li><li>Личность клиента — из контекста запроса.</li><li>Карточки и кнопки — отдельно от текста.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Обновление symfony/ai-* без чтения изменений.</li><li>Телефон клиента как обязательный аргумент модели.</li><li>История диалога только в памяти процесса.</li><li>Цены в тексте ответа модели.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>В приложении есть поиск товара и сервис отмены заказа. Помощник нужен только для каталога. Как проверить, что агенту доступен ровно один инструмент?</p>
+            <details><summary>Подсказка</summary><p>Посмотрите на список tools у assistant и сформированное описание функций.</p></details>
+            <details><summary>Разбор решения</summary><p>Оставьте в tools только FindPartsTool. Проверьте регистрацию агента, а в тесте с подменой платформы сопоставьте список функций с единственным find_parts. Отдельно убедитесь, что инструмент не может выполнить запись.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="1">
+              <legend>1. Из чего строятся входные параметры инструмента в примере?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Из текста ответа модели</span></label><label><input type="radio" name="q1" value="1" required><span>Из сигнатуры __invoke</span></label><label><input type="radio" name="q1" value="2" required><span>Из имени класса контроллера</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Из сигнатуры __invoke</strong></p><p>Атрибут даёт имя и описание, типы аргументов метода помогают собрать схему.</p>
+                <a href="#tools">Повторить раздел «Инструменты на атрибутах»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>2. Как разделить два диалога одного покупателя?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Хранить историю только по имени</span></label><label><input type="radio" name="q2" value="1" required><span>Проверять владельца и идентификатор диалога</span></label><label><input type="radio" name="q2" value="2" required><span>Держать одну общую историю сервиса</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Проверять владельца и идентификатор диалога</strong></p><p>Даже у одного покупателя могут быть независимые диалоги. Владелец и диалог задают область доступа.</p>
+                <a href="#history">Повторить раздел «История диалога»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>3. Что сделать с контекстом долгоживущего воркера после исключения?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Оставить профиль до следующей покупки</span></label><label><input type="radio" name="q3" value="1" required><span>Гарантированно очистить данные завершённого запроса</span></label><label><input type="radio" name="q3" value="2" required><span>Перенести профиль в системный промпт</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Гарантированно очистить данные завершённого запроса</strong></p><p>Состояние сервиса может пережить запрос и попасть к другому пользователю.</p>
+                <a href="#context">Повторить раздел «Контекст запроса»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

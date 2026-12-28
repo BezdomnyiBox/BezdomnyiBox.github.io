@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="design" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
   <style>
     .st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
@@ -39,7 +40,7 @@
     .sb.active { background: #3d30b8; transform: scale(.96); }
     .sb.focus { outline: 3px solid #8f83ff; outline-offset: 3px; }
     .sb.disabled { background: #c9cbd2; color: #f4f4f6; }
-    .sb .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: spin .8s linear infinite; }
+    .sb .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: spin .8s linear 4; }
     @keyframes spin { to { transform: rotate(1turn); } }
     .fi { width: 100%; display: flex; flex-direction: column; gap: 4px; font-size: 12px; text-align: left; }
     .fi span { color: var(--muted); }
@@ -51,7 +52,7 @@
     .fi.disabled div { background: var(--tile); opacity: .6; }
     .skel { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .skel > div { background: var(--tile); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .skel i { display: block; border-radius: 8px; height: 12px; background: linear-gradient(90deg, var(--line) 25%, var(--bg) 50%, var(--line) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; }
+    .skel i { display: block; border-radius: 8px; height: 12px; background: linear-gradient(90deg, var(--line) 25%, var(--bg) 50%, var(--line) 75%); background-size: 200% 100%; animation: shimmer 1.4s 3 linear; }
     .skel i.img { height: 110px; border-radius: 12px; }
     @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
     .empty { margin-top: 16px; background: var(--tile); border-radius: 18px; padding: 32px 24px; text-align: center; }
@@ -74,15 +75,15 @@
         <div class="crumbs"><a href="../design.html">Дизайн</a> / Компоненты</div>
         <h1>UI-состояния <b>компонентов</b></h1>
         <p>Наведение, нажатие, фокус, загрузка, ошибка, пустой экран и успех — все состояния, которые макет обычно забывает.</p>
-        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>CSS</span></div>
+        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>CSS</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-react">UI</div>
+      <div class="icon i-react" aria-hidden="true">UI</div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#map">Какие бывают состояния</a></li><li><a href="#buttons">Состояния кнопки</a></li><li><a href="#inputs">Состояния поля ввода</a></li><li><a href="#loading">Загрузка</a></li><li><a href="#empty">Пустые состояния</a></li><li><a href="#errors">Ошибки</a></li><li><a href="#success">Успех и подтверждение</a></li></ol>
+        <ol><li><a href="#map">Какие бывают состояния</a></li><li><a href="#buttons">Состояния кнопки</a></li><li><a href="#inputs">Состояния поля ввода</a></li><li><a href="#loading">Загрузка</a></li><li><a href="#empty">Пустые состояния</a></li><li><a href="#errors">Ошибки</a></li><li><a href="#success">Успех и подтверждение</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -98,10 +99,10 @@
           <pre><code class="language-css">.button { background: var(--accent); transition: background .15s, transform .1s; }
 .button:hover { background: var(--accent-hover); }
 .button:active { transform: scale(.96); }
-.button:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 3px; }
+.button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .button:disabled { background: var(--disabled); cursor: not-allowed; }
-.button[aria-busy="true"] { pointer-events: none; }   /* защита от двойного нажатия */</code></pre>
-          <p>Кнопка «Оплатить» в состоянии загрузки должна блокироваться — иначе нетерпеливый пользователь заплатит дважды.</p>
+.button[aria-busy="true"] { cursor: progress; } /* только внешний вид */</code></pre>
+          <p>Атрибут aria-busy сообщает об обновлении. CSS pointer-events влияет только на указатель. В обработчике submit проверяйте флаг отправки и блокируйте кнопку через disabled. На сервере защищайте платёж ключом идемпотентности.</p>
         </section>
         <section class="lesson" id="inputs">
           <h2><span>03</span>Состояния поля ввода</h2>
@@ -137,6 +138,49 @@
           <h2><span>07</span>Успех и подтверждение</h2>
           <ul><li>После важного действия подтвердите результат: «Заказ №1001 оформлен, доставим завтра с 10 до 14».</li><li>Для обратимых действий вместо «Вы уверены?» лучше уведомление с кнопкой «Отменить» — это быстрее и не раздражает.</li><li>Подтверждение «Вы уверены?» оставьте для необратимого: удаление аккаунта, оплата.</li></ul>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>У каждого компонента — все состояния, а не одно.</li><li>Фокус виден, загрузка блокирует повторное нажатие.</li><li>Пустой экран предлагает следующий шаг.</li><li>Ошибка: что случилось, почему, что делать.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Ошибки у формы, которую ещё не начали заполнять.</li><li>Спиннер на полсекунды, который просто мигает.</li><li>«Что-то пошло не так» без объяснений.</li><li>Потеря введённых данных после ошибки.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Покупатель нажал «Оформить», сервер записал заказ, но браузер дождался только тайм-аута. Какие действия и текст стоит показать?</p>
+            <details><summary>Подсказка</summary><p>Потерянный ответ не сообщает, завершилась ли операция.</p></details>
+            <details><summary>Разбор решения</summary><p>Напишите «Проверяем, оформился ли заказ». Сохраните корзину, запросите состояние операции и предложите безопасный повтор с прежним ключом. После подтверждения покажите номер. Для повтора с изменённой корзиной нужна новая операция.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="2">
+              <legend>1. Что делает aria-busy=true самостоятельно?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Блокирует все способы отправки</span></label><label><input type="radio" name="q1" value="1" required><span>Отменяет сетевой запрос</span></label><label><input type="radio" name="q1" value="2" required><span>Сообщает об обновлении</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Сообщает об обновлении</strong></p><p>Нужны отдельная проверка в обработчике и защита операции на сервере.</p>
+                <a href="#buttons">Повторить раздел «Состояния кнопки»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>2. Поиск с фильтром ничего не нашёл. Что полезнее показать?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Бесконечный индикатор</span></label><label><input type="radio" name="q2" value="1" required><span>Способ сбросить фильтр</span></label><label><input type="radio" name="q2" value="2" required><span>Сообщение об ошибке сети</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Способ сбросить фильтр</strong></p><p>Запрос завершился успешно. Дайте пользователю изменить условия.</p>
+                <a href="#empty">Повторить раздел «Пустые состояния»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>3. Что делать с введённым адресом после временной ошибки сервера?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Показать только номер ошибки</span></label><label><input type="radio" name="q3" value="1" required><span>Стереть всё</span></label><label><input type="radio" name="q3" value="2" required><span>Сохранить его в форме и дать повторить</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Сохранить его в форме и дать повторить</strong></p><p>При восстановимом сбое сохраняйте результат работы и объясняйте следующий шаг.</p>
+                <a href="#errors">Повторить раздел «Ошибки»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

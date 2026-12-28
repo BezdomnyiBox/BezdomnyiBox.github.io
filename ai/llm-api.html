@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="ai" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
 </head>
 <body>
@@ -40,27 +41,27 @@
         <div class="crumbs"><a href="../ai.html">AI и LLM</a> / Основы</div>
         <h1>Как устроен <b>LLM API</b></h1>
         <p>Сообщения и роли, токены и окно контекста, параметры генерации, стоимость, задержка и надёжность — всё, что нужно бэкенд-разработчику перед первым запросом к модели.</p>
-        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>OpenRouter · HTTP</span></div>
+        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>OpenRouter · HTTP</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-ts">API</div>
+      <div class="icon i-ts" aria-hidden="true">API</div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#model">Модель — это функция от текста</a></li><li><a href="#roles">Роли сообщений</a></li><li><a href="#tokens">Токены и окно контекста</a></li><li><a href="#params">Параметры генерации</a></li><li><a href="#choice">Как выбрать модель</a></li><li><a href="#reliability">Надёжность: таймауты и повторы</a></li><li><a href="#ux">Ответ пользователю</a></li></ol>
+        <ol><li><a href="#model">Модель — это функция от текста</a></li><li><a href="#roles">Роли сообщений</a></li><li><a href="#tokens">Токены и окно контекста</a></li><li><a href="#params">Параметры генерации</a></li><li><a href="#choice">Как выбрать модель</a></li><li><a href="#reliability">Надёжность: таймауты и повторы</a></li><li><a href="#ux">Ответ пользователю</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
         <section class="lesson" id="model">
           <h2><span>01</span>Модель — это функция от текста</h2>
-          <p>Языковая модель получает список сообщений и возвращает следующее сообщение. Она <strong>ничего не помнит</strong> между запросами: историю диалога каждый раз отправляет ваше приложение.</p>
+          <p>Языковая модель получает список сообщений и возвращает следующее сообщение. В показанном вызове Chat Completions историю собирает и отправляет приложение. Перед запуском замените MODEL_ID идентификатором из каталога OpenRouter. Пример ответа сокращён, числа в usage условные.</p>
           <pre data-file="Запрос к OpenRouter"><code class="language-http">POST https://openrouter.ai/api/v1/chat/completions
 Authorization: Bearer &lt;ключ из переменной окружения&gt;
 Content-Type: application/json
 
 {
-  "model": "anthropic/claude-haiku-5.5",
+  "model": "MODEL_ID",
   "messages": [
     { "role": "system", "content": "Ты помощник магазина автозапчастей. Отвечай коротко, на «вы»." },
     { "role": "user", "content": "Есть масляный фильтр на Solaris?" }
@@ -75,7 +76,7 @@ Content-Type: application/json
   }],
   "usage": { "prompt_tokens": 48, "completion_tokens": 21 }
 }</code></pre>
-          <p>OpenRouter — это шлюз: один ключ и один формат запроса для моделей разных компаний. Сменить модель — значит поменять одну строку <code>model</code>.</p>
+          <p>OpenRouter — это шлюз: один ключ и один формат запроса для моделей разных компаний. При смене модели проверьте поддержку инструментов, длину контекста и параметры запроса.</p>
         </section>
         <section class="lesson" id="roles">
           <h2><span>02</span>Роли сообщений</h2>
@@ -94,7 +95,7 @@ Content-Type: application/json
         </section>
         <section class="lesson" id="choice">
           <h2><span>05</span>Как выбрать модель</h2>
-          <ul><li><strong>Скорость важнее ума</strong> в чатах с клиентами: каждые лишние 10 секунд ожидания теряют собеседника.</li><li><strong>Надёжный вызов инструментов</strong> — главное требование для ассистента, который ищет данные. Проверяйте на своих сценариях, а не по рейтингам.</li><li><strong>Цена</strong> считается на реальных диалогах: средняя длина истории × число сообщений в день.</li><li>Держите 2–3 запасные модели в конфиге закомментированными — переключение займёт минуту.</li></ul>
+          <ul><li>Замеряйте медиану и 95-й процентиль времени до первого фрагмента и до полного ответа. Включайте время вызовов каталога.</li><li><strong>Надёжный вызов инструментов</strong> — главное требование для ассистента, который ищет данные. Проверяйте на своих сценариях, а не по рейтингам.</li><li>Для оценки расходов за день сложите стоимость входных и выходных токенов по всем вызовам, включая повторы и продолжения после инструментов. Учитывайте единицу тарифа, скидки за кэш и платные инструменты.</li><li>Перед переключением проверьте резервную модель на одном и том же наборе диалогов.</li></ul>
         </section>
         <section class="lesson" id="reliability">
           <h2><span>06</span>Надёжность: таймауты и повторы</h2>
@@ -104,20 +105,58 @@ Content-Type: application/json
         scoped_clients:
             openrouter.client:
                 base_uri: 'https://openrouter.ai/'
-                timeout: 60
-                retry_failed:
-                    http_codes:
-                        429: true
-                        502: true
-                        503: true
-                        504: true
-                    max_retries: 2</code></pre>
-          <p>Повторять можно только запрос к модели. Если инструмент уже создал заявку или заказ, повтор всего хода создаст дубль — такие действия должны быть идемпотентными.</p>
+                timeout: 10         # ожидание без сетевой активности
+                max_duration: 30    # бюджет одного запроса в секундах</code></pre>
+          <p>Для 429 учтите Retry-After, для временных 502 и 503 попробуйте паузу с небольшим случайным разбросом. Например, ограничьте весь ход 45 секундами и двумя попытками. Ошибку авторизации 401 тем же ключом повторять бессмысленно.</p>
+          <p>Даже повторный запрос к модели может тарифицироваться. Если потеряно подтверждение, сначала выясните статус уже запущенной операции. Если инструмент уже создал заявку или заказ, повтор всего хода создаст дубль — такие действия должны быть идемпотентными.</p>
         </section>
         <section class="lesson" id="ux">
           <h2><span>07</span>Ответ пользователю</h2>
           <ul><li><strong>Стриминг</strong> — показывать ответ по мере генерации. Ощущается в разы быстрее, даже если полное время то же.</li><li><strong>Структурированные данные отдельно от текста:</strong> карточки товаров, кнопки быстрых ответов. Модель не должна перепечатывать цены — она может ошибиться в цифре.</li><li><strong>Понятные ошибки:</strong> «Не удалось получить ответ, попробуйте ещё раз» вместо зависшего индикатора.</li></ul>
-          <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Модель не помнит прошлое — историю хранит приложение.</li><li>Системный промпт не секрет.</li><li>Низкая temperature для фактов и инструментов.</li><li>Таймауты, повторы и потолок токенов.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Ключ API во фронтенде или в промпте.</li><li>Бесконечная история без обрезки.</li><li>Повтор хода, который уже создал заказ.</li><li>Выбор модели по рейтингу, а не на своих сценариях.</li></ul></div></div>
+          <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Модель не помнит прошлое — историю хранит приложение.</li><li>Системный промпт не секрет.</li><li>Низкая temperature уменьшает вариативность. Факты сверяйте с каталогом.</li><li>Таймауты, повторы и потолок токенов.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Ключ API во фронтенде или в промпте.</li><li>Бесконечная история без обрезки.</li><li>Повтор хода, который уже создал заказ.</li><li>Выбор модели по рейтингу, а не на своих сценариях.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Условный провайдер берёт 2 единицы за миллион входных токенов и 8 за миллион выходных. На один ход приходится 1 500 входных и 250 выходных токенов. Сколько стоят тысяча таких ходов?</p>
+            <details><summary>Подсказка</summary><p>Сначала посчитайте обе части одного вызова. Кэш и дополнительные сборы в задаче отсутствуют.</p></details>
+            <details><summary>Разбор решения</summary><p>Вход стоит 0,003, выход 0,002. Всего 0,005 за ход, или 5 за тысячу. Если каждый ход требует ещё одного полного вызова того же размера, бюджет удвоится.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="1">
+              <legend>1. Где хранить ключ провайдера?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>В коде браузера</span></label><label><input type="radio" name="q1" value="1" required><span>В защищённом окружении сервера</span></label><label><input type="radio" name="q1" value="2" required><span>В системном сообщении</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>В защищённом окружении сервера</strong></p><p>Запрос к провайдеру формирует сервер. Клиенту и модели ключ для работы не нужен.</p>
+                <a href="#roles">Повторить раздел «Роли сообщений»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>2. Что увеличивает стоимость следующего запроса при той же длине ответа?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Сжатие картинки на кнопке</span></label><label><input type="radio" name="q2" value="1" required><span>Смена размера шрифта</span></label><label><input type="radio" name="q2" value="2" required><span>Дополнительная история во входе</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Дополнительная история во входе</strong></p><p>При тарификации входных токенов повторно отправленные сообщения тоже занимают контекст.</p>
+                <a href="#tokens">Повторить раздел «Токены и окно контекста»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>3. Провайдер вернул 429 с Retry-After. Как поступить?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Оформить заказ ещё раз</span></label><label><input type="radio" name="q3" value="1" required><span>Учесть задержку и общий бюджет ожидания</span></label><label><input type="radio" name="q3" value="2" required><span>Сразу повторять без ограничения</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Учесть задержку и общий бюджет ожидания</strong></p><p>429 говорит об ограничении частоты. Не повторяйте побочные действия вместе с запросом модели.</p>
+                <a href="#reliability">Повторить раздел «Надёжность: таймауты и повторы»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

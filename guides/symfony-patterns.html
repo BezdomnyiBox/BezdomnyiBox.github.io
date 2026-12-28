@@ -73,7 +73,8 @@
     .i-architecture { --tint: #c4561c; --tint-2: #ffb27a; --glow: rgba(224, 105, 43, .45); }
 
     /* Урок-паттерн */
-    .pattern { padding-top: 72px; scroll-margin-top: 72px; }
+    .pattern-note { margin-top: 40px; max-width: 720px; }
+    .pattern { overflow-wrap: anywhere; padding-top: 72px; scroll-margin-top: 72px; }
     .pattern h2 { font-weight: 500; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.02em; margin-top: 12px; }
     .pattern h2 small { display: block; font-size: 16px; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-top: 4px; }
     .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
@@ -100,10 +101,11 @@
 
     @media (max-width: 720px) {
       .hero-sf { grid-template-columns: minmax(0, 1fr); padding: 48px 20px 56px; border-radius: var(--radius-lg); }
-      .hero-sf .icon { display: none; }
+      .hero-sf .icon { grid-row: 1; width: 76px; font-size: 30px; }
       .callout { padding: 28px 20px; border-radius: var(--radius-lg); }
     }
   </style>
+  <script src="../quiz.js" defer></script>
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
@@ -114,9 +116,9 @@
         <div class="crumbs"><a href="../guides.html">Гайды</a> / PHP · Symfony</div>
         <h1>Паттерны проектирования <b>в Symfony</b></h1>
         <p>Десять паттернов, которые действительно встречаются в Symfony-проектах. Каждый — на примере интернет-магазина автозапчастей: задача, решение, код и подводные камни.</p>
-        <div class="hero-facts"><span>Symfony 7 · PHP 8.2+</span><span>10 паттернов</span><span>~25 минут чтения</span></div>
+        <div class="hero-facts"><span>Symfony 7.4 · PHP 8.2+</span><span>10 паттернов</span><span>~25 минут чтения</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-sf">sf</div>
+      <div class="icon i-sf" aria-hidden="true">sf</div>
     </div>
 
     <section class="overview">
@@ -145,6 +147,7 @@
       </div>
     </section>
 
+    <p class="pattern-note">Примеры показывают фрагменты приложения. Используйте автоконфигурацию Symfony, а классы размещайте в отдельных файлах по PSR-4. Цены храним в целых копейках. Все имена заказов и репозиториев относятся к учебной предметной области.</p>
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
@@ -160,6 +163,8 @@
           <li><a href="#command">Command</a></li>
           <li><a href="#chain">Chain of Responsibility</a></li>
           <li><a href="#singleton">Бонус: почему не Singleton</a></li>
+          <li><a href="#practice">Практическая задача</a></li>
+          <li><a href="#quiz">Самопроверка</a></li>
         </ol>
       </aside>
 
@@ -174,6 +179,7 @@
           </div>
 <pre data-file="src/Order/CheckoutService.php"><code class="language-php">namespace App\Order;
 
+use App\Entity\Order;
 use App\Repository\OrderRepository;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -270,9 +276,9 @@ final class Money
         }
     }
 
-    public static function fromRubles(float $rubles): self
+    public static function fromRubles(int $rubles): self
     {
-        return new self((int) round($rubles * 100));
+        return new self($rubles * 100); // только целые рубли
     }
 
     public static function fromKopecks(int $kopecks): self
@@ -287,7 +293,7 @@ final class Money
 }
 
 // Использование — невозможно перепутать единицы
-$total = Money::fromRubles(1499.90)->add(Money::fromKopecks(30000));</code></pre>
+$total = Money::fromKopecks(149990)->add(Money::fromRubles(300));</code></pre>
           <p>Для сервисов, которые сложно собрать (например, клиент платёжной системы с настройками из окружения), Symfony умеет вызывать фабрику сам:</p>
 <pre data-file="config/services.yaml"><code class="language-yaml">services:
     App\Payment\PaymentClient:
@@ -415,6 +421,9 @@ final class LegacySmsAdapter implements SmsSenderInterface
           </div>
 <pre data-file="src/Delivery/DeliveryStrategy.php"><code class="language-php">namespace App\Delivery;
 
+use App\Entity\Order;
+use App\Money\Money;
+
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
@@ -429,7 +438,7 @@ final class CourierDelivery implements DeliveryStrategy
 {
     public function cost(Order $order): Money
     {
-        return Money::fromRubles(300 + 25 * $order->distanceKm());
+        return Money::fromRubles(300 + 25 * (int) ceil($order->distanceKm()));
     }
 }
 
@@ -442,6 +451,9 @@ final class PickupDelivery implements DeliveryStrategy
     }
 }</code></pre>
 <pre data-file="src/Delivery/DeliveryCalculator.php"><code class="language-php">namespace App\Delivery;
+
+use App\Entity\Order;
+use App\Money\Money;
 
 use Psr\Container\ContainerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
@@ -478,6 +490,7 @@ final class DeliveryCalculator
           </div>
 <pre data-file="src/Order/Event/OrderPaid.php"><code class="language-php">namespace App\Order\Event;
 
+use App\Entity\Order;
 use Symfony\Contracts\EventDispatcher\Event;
 
 final class OrderPaid extends Event
@@ -520,13 +533,14 @@ final class ReserveStockOnOrderPaid
           </div>
 <pre data-file="src/Invoice/SendInvoice.php"><code class="language-php">namespace App\Invoice;
 
-// Команда — только данные. Передавайте id, а не сущность: её не сериализовать в очередь
+// Команда — только данные. Передаём id и читаем актуальный заказ в обработчике
 final readonly class SendInvoice
 {
     public function __construct(public int $orderId) {}
 }</code></pre>
 <pre data-file="src/Invoice/SendInvoiceHandler.php"><code class="language-php">namespace App\Invoice;
 
+use App\Repository\OrderRepository;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 #[AsMessageHandler]
@@ -540,11 +554,14 @@ final class SendInvoiceHandler
     public function __invoke(SendInvoice $command): void
     {
         $order = $this->orders->find($command->orderId);
+        if ($order === null) {
+            return; // по правилам примера удалённому заказу счёт не нужен
+        }
         $this->mailer->send($order);
     }
 }
 
-// В контроллере: ответ уходит сразу, письмо — в фоне
+// При асинхронном маршруте отправкой занимается отдельный воркер
 $bus->dispatch(new SendInvoice($order->getId()));</code></pre>
 <pre data-file="config/packages/messenger.yaml"><code class="language-yaml">framework:
     messenger:
@@ -621,11 +638,57 @@ final class Config
 }</code></pre>
         </div>
 
+        <!-- practice -->
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>В магазине два расчёта доставки и один общий источник курсов валют. Добавьте третью доставку и кэш курсов, не меняя контроллер.</p>
+            <details><summary>Подсказка</summary><p>Отделите выбор алгоритма по ключу от дополнительного поведения вокруг одного сервиса.</p></details>
+            <details><summary>Разбор решения</summary><p>Реализуйте DeliveryStrategy с уникальным индексом для нового способа. Источник курсов оберните декоратором ExchangeRatesInterface. Проверьте неизвестный ключ и два запроса одной валюты. Пока запись жива, исходный сервис вызывается один раз.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="0">
+              <legend>1. Как выбирать стоимость доставки по коду метода?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Strategy</span></label><label><input type="radio" name="q1" value="1" required><span>Observer</span></label><label><input type="radio" name="q1" value="2" required><span>Builder</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Strategy</strong></p><p>Стратегии реализуют общий контракт и подставляются по выбранному ключу.</p>
+                <a href="#strategy">Повторить раздел «Strategy»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>2. Что важно сохранить при добавлении кэша вокруг сервиса?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Только имя класса</span></label><label><input type="radio" name="q2" value="1" required><span>Точный набор приватных полей</span></label><label><input type="radio" name="q2" value="2" required><span>Внешний контракт сервиса</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Внешний контракт сервиса</strong></p><p>Клиент должен по-прежнему работать через тот же интерфейс.</p>
+                <a href="#decorator">Повторить раздел «Decorator»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>3. Почему dispatch может дождаться обработки?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Название класса начинается с Send</span></label><label><input type="radio" name="q3" value="1" required><span>Сообщение не маршрутизировано в асинхронный транспорт</span></label><label><input type="radio" name="q3" value="2" required><span>Класс сообщения readonly</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Сообщение не маршрутизировано в асинхронный транспорт</strong></p><p>Способ обработки задаётся настройкой шины и транспорта. Для очереди нужен ещё и работающий воркер.</p>
+                <a href="#command">Повторить раздел «Command»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
+        </section>
+        <!-- /practice -->
         <section class="pattern" style="padding-top: 56px">
           <h2>Что дальше</h2>
           <p style="color: var(--muted); margin-top: 12px">Попробуйте найти эти паттерны в своём проекте: где растёт <code>switch</code> (Strategy), где сервис знает слишком много о побочных действиях (Observer), где ответ ждёт медленную операцию (Command).</p>
           <div class="next-steps">
-            <a class="pill" href="../guides.html">Все гайды</a>
+            <a class="pill" href="messenger.html">Запустить очередь Messenger →</a>
+            <a class="pill ghost" href="../guides.html">Все гайды</a>
             <a class="pill ghost" href="https://refactoring.guru/ru/design-patterns/php" target="_blank" rel="noopener">Каталог паттернов на PHP ↗</a>
             <a class="pill ghost" href="https://symfony.com/doc/current/service_container.html" target="_blank" rel="noopener">Документация: Service Container ↗</a>
           </div>
