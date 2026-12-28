@@ -23,28 +23,24 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#5b4cf0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"></noscript>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
-  <script src="../fonts.js" defer></script>
+  <link rel="stylesheet" href="../fonts/samples.css">
   <script src="../layout.js" data-base="../" data-page="design" defer></script>
   <style>
     /* ===== Каркас ===== */
     .sw-controls { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 28px 0 20px; }
     .sw-controls button {
       border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer;
-      padding: 8px 14px; border-radius: 999px; font: 500 14px Onest, sans-serif; transition: background .15s, color .15s, border-color .15s;
+      padding: 8px 14px; border-radius: 999px; font: 500 14px var(--font); transition: background .15s, color .15s, border-color .15s;
     }
     .sw-controls button:hover { border-color: var(--accent); }
     .sw-controls button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
     .sw-tools { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-    .sw-tools button { border: 0; cursor: pointer; padding: 10px 18px; border-radius: 999px; background: var(--tile); color: var(--text); font: 500 14px Onest, sans-serif; }
+    .sw-tools button { border: 0; cursor: pointer; padding: 10px 18px; border-radius: 999px; background: var(--tile); color: var(--text); font: 500 14px var(--font); }
     .sw-tools button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 
     .sw-stage {
@@ -64,7 +60,7 @@
     .p-card {
       --hole: #f2f3f5;
       position: relative; z-index: 1; width: min(320px, 100%); overflow: hidden;
-      border-radius: 20px; background: #fff; color: #1a1a1f; font-family: Onest, sans-serif;
+      border-radius: 20px; background: #fff; color: #1a1a1f; font-family: var(--font);
       box-shadow: 0 10px 30px rgba(20, 20, 40, .1);
       transition: background .45s, color .45s, border-radius .45s, box-shadow .45s, border-color .45s, transform .45s;
     }
@@ -82,7 +78,7 @@
     .p-price { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
     .p-price b { font-size: 24px; font-weight: 700; }
     .p-price s { color: #6b6f7a; font-size: 14px; }
-    .p-buy { margin-top: 10px; border: 0; cursor: pointer; padding: 13px; border-radius: 12px; background: #5b4cf0; color: #fff; font: 600 15px Onest, sans-serif; transition: background .45s, color .45s, border-radius .45s, box-shadow .45s, transform .1s; }
+    .p-buy { margin-top: 10px; border: 0; cursor: pointer; padding: 13px; border-radius: 12px; background: #5b4cf0; color: #fff; font: 600 15px var(--font); transition: background .45s, color .45s, border-radius .45s, box-shadow .45s, transform .1s; }
     .p-buy:active { transform: scale(.97); }
     .p-stock { font-size: 12px; color: #0f7a52; text-align: center; margin-top: 4px; }
 
@@ -429,7 +425,7 @@
 
     @media (max-width: 640px) {
       .sw-stage { min-height: 560px; padding: 36px 16px; border-radius: var(--radius-lg); }
-      .sw-controls { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 20px -16px 16px; padding: 2px 16px 8px; scrollbar-width: none; }
+      .sw-controls { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 20px -4vw 16px; padding: 2px 16px 8px; scrollbar-width: none; }
       .sw-controls::-webkit-scrollbar { display: none; }
       .sw-controls button { flex: none; }
     }
@@ -443,7 +439,7 @@
   <header class="site-header" data-layout="header"></header>
 
   <main class="wrap">
-    <div class="doc-hero" style="--hero-bg: radial-gradient(45% 80% at 12% 20%, rgba(74, 222, 128, .5) 0%, transparent 60%), radial-gradient(45% 80% at 88% 85%, rgba(103, 232, 249, .55) 0%, transparent 60%), radial-gradient(40% 70% at 70% 0%, rgba(186, 230, 253, .35) 0%, transparent 60%), var(--aurora-base)">
+    <div class="doc-hero">
       <div>
         <div class="crumbs"><a href="../design.html">Дизайн</a> / Переключатель стилей</div>
         <h1>Один товар — <b>29 стилей</b></h1>
@@ -537,31 +533,6 @@
       { id: 'sketch', name: 'Скетч', desc: 'Карточка, нарисованная от руки в тетради в клетку.', link: 'sketch' },
     ];
 
-    // Декоративные шрифты стилей: грузятся только когда стиль выбран или на его кнопку навели
-    const STYLE_FONTS = {
-      holo: 'Unbounded:wght@500;700;900',
-      neon: 'Comfortaa:wght@700',
-      brutal: 'Unbounded:wght@500;700;900',
-      clay: 'Unbounded:wght@500;700;900',
-      glitch: 'Russo One',
-      synth: 'Russo One',
-      y2k: 'Unbounded:wght@500;700;900',
-      memphis: 'Unbounded:wght@500;700;900',
-      japan: 'PT Serif:ital,wght@0,400;0,700;1,400;1,700',
-      pixel: 'Press Start 2P',
-      bauhaus: 'Unbounded:wght@500;700;900',
-      deco: 'Poiret One',
-      constr: 'Oswald:wght@700',
-      grain: 'Unbounded:wght@500;700;900',
-      kinetic: 'Unbounded:wght@500;700;900',
-      editorial: 'PT Serif:ital,wght@0,400;0,700;1,400;1,700',
-      organic: 'PT Serif:ital,wght@0,400;0,700;1,400;1,700',
-      sketch: 'Caveat:wght@700',
-    };
-    const loadStyleFonts = id => window.loadFonts && window.loadFonts(STYLE_FONTS[id]);
-    // fonts.js подключён с defer и выполнится позже этого скрипта — догружаем шрифт стиля из адреса страницы
-    document.addEventListener('DOMContentLoaded', () => loadStyleFonts(STYLES[current].id));
-
     const stage = document.querySelector('.sw-stage');
     const controls = document.querySelector('.sw-controls');
     const info = document.querySelector('.sw-info');
@@ -574,7 +545,6 @@
 
     function render(i, smooth = true) {
       const s = STYLES[i];
-      loadStyleFonts(s.id);
       stage.dataset.style = s.id;
       buttons.forEach((b, j) => b.setAttribute('aria-pressed', j === i));
       // На телефоне кнопки в одну строку — прокручиваем её к выбранному стилю (только по горизонтали)
@@ -596,10 +566,6 @@
       if (!b) return;
       stopAuto();
       apply(+b.dataset.i);
-    });
-    controls.addEventListener('pointerover', e => {
-      const b = e.target.closest('button');
-      if (b) loadStyleFonts(STYLES[+b.dataset.i].id);
     });
     controls.addEventListener('keydown', e => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -623,7 +589,6 @@
       apply(current + 1);
       timer = setInterval(() => {
         apply(current + 1);
-        loadStyleFonts(STYLES[(current + 1) % STYLES.length].id);   // заранее — для следующего стиля
       }, 2200);
     });
 

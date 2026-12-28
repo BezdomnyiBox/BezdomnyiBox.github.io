@@ -23,18 +23,14 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#5b4cf0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"></noscript>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
-  <script src="../fonts.js" defer></script>
+  <link rel="stylesheet" href="../fonts/samples.css">
   <script src="../layout.js" data-base="../" data-page="design" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" defer></script>
+  <script src="../vendor/prism.js" defer></script>
   <style>
     /* ===== Каркас галереи ===== */
     .style-map { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 28px; }
@@ -114,7 +110,7 @@
     @keyframes neon-flicker { 0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; } 20%, 24%, 55% { opacity: .35; text-shadow: none; } }
     .neon-line { width: 220px; height: 3px; border-radius: 3px; background: #b6ff4f; box-shadow: 0 0 8px #b6ff4f, 0 0 24px #b6ff4f; }
     .neon-btn {
-      font: 600 15px Onest, sans-serif; color: #7df9ff; background: transparent; cursor: pointer;
+      font: 600 15px var(--font); color: #7df9ff; background: transparent; cursor: pointer;
       border: 2px solid #7df9ff; border-radius: 999px; padding: 12px 30px;
       text-shadow: 0 0 6px #7df9ff; box-shadow: 0 0 10px #7df9ff, inset 0 0 10px rgba(125, 249, 255, .5);
       transition: background .2s, color .2s, box-shadow .2s;
@@ -133,7 +129,7 @@
     .brutal-card { background: #fff; border: 3px solid #000; border-radius: 14px; box-shadow: 6px 6px 0 #000; padding: 18px; }
     .brutal-card h3 { font: 900 22px/1.1 Unbounded, sans-serif; }
     .brutal-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .brutal-tags span { border: 2px solid #000; border-radius: 999px; padding: 4px 10px; font: 600 12px Onest, sans-serif; }
+    .brutal-tags span { border: 2px solid #000; border-radius: 999px; padding: 4px 10px; font: 600 12px var(--font); }
     .brutal-btn {
       font: 700 15px Unbounded, sans-serif; color: #000; background: #ff6ad5; cursor: pointer;
       border: 3px solid #000; border-radius: 12px; padding: 14px; box-shadow: 4px 4px 0 #000;
@@ -170,7 +166,7 @@
       box-shadow: inset -10px -10px 20px rgba(0, 0, 0, .12), inset 10px 10px 20px rgba(255, 255, 255, .7), 0 22px 30px -12px var(--sh);
     }
     .clay-card { --sh: rgba(214, 90, 140, .55); background: #ffb6d3; width: 190px; padding: 22px; font: 700 18px/1.2 Unbounded, sans-serif; }
-    .clay-card small { display: block; margin-top: 8px; font: 500 13px Onest, sans-serif; }
+    .clay-card small { display: block; margin-top: 8px; font: 500 13px var(--font); }
     .clay-ball { --sh: rgba(90, 120, 214, .5); background: #a9c4ff; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; font-size: 36px; animation-delay: -1.3s; }
     .clay-pill { --sh: rgba(90, 180, 120, .5); background: #b5f0c4; padding: 14px 26px; border-radius: 999px; font: 700 15px Unbounded, sans-serif; animation-delay: -2.6s; }
     @keyframes clay-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-12px) rotate(2deg); } }
@@ -238,9 +234,9 @@
     /* ===== 11. Швейцарский стиль ===== */
     .st-swiss { background: #f1efe9; color: #111; place-items: stretch; padding: 28px; }
     .swiss { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; align-content: space-between; }
-    .swiss-num { grid-column: 1 / 4; font: 700 64px/.9 Onest, sans-serif; letter-spacing: -.05em; }
+    .swiss-num { grid-column: 1 / 4; font: 700 64px/.9 var(--font); letter-spacing: -.05em; }
     .swiss-dot { grid-column: 6; justify-self: end; width: 56px; height: 56px; border-radius: 50%; background: #e30613; animation: swiss-pulse 3s ease-in-out infinite; }
-    .swiss-title { grid-column: 1 / 7; font: 700 clamp(30px, 4.6vw, 50px)/.95 Onest, sans-serif; letter-spacing: -.04em; }
+    .swiss-title { grid-column: 1 / 7; font: 700 clamp(30px, 4.6vw, 50px)/.95 var(--font); letter-spacing: -.04em; }
     .swiss-bar { grid-column: 1 / 7; height: 10px; background: #111; transform-origin: left; animation: swiss-bar 3s cubic-bezier(.7, 0, .2, 1) infinite alternate; }
     .swiss-cols { grid-column: 1 / 7; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 12px; line-height: 1.4; }
     .swiss-cols b { display: block; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
@@ -276,7 +272,7 @@
       background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .14) 0 1px, transparent 1px 3px), linear-gradient(#e6e9ee, #aab1ba);
       box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0, 0, 0, .2), 0 16px 34px rgba(0, 0, 0, .55);
     }
-    .skeuo-col { display: flex; flex-direction: column; align-items: center; gap: 12px; font: 700 10px Onest, sans-serif; letter-spacing: .14em; color: #4a5059; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+    .skeuo-col { display: flex; flex-direction: column; align-items: center; gap: 12px; font: 700 10px var(--font); letter-spacing: .14em; color: #4a5059; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
     .skeuo-knob {
       position: relative; width: 104px; height: 104px; border-radius: 50%; border: 0; cursor: pointer;
       background: conic-gradient(#f5f6f8, #a9b0b9, #f5f6f8, #8d949e, #f5f6f8, #a9b0b9, #f5f6f8);
@@ -303,7 +299,7 @@
     .y2k-sub { font: 500 14px "JetBrains Mono", monospace; letter-spacing: .1em; }
     .y2k-btn {
       position: relative; overflow: hidden; border: 0; cursor: pointer; padding: 12px 36px; border-radius: 999px;
-      font: 700 15px Onest, sans-serif; color: #fff; text-shadow: 0 1px 1px rgba(0, 50, 120, .5);
+      font: 700 15px var(--font); color: #fff; text-shadow: 0 1px 1px rgba(0, 50, 120, .5);
       background: linear-gradient(#7fd8ff, #1b8fe6 55%, #49b4ff);
       box-shadow: inset 0 -3px 6px rgba(0, 60, 140, .4), 0 6px 14px rgba(27, 143, 230, .45);
     }
@@ -325,7 +321,7 @@
     .mem-zig { bottom: 10%; right: 36%; width: 130px; }
     .mem-card { position: relative; z-index: 1; background: #fff; border: 3px solid #111; box-shadow: 8px 8px 0 #111; padding: 20px 26px; transform: rotate(-3deg); }
     .mem-card b { display: block; font: 900 34px/1 Unbounded, sans-serif; text-shadow: 3px 3px 0 #ff5aa5; }
-    .mem-card span { display: inline-block; margin-top: 10px; padding: 4px 10px; background: #ffcf2b; border: 2px solid #111; font: 700 12px Onest, sans-serif; }
+    .mem-card span { display: inline-block; margin-top: 10px; padding: 4px 10px; background: #ffcf2b; border: 2px solid #111; font: 700 12px var(--font); }
     @keyframes mem-spin { to { transform: rotate(1turn); } }
     @keyframes mem-bob { 50% { transform: translateY(-12px); } }
 
@@ -379,13 +375,13 @@
     .m3-fab { width: 56px; height: 56px; flex: none; border: 0; border-radius: 16px; cursor: pointer; font-size: 26px; background: var(--m-pc); color: var(--m-on-pc); box-shadow: 0 3px 6px rgba(0, 0, 0, .15); transition: border-radius .3s, background .4s; }
     .m3-fab:hover { border-radius: 28px; }
     .m3-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
-    .m3-chip { border: 1px solid var(--m-outline); border-radius: 8px; padding: 6px 12px; background: transparent; color: inherit; font: 500 13px Onest, sans-serif; cursor: pointer; transition: background .2s; }
+    .m3-chip { border: 1px solid var(--m-outline); border-radius: 8px; padding: 6px 12px; background: transparent; color: inherit; font: 500 13px var(--font); cursor: pointer; transition: background .2s; }
     .m3-chip[aria-pressed="true"] { background: var(--m-pc); color: var(--m-on-pc); border-color: transparent; }
     .m3-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
     .m3-seeds { display: flex; align-items: center; gap: 8px; }
     .m3-seed { width: 26px; height: 26px; border-radius: 50%; border: 3px solid transparent; outline: 2px solid var(--m-sc); cursor: pointer; }
     .m3-seed[aria-pressed="true"] { border-color: var(--m-text); }
-    .m3-btn { border: 0; border-radius: 999px; padding: 10px 22px; background: var(--m-primary); color: #fff; font: 500 14px Onest, sans-serif; cursor: pointer; transition: background .4s; }
+    .m3-btn { border: 0; border-radius: 999px; padding: 10px 22px; background: var(--m-primary); color: #fff; font: 500 14px var(--font); cursor: pointer; transition: background .4s; }
 
     /* ===== 19. Параллакс ===== */
     .st-parallax { background: linear-gradient(#ffb88c, #ff8a7a 35%, #c06c84 65%, #6c5b7b); min-height: 380px; place-items: start center; padding-top: 52px; }
@@ -514,11 +510,11 @@
     .ed { font-family: "PT Serif", serif; }
     .ed-mast { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double #1b1b1b; padding-bottom: 8px; }
     .ed-mast b { font: 700 28px/1 "PT Serif", serif; letter-spacing: -.01em; }
-    .ed-mast small { font: 12px Onest, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+    .ed-mast small { font: 12px var(--font); letter-spacing: .12em; text-transform: uppercase; }
     .ed-head { font: italic 700 clamp(24px, 3.4vw, 32px)/1.1 "PT Serif", serif; margin: 16px 0 6px; }
     .ed-head span { background: linear-gradient(#e63946, #e63946) no-repeat 0 92% / 0% 3px; animation: ed-underline 4s ease-in-out infinite; }
     @keyframes ed-underline { 40%, 80% { background-size: 100% 3px; } 100% { background-size: 100% 3px; opacity: .99; } }
-    .ed-lead { font: 13px Onest, sans-serif; color: #666; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; }
+    .ed-lead { font: 13px var(--font); color: #666; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; }
     .ed-cols { columns: 2; column-gap: 24px; column-rule: 1px solid #cfc8b8; font-size: 14px; line-height: 1.55; text-align: justify; hyphens: auto; }
     .ed-cols p::first-letter { float: left; font: 700 46px/.85 "PT Serif", serif; margin: 4px 6px 0 0; color: #e63946; }
 
@@ -597,7 +593,7 @@
   <header class="site-header" data-layout="header"></header>
 
   <main class="wrap">
-    <div class="doc-hero" style="--hero-bg: radial-gradient(45% 80% at 12% 20%, rgba(74, 222, 128, .5) 0%, transparent 60%), radial-gradient(45% 80% at 88% 85%, rgba(103, 232, 249, .55) 0%, transparent 60%), radial-gradient(40% 70% at 70% 0%, rgba(186, 230, 253, .35) 0%, transparent 60%), var(--aurora-base)">
+    <div class="doc-hero">
       <div>
         <div class="crumbs"><a href="../design.html">Дизайн</a> / Галерея стилей</div>
         <h1>Галерея <b>стилей</b></h1>
@@ -672,7 +668,7 @@
     </section>
 
     <!-- 2 -->
-    <section class="style-sec" id="holo" data-fonts="Unbounded:wght@500;700;900">
+    <section class="style-sec" id="holo">
       <div class="style-head">
         <div class="style-info">
           <span class="num">02</span>
@@ -702,7 +698,7 @@
     </section>
 
     <!-- 3 -->
-    <section class="style-sec" id="neon" data-fonts="Comfortaa:wght@700">
+    <section class="style-sec" id="neon">
       <div class="style-head">
         <div class="style-info">
           <span class="num">03</span>
@@ -770,7 +766,7 @@ setInterval(() =&gt; {
     </section>
 
     <!-- 5 -->
-    <section class="style-sec" id="brutal" data-fonts="Unbounded:wght@500;700;900">
+    <section class="style-sec" id="brutal">
       <div class="style-head">
         <div class="style-info">
           <span class="num">05</span>
@@ -833,7 +829,7 @@ setInterval(() =&gt; {
     </section>
 
     <!-- 7 -->
-    <section class="style-sec" id="clay" data-fonts="Unbounded:wght@500;700;900">
+    <section class="style-sec" id="clay">
       <div class="style-head">
         <div class="style-info">
           <span class="num">07</span>
@@ -868,7 +864,7 @@ setInterval(() =&gt; {
     </section>
 
     <!-- 8 -->
-    <section class="style-sec" id="aurora" data-fonts="Unbounded:wght@500;700;900">
+    <section class="style-sec" id="aurora">
       <div class="style-head">
         <div class="style-info">
           <span class="num">08</span>
@@ -894,7 +890,7 @@ setInterval(() =&gt; {
     </section>
 
     <!-- 9 -->
-    <section class="style-sec" id="glitch" data-fonts="Russo One">
+    <section class="style-sec" id="glitch">
       <div class="style-head">
         <div class="style-info">
           <span class="num">09</span>
@@ -927,7 +923,7 @@ setInterval(() =&gt; {
     </section>
 
     <!-- 10 -->
-    <section class="style-sec" id="synth" data-fonts="Russo One">
+    <section class="style-sec" id="synth">
       <div class="style-head">
         <div class="style-info">
           <span class="num">10</span>
@@ -987,7 +983,7 @@ setInterval(() =&gt; {
 <pre><code class="language-css">.swiss { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
 .swiss-title {
   grid-column: 1 / 7;
-  font: 700 clamp(30px, 4.6vw, 50px)/.95 Onest, sans-serif;
+  font: 700 clamp(30px, 4.6vw, 50px)/.95 var(--font);
   letter-spacing: -.04em;            /* плотный набор крупного заголовка */
 }
 .swiss-dot { width: 56px; height: 56px; border-radius: 50%; background: #e30613; }</code></pre>
@@ -1060,7 +1056,7 @@ setInterval(() =&gt; {
     </section>
 
     <!-- 14 -->
-    <section class="style-sec" id="y2k" data-fonts="Unbounded:wght@500;700;900">
+    <section class="style-sec" id="y2k">
       <div class="style-head">
         <div class="style-info">
           <span class="num">14</span>
@@ -1094,7 +1090,7 @@ setInterval(() =&gt; {
     </section>
 
     <!-- 15 -->
-    <section class="style-sec" id="memphis" data-fonts="Unbounded:wght@500;700;900">
+    <section class="style-sec" id="memphis">
       <div class="style-head">
         <div class="style-info">
           <span class="num">15</span>
@@ -1125,7 +1121,7 @@ setInterval(() =&gt; {
     </section>
 
     <!-- 16 -->
-    <section class="style-sec" id="japan" data-fonts="PT Serif:ital,wght@0,400;0,700;1,400;1,700">
+    <section class="style-sec" id="japan">
       <div class="style-head">
         <div class="style-info">
           <span class="num">16</span>
@@ -1161,7 +1157,7 @@ setInterval(() =&gt; {
     </section>
 
     <!-- 17 -->
-    <section class="style-sec" id="pixel" data-fonts="Press Start 2P">
+    <section class="style-sec" id="pixel">
       <div class="style-head">
         <div class="style-info">
           <span class="num">17</span>
@@ -1232,7 +1228,7 @@ setInterval(() =&gt; {
     </section>
 
     <!-- 19 -->
-    <section class="style-sec" id="parallax" data-fonts="Unbounded:wght@500;700;900">
+    <section class="style-sec" id="parallax">
       <div class="style-head">
         <div class="style-info">
           <span class="num">19</span>
@@ -1299,7 +1295,7 @@ addEventListener('scroll', () =&gt; requestAnimationFrame(update), { passive: tr
     </section>
 
     <!-- 21 -->
-    <section class="style-sec" id="bauhaus" data-fonts="Unbounded:wght@500;700;900">
+    <section class="style-sec" id="bauhaus">
       <div class="style-head">
         <div class="style-info">
           <span class="num">21</span>
@@ -1327,7 +1323,7 @@ addEventListener('scroll', () =&gt; requestAnimationFrame(update), { passive: tr
     </section>
 
     <!-- 22 -->
-    <section class="style-sec" id="deco" data-fonts="Poiret One">
+    <section class="style-sec" id="deco">
       <div class="style-head">
         <div class="style-info">
           <span class="num">22</span>
@@ -1356,7 +1352,7 @@ addEventListener('scroll', () =&gt; requestAnimationFrame(update), { passive: tr
     </section>
 
     <!-- 23 -->
-    <section class="style-sec" id="constr" data-fonts="Oswald:wght@700">
+    <section class="style-sec" id="constr">
       <div class="style-head">
         <div class="style-info">
           <span class="num">23</span>
@@ -1383,7 +1379,7 @@ addEventListener('scroll', () =&gt; requestAnimationFrame(update), { passive: tr
     </section>
 
     <!-- 24 -->
-    <section class="style-sec" id="grain" data-fonts="Unbounded:wght@500;700;900">
+    <section class="style-sec" id="grain">
       <div class="style-head">
         <div class="style-info">
           <span class="num">24</span>
@@ -1412,7 +1408,7 @@ addEventListener('scroll', () =&gt; requestAnimationFrame(update), { passive: tr
     </section>
 
     <!-- 25 -->
-    <section class="style-sec" id="kinetic" data-fonts="Unbounded:wght@500;700;900">
+    <section class="style-sec" id="kinetic">
       <div class="style-head">
         <div class="style-info">
           <span class="num">25</span>
@@ -1443,7 +1439,7 @@ addEventListener('scroll', () =&gt; requestAnimationFrame(update), { passive: tr
     </section>
 
     <!-- 26 -->
-    <section class="style-sec" id="editorial" data-fonts="PT Serif:ital,wght@0,400;0,700;1,400;1,700">
+    <section class="style-sec" id="editorial">
       <div class="style-head">
         <div class="style-info">
           <span class="num">26</span>
@@ -1480,7 +1476,7 @@ addEventListener('scroll', () =&gt; requestAnimationFrame(update), { passive: tr
     </section>
 
     <!-- 27 -->
-    <section class="style-sec" id="vapor" data-fonts="Unbounded:wght@500;700;900">
+    <section class="style-sec" id="vapor">
       <div class="style-head">
         <div class="style-info">
           <span class="num">27</span>
@@ -1511,7 +1507,7 @@ addEventListener('scroll', () =&gt; requestAnimationFrame(update), { passive: tr
     </section>
 
     <!-- 28 -->
-    <section class="style-sec" id="organic" data-fonts="PT Serif:ital,wght@0,400;0,700;1,400;1,700">
+    <section class="style-sec" id="organic">
       <div class="style-head">
         <div class="style-info">
           <span class="num">28</span>
@@ -1540,7 +1536,7 @@ addEventListener('scroll', () =&gt; requestAnimationFrame(update), { passive: tr
     </section>
 
     <!-- 29 -->
-    <section class="style-sec" id="sketch" data-fonts="Caveat:wght@700">
+    <section class="style-sec" id="sketch">
       <div class="style-head">
         <div class="style-info">
           <span class="num">29</span>

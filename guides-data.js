@@ -108,7 +108,7 @@ window.OWN_GUIDES = [
   },
   {
     title: 'Учебник по стилям',
-    description: 'Как свёрстан этот сайт: токены, тёмная тема, жидкое стекло (Liquid Glass), объёмные иконки на CSS.',
+    description: 'Прошлая версия сайта — токены, тёмная тема, жидкое стекло (Liquid Glass), объёмные иконки на CSS.',
     url: 'guide.html',
     category: 'CSS',
     icon: 'css',

@@ -23,22 +23,18 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#5b4cf0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://i.pinimg.com">
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
-  <script src="../fonts.js" defer></script>
+  <link rel="stylesheet" href="../fonts/samples.css">
   <script src="../layout.js" data-base="../" data-page="design" defer></script>
   <script src="pins.js" defer></script>
   <style>
     /* ===== Общее для подач ===== */
-    .source-note { display: flex; gap: 14px; align-items: flex-start; margin-top: 24px; padding: 18px 22px; border-radius: var(--radius-lg); background: var(--glass-sheen), var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--glass-rim); font-size: 14px; color: var(--muted); }
+    .source-note { display: flex; gap: 14px; align-items: flex-start; margin-top: 24px; padding: 18px 22px; border-radius: var(--radius-lg); background: var(--tile); border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+    #loadPins[hidden] { display: none; }
     .source-note b { color: var(--text); font-weight: 500; }
     .show { padding-top: 88px; scroll-margin-top: 80px; }
     .show-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; align-items: end; margin-bottom: 24px; }
@@ -128,7 +124,7 @@
     .film-foot b { color: #e9e2d0; font-weight: 500; }
 
     /* ===== 04. Лендинг игры ===== */
-    .game { background: #0b0908; color: #efe6d6; font-family: Onest, sans-serif; }
+    .game { background: #0b0908; color: #efe6d6; font-family: var(--font); }
     .game-hero { position: relative; min-height: 560px; display: grid; align-items: end; padding: 48px; isolation: isolate; }
     .game-hero .pin { position: absolute; inset: 0; z-index: -2; }
     .game-hero .pin img { object-position: 50% 30%; }
@@ -168,7 +164,7 @@
 
     /* ===== 06. Вся коллекция ===== */
     .masonry { columns: 5 180px; column-gap: 12px; }
-    .masonry .pin { break-inside: avoid; margin-bottom: 12px; border-radius: 16px; background: var(--tile); box-shadow: var(--glass-shadow); }
+    .masonry .pin { break-inside: avoid; margin-bottom: 12px; border-radius: 16px; background: var(--tile); }
     .masonry .pin[hidden] { display: none; }
     .masonry .pin img { height: auto; transition: transform .3s; }
     .masonry .pin:hover img { transform: scale(1.03); }
@@ -190,7 +186,7 @@
   <header class="site-header" data-layout="header"></header>
 
   <main class="wrap">
-    <div class="doc-hero" style="--hero-bg: radial-gradient(45% 80% at 85% 15%, rgba(103, 232, 249, .5) 0%, transparent 60%), radial-gradient(40% 70% at 10% 90%, rgba(74, 222, 128, .4) 0%, transparent 60%), var(--aurora-base)">
+    <div class="doc-hero">
       <div>
         <div class="crumbs"><a href="../design.html">Дизайн</a> / Витрина</div>
         <h1>Мой Pinterest <b>в пяти подачах</b></h1>
@@ -202,12 +198,14 @@
 
     <div class="source-note">
       <span aria-hidden="true">ⓘ</span>
-      <p><b>Картинки — из моих досок и ленты рекомендаций в Pinterest, права принадлежат их авторам.</b> Они не скопированы на сайт, а загружаются с Pinterest, и каждая ведёт на свой пин. Если вы автор и хотите убрать работу, напишите мне в <a href="https://t.me/BojooYkt" target="_blank" rel="noopener">Telegram</a>.</p>
+      <p><b>Картинки — из моих досок и ленты рекомендаций в Pinterest, права принадлежат их авторам.</b> При загрузке картинок браузер передаст Pinterest IP-адрес и сведения об устройстве. <a href="https://policy.pinterest.com/ru/privacy-policy" target="_blank" rel="noreferrer">Политика Pinterest</a>. Если вы автор и хотите убрать работу, напишите мне в <a href="https://t.me/BojooYkt" target="_blank" rel="noopener">Telegram</a>.</p>
     </div>
     <noscript><p class="source-note">Картинки подгружаются скриптом — включите JavaScript, чтобы увидеть витрину.</p></noscript>
 
+    <button class="pill" id="loadPins" type="button" style="margin-top:16px">Загрузить изображения с Pinterest</button>
+    <div id="collection" hidden>
     <!-- 01. Журнал -->
-    <section class="show" id="magazine" data-fonts="Oswald:wght@500;700|PT Serif:ital,wght@0,400;0,700;1,400">
+    <section class="show" id="magazine">
       <div class="show-head">
         <div>
           <p class="num">Подача 01 · доска «футбол»</p>
@@ -238,7 +236,7 @@
     </section>
 
     <!-- 02. Манга -->
-    <section class="show" id="manga" data-fonts="Neucha|Oswald:wght@500;700">
+    <section class="show" id="manga">
       <div class="show-head">
         <div>
           <p class="num">Подача 02 · доска «онимэ»</p>
@@ -288,7 +286,7 @@
     </section>
 
     <!-- 04. Лендинг игры -->
-    <section class="show" id="game" data-fonts="Ruslan Display">
+    <section class="show" id="game">
       <div class="show-head">
         <div>
           <p class="num">Подача 04 · доска «Фэнтези рисунки»</p>
@@ -319,7 +317,7 @@
     </section>
 
     <!-- 05. Музей -->
-    <section class="show" id="museum" data-fonts="PT Serif:ital,wght@0,400;0,700;1,400">
+    <section class="show" id="museum">
       <div class="show-head">
         <div>
           <p class="num">Подача 05 · доска «рисунки»</p>
@@ -365,6 +363,7 @@
       <div class="more" hidden><button class="pill ghost" type="button" id="recMore">Показать ещё</button></div>
     </section>
 
+    </div>
     <div class="cta">
       <h2 class="title">Нужна витрина для вашего контента?</h2>
       <p class="subtitle">Соберу галерею, лендинг или журнальную вёрстку под ваши фотографии и бренд.</p>
@@ -391,7 +390,9 @@
   <footer class="site-footer" data-layout="footer"></footer>
 
   <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('loadPins').addEventListener('click', function () {
+      this.hidden = true;
+      document.getElementById('collection').hidden = false;
       var BOARDS = window.PINS;
       if (!BOARDS) return;
       var names = { aesthetic: 'эстетика', football: 'футбол', anime: 'онимэ', art: 'рисунки', fantasy: 'Фэнтези рисунки' };

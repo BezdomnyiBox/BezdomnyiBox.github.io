@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Учебник по стилям — Владимир</title>
-  <meta name="description" content="Разбор CSS-приёмов, на которых построен сайт: токены, тёмная тема, жидкое стекло (Liquid Glass), градиенты, объёмные иконки, сетки, шапка и подвал.">
+  <meta name="description" content="CSS-приёмы из предыдущей версии сайта — токены, тёмная тема, жидкое стекло (Liquid Glass), градиенты, объёмные иконки, сетки, шапка и подвал.">
   <!-- og: создаётся tools/seo.py, не редактируйте вручную -->
   <link rel="canonical" href="https://bezdomnyibox.github.io/guide.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Владимир — fullstack-разработчик">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:title" content="Учебник по стилям — Владимир">
-  <meta property="og:description" content="Разбор CSS-приёмов, на которых построен сайт: токены, тёмная тема, жидкое стекло (Liquid Glass), градиенты, объёмные иконки, сетки, шапка и подвал.">
+  <meta property="og:description" content="CSS-приёмы из предыдущей версии сайта — токены, тёмная тема, жидкое стекло (Liquid Glass), градиенты, объёмные иконки, сетки, шапка и подвал.">
   <meta property="og:url" content="https://bezdomnyibox.github.io/guide.html">
   <meta property="og:image" content="https://bezdomnyibox.github.io/og/guides.jpg">
   <meta property="og:image:width" content="1200">
@@ -23,18 +23,14 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#5b4cf0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="docs.css">
   <script src="theme.js"></script>
   <script src="layout.js" data-base="" data-page="guides" defer></script>
+  <link rel="stylesheet" href="glass-demo.css">
   <style>
-    /* Демо-элементы */
     .swatch { width: 120px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); font-size: 12px; }
     .swatch div { height: 56px; }
     .swatch span { display: block; padding: 6px 8px; color: var(--muted); font-family: "JetBrains Mono", monospace; }
@@ -104,8 +100,8 @@
 
     <main>
       <div class="intro">
-        <h1>Учебник по стилям: <b>как устроен этот сайт</b></h1>
-        <p>Раскладка вдохновлена лендингом Яндекс Практикума: крупные скругления, цветные акцентные блоки и объёмные иконки. Поверхности сделаны в стиле <strong>Liquid Glass</strong> — полупрозрачное «жидкое стекло» поверх мягких цветных пятен. Здесь разобран каждый приём — с живым примером и кодом, который можно взять себе.</p>
+        <h1>Учебник по стилям <b>прошлой версии сайта</b></h1>
+        <p>Здесь я сохранил примеры старого оформления с градиентами и эффектом стекла. Они работают только в учебнике. В <a href="index.html">новой версии</a> я использую однотонные фоны, крупные заголовки и пиксельные рисунки.</p>
       </div>
 
       <section class="lesson" id="tokens">
@@ -363,7 +359,7 @@ tabs.forEach(tab => tab.addEventListener('click', () => {
   gap: 32px;
 }
 .footer-cols .footer-h { font-size: 13px; font-weight: 400; color: var(--muted); }</code></pre>
-        <p>Посмотреть на него можно внизу этой страницы.</p>
+        <p>В обновлённом подвале я убрал промоблок и добавил настройки аналитики.</p>
       </section>
     </main>
   </div>

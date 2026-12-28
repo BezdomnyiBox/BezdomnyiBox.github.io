@@ -23,18 +23,13 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#5b4cf0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="design" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+  <script src="../vendor/prism.js" defer></script>
   <style>
     .law-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 16px; }
     .law-fig { margin: 0; background: var(--tile); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -66,14 +61,14 @@
     .fitts .big { padding: 14px; border-radius: 12px; background: var(--accent); color: #fff; text-align: center; font-weight: 500; }
     .chunk { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 16px; }
     .chunk div { background: var(--tile); border-radius: 16px; padding: 20px; text-align: center; font: 500 22px/1.2 "JetBrains Mono", monospace; color: var(--text); }
-    .chunk small { display: block; font: 400 13px/1.4 Onest, sans-serif; color: var(--muted); margin-top: 8px; }
+    .chunk small { display: block; font: 400 13px/1.4 var(--font); color: var(--muted); margin-top: 8px; }
   </style>
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
 
   <main class="wrap">
-    <div class="doc-hero" style="--hero-bg: radial-gradient(50% 90% at 88% 12%, rgba(150, 240, 200, .4) 0%, transparent 60%), linear-gradient(135deg, #10314a, #1d5fae 55%, #22b07d)">
+    <div class="doc-hero">
       <div>
         <div class="crumbs"><a href="../design.html">Дизайн</a> / Основы</div>
         <h1>Законы <b>дизайна</b></h1>

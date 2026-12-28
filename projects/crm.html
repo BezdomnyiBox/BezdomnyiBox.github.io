@@ -23,21 +23,15 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#5b4cf0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="home" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+  <script src="../vendor/prism.js" defer></script>
   <style>
     .case-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .case-actions .pill.ghost { background: rgba(255, 255, 255, .14); color: #fff; }
     .demo-note { font-size: 14px; opacity: .8; margin-top: 12px; }
 
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 24px; }
@@ -57,11 +51,11 @@
     .flow svg { display: block; width: 100%; height: auto; }
     @media (max-width: 700px) { .flow svg { min-width: 620px; } }   /* на телефоне схема прокручивается, а не сжимается до нечитаемого */
     .flow .node rect { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
-    .flow .node text { fill: var(--text); font: 500 15px Onest, sans-serif; text-anchor: middle; }
+    .flow .node text { fill: var(--text); font: 500 15px var(--font); text-anchor: middle; }
     .flow .node.done rect { fill: color-mix(in srgb, #22b07d 18%, var(--bg)); stroke: #22b07d; }
     .flow .node.rework rect { fill: color-mix(in srgb, #e0692b 16%, var(--bg)); stroke: #e0692b; }
     .flow .edge { fill: none; stroke: var(--muted); stroke-width: 1.8; }
-    .flow .lbl { font: 500 12px Onest, sans-serif; text-anchor: middle; }
+    .flow .lbl { font: 500 12px var(--font); text-anchor: middle; }
     .flow .lbl.exec { fill: #2f7fd4; }
     .flow .lbl.mgr { fill: var(--accent); }
     :root[data-theme="dark"] .flow .lbl.exec { fill: #7ab6f5; }
@@ -84,9 +78,9 @@
   <header class="site-header" data-layout="header"></header>
 
   <main class="wrap">
-    <div class="doc-hero" style="--hero-bg: radial-gradient(50% 90% at 88% 12%, rgba(242, 157, 22, .55) 0%, transparent 60%), linear-gradient(135deg, #10202f, #1d4f7a 55%, #2f7fd4)">
+    <div class="doc-hero">
       <div>
-        <div class="crumbs"><a href="../index.html#tech">Проекты</a> / React · TypeScript · Supabase</div>
+        <div class="crumbs"><a href="../index.html#projects">Проекты</a> / React · TypeScript · Supabase</div>
         <h1>Мини-CRM <b>«Объекты и задачи»</b></h1>
         <p>Руководитель создаёт объекты-стройки и ставит задачи, исполнители берут их в работу и сдают на проверку. Главное — все правила доступа живут в самой базе данных: обойти их, обратившись к API напрямую, нельзя.</p>
         <div class="hero-facts"><span>React 19 · TypeScript</span><span>Supabase · PostgreSQL</span><span>RLS, функции, триггеры</span></div>
