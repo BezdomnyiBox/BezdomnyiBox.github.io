@@ -37,28 +37,30 @@
   <header class="site-header" data-layout="header"></header>
   <main>
     <div class="landscape">
-      <img class="cloud near" src="art/cloud.svg" alt="">
-      <img class="cloud far" src="art/cloud.svg" alt="">
+      <button class="sprite cloud near" type="button" aria-label="Покачать левое облако" disabled>
+        <img src="art/cloud.svg" alt="" width="80" height="20">
+      </button>
+      <button class="sprite cloud far" type="button" aria-label="Покачать правое облако" disabled>
+        <img src="art/cloud.svg" alt="" width="80" height="20">
+      </button>
       <div class="wrap intro-home">
-        <h1 class="masthead">
-          <span class="name">ВЛАДИМИР</span>
-          <img class="heart" width="17" height="15" src="art/heart.svg" alt="">
-        </h1>
+        <div class="masthead">
+          <h1 class="name">ВЛАДИМИР</h1>
+          <button class="sprite heart" type="button" aria-label="Коснуться сердечка" disabled>
+            <img width="17" height="15" src="art/heart.svg" alt="">
+          </button>
+        </div>
         <div class="scene">
           <p class="bio">Пишу бэкенд на PHP и Symfony,<br>фронтенд на React и TypeScript.</p>
-          <img class="cat" src="art/cat.svg" alt="">
+          <button class="sprite cat" type="button" aria-label="Погладить кота" disabled>
+            <img src="art/cat.svg" alt="" width="46" height="39">
+          </button>
           <p class="role"><span>FULLSTACK-</span><span>РАЗРАБОТЧИК</span></p>
           <a class="jump" href="#projects" aria-label="Перейти к проектам">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1h4v7h2V6h3v3h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1V6h3v2h2z"/></svg>
           </a>
         </div>
       </div>
-      <button class="motion" type="button" aria-label="Пауза анимации" title="Остановить анимацию" aria-pressed="false" hidden>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"/>
-          <path class="play" d="M3 1v14l11-7z"/>
-        </svg>
-      </button>
     </div>
     <section class="wrap portfolio" id="projects">
       <h2>Проекты</h2>
@@ -121,12 +123,15 @@
   </main>
   <footer class="site-footer" data-layout="footer"></footer>
   <script>
-    const motion = document.querySelector('.motion');
-    motion.hidden = false;
-    motion.addEventListener('click', () => {
-      const paused = document.querySelector('.landscape').classList.toggle('paused');
-      motion.setAttribute('aria-pressed', String(paused));
-      motion.title = paused ? 'Продолжить анимацию' : 'Остановить анимацию';
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    document.querySelectorAll('.landscape .sprite').forEach(button => {
+      button.disabled = false;
+      const finish = () => button.classList.remove('reacting');
+      button.addEventListener('click', () => {
+        if (!reducedMotion.matches) button.classList.add('reacting');
+      });
+      button.addEventListener('animationend', finish);
+      button.addEventListener('animationcancel', finish);
     });
 
     const filters = document.querySelectorAll('#tech [data-filter]');
