@@ -1,13 +1,21 @@
 /* Первый экран. Небо и персонажи остаются внутри границ пейзажа. */
 .landscape {
   position: relative; isolation: isolate; overflow: hidden;
-  color: #fffdf3; background: #09349c url(art/coast.webp) center / 100% 100% no-repeat;
+  color: #fffdf3; background: #1868be;
   padding-bottom: clamp(54px, 7vw, 100px);
+}
+.landscape::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: url(art/hill.webp) center 52% / cover no-repeat;
+  filter: saturate(.78) brightness(.94);
 }
 .intro-home { container-type: inline-size; position: relative; }
 .masthead { display: flex; align-items: center; justify-content: space-between; padding-top: 1cqw; }
 .name { font-size: 15.25cqw; font-weight: 500; line-height: .96; letter-spacing: -.042em; margin-left: -.055em; }
-.heart { width: 11.6%; height: auto; }
+.sprite { padding: 0; border: 0; background: none; line-height: 0; border-radius: 6px; touch-action: manipulation; }
+.sprite:disabled { pointer-events: none; }
+.sprite img { width: 100%; height: auto; display: block; pointer-events: none; }
+.heart { width: 11.6%; }
 .scene { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: clamp(72px, 8.3cqw, 125px); }
 .bio {
   font-size: clamp(16px, 1.65cqw, 21px); letter-spacing: -.025em; line-height: 1.19;
@@ -17,29 +25,37 @@
 .role span { background: var(--yellow); padding: 0 .16em .04em .11em; }
 .role span + span { margin-top: -1px; }
 .cat { position: absolute; width: 16%; right: 78%; bottom: -3.2cqw; }
-.cloud { position: absolute; z-index: -1; }
+.cloud { position: absolute; z-index: 1; }
+.cloud::after { content: ''; position: absolute; inset: 50% 0 auto; transform: translateY(-50%); height: max(100%, 44px); }
 .near { width: min(15%, 236px); top: 32%; left: 16%; }
 .far { width: min(9%, 148px); top: 33%; left: 61%; }
-.jump, .motion {
-  position: absolute; display: grid; place-items: center;
-  aspect-ratio: 1; background: #090909; color: white; border-radius: 50%; border: none;
+.jump {
+  position: absolute; display: grid; place-items: center; right: 0; bottom: -3cqw; width: 8.6cqw;
+  aspect-ratio: 1; background: #090909; color: white; border-radius: 50%;
 }
-.jump { right: 0; bottom: -3cqw; width: 8.6cqw; }
-.motion { bottom: 14px; left: max(4.5%, (100% - 1240px) / 2); width: 42px; }
-.motion[hidden], .motion[aria-pressed=false] .play, .motion[aria-pressed=true] .pause { display: none; }
-.jump svg, .motion svg { width: 52%; fill: currentColor; }
-.jump:hover, .motion:hover { background: var(--yellow); color: #090909; }
+.jump svg { width: 52%; fill: currentColor; }
+.jump:hover { background: var(--yellow); color: #090909; }
 .landscape :focus-visible { outline-color: white; }
-@keyframes breeze { from { transform: translateX(-58%); } to { transform: translateX(58%); } }
-@keyframes float { 50% { transform: translateY(-4%); } }
-@media (prefers-reduced-motion: no-preference) {
-  .near { animation: breeze 29s ease-in-out -13s infinite alternate; }
-  .far { animation: breeze 39s ease-in-out -17s infinite alternate; }
-  .heart { animation: float 3.2s ease-in-out infinite; }
-  .landscape.paused :is(.cloud, .heart) { animation-play-state: paused; }
+/* Двигается только рисунок, область нажатия остаётся на месте. */
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  44% { transform: translateY(clamp(-16px, -1.5vw, -9px)) rotate(-3deg); }
+  82% { transform: translateY(1px); }
 }
-@media (prefers-reduced-motion: reduce) { .motion { display: none; } }
-@media (scripting: none) { .cloud, .heart { animation: none; } }
+@keyframes nudge {
+  25% { transform: translate(5px, -2px); }
+  60% { transform: translate(-3px, 1px); }
+  82% { transform: translateX(1px); }
+}
+@keyframes beat { 45% { transform: scale(1.075); } }
+@media (prefers-reduced-motion: no-preference) {
+  .cat.reacting img { animation: hop 440ms ease-in-out; }
+  .cloud.reacting img { animation: nudge 360ms ease-in-out; }
+  .heart.reacting img { animation: beat 340ms ease-in-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sprite:active img { filter: brightness(.84); }
+}
 /* При переходе к проектам пейзаж полностью уходит под шапку. */
 html { scroll-padding-top: 80px; }
 @media (max-width: 940px) { html { scroll-padding-top: 66px; } }
@@ -78,7 +94,6 @@ html { scroll-padding-top: 80px; }
 .contact .pill:hover { background: var(--yellow); color: #090909; }
 body:has(.contact) .site-footer { margin-top: 0; border-top: 0; }
 @media (max-width: 720px) {
-  .landscape { background-image: url(art/coast-mobile.webp); }
   .masthead { padding-top: 5cqw; }
   .scene { padding-top: 24cqw; }
   .bio { font-size: clamp(14px, 3.6cqw, 18px); margin-bottom: 27cqw; }
@@ -87,7 +102,6 @@ body:has(.contact) .site-footer { margin-top: 0; border-top: 0; }
   .cat { width: 24%; right: 39%; bottom: 23.6cqw; }
   .role { font-size: 11cqw; }
   .jump { width: 40px; bottom: -47px; }
-  .motion { width: 40px; bottom: 7px; }
   .project-list { grid-template-columns: 1fr; gap: 14px; margin-top: 24px; }
   .project h3 { font-size: clamp(27px, 7.3vw, 38px); }
   .project p { margin-bottom: 6px; }

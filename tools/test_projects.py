@@ -1,4 +1,4 @@
-"""Проверка прототипов в Chromium без реальных запросов к поставщикам."""
+"""Проверка первого экрана и прототипов в Chromium на тестовых данных."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -13,6 +13,35 @@ ROOT = Path(__file__).resolve().parents[1]
 class StaticFiles(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def check_landscape(page):
+    scene = page.locator(".landscape")
+    idle = "el => el.getAnimations({subtree: true}).length === 0"
+    scene.locator(".cat").click()
+    assert scene.evaluate(idle) and not scene.locator(".reacting").count()
+
+    page.emulate_media(reduced_motion="no-preference")
+    assert scene.evaluate(idle)
+    scene.evaluate("""el => {
+        window.reactions = [];
+        el.addEventListener('animationstart', event => {
+            window.reactions.push([event.animationName, getComputedStyle(event.target).animationIterationCount]);
+        });
+    }""")
+    for selector, name, key in [
+        (".cat", "hop", None), (".near", "nudge", None),
+        (".far", "nudge", "Enter"), (".heart", "beat", "Space"),
+    ]:
+        button = scene.locator(selector)
+        if key:
+            button.press(key)
+        else:
+            button.click()
+        scene.locator(".reacting").wait_for(state="detached")
+        assert page.evaluate("window.reactions.splice(0)") == [[name, "1"]]
+        assert scene.evaluate(idle)
+    page.emulate_media(reduced_motion="reduce")
 
 
 def check_manager(page):
@@ -140,6 +169,7 @@ def main():
             page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
             page.on("request", lambda r: errors.append(r.url) if not r.url.startswith((base, "blob:")) else None)
             page.goto(base)
+            check_landscape(page)
             cards = page.locator("#projects .project")
             assert [c.get_attribute("href") for c in cards.all()] == [
                 "projects/parts-manager.html", "projects/supply.html", "projects/returns.html"]
