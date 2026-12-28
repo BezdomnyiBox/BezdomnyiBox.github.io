@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Подбор поставщика запчастей — интерактивный прототип Владимира</title>
+  <meta name="description" content="Сравните предложения четырёх складов, проверьте срок и стоимость доставки и попробуйте оформить тестовый резерв.">
+  <!-- og: создаётся tools/seo.py, не редактируйте вручную -->
+  <link rel="canonical" href="https://bezdomnyibox.github.io/projects/supply.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Владимир — fullstack-разработчик">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Подбор поставщика запчастей — интерактивный прототип Владимира">
+  <meta property="og:description" content="Сравните предложения четырёх складов, проверьте срок и стоимость доставки и попробуйте оформить тестовый резерв.">
+  <meta property="og:url" content="https://bezdomnyibox.github.io/projects/supply.html">
+  <meta property="og:image" content="https://bezdomnyibox.github.io/og/cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Подбор поставщика запчастей — интерактивный прототип Владимира">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /og -->
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="prototype.css">
+  <script src="../theme.js"></script>
+  <script src="../layout.js" data-base="../" data-page="home" defer></script>
+  <script src="supply.js" defer></script>
+</head>
+<body>
+  <header class="site-header" data-layout="header"></header>
+  <main class="wrap prototype">
+    <a class="back" href="../index.html#projects">← Все проекты</a>
+    <div class="intro">
+      <div>
+        <h1>Подбор поставщика</h1>
+        <p>Автосервису нужны четыре фильтра за два дня. У кого дешевле заказать всю партию с доставкой?</p>
+      </div>
+      <img src="../art/truck.svg" width="204" height="108" alt="">
+    </div>
+
+    <section class="demo" aria-label="Прототип подбора поставщика">
+      <div class="toolbar">
+        <h2>Прототип <span>Тестовые данные</span></h2>
+        <button type="button" class="reset" id="reset">Начать заново</button>
+      </div>
+      <noscript>Включите JavaScript, чтобы сравнить предложения.</noscript>
+      <div class="desk">
+        <fieldset id="query" aria-label="Условия заказа">
+          <div class="inputs">
+            <label>Запчасть
+              <select id="part">
+                <option value="filter">Масляный фильтр</option>
+                <option value="pads">Комплект колодок</option>
+                <option value="plug">Свеча зажигания</option>
+              </select>
+            </label>
+            <label>Количество
+              <select id="qty">
+                <option value="1">1 шт.</option><option value="2">2 шт.</option><option value="4" selected>4 шт.</option>
+                <option value="6">6 шт.</option><option value="10">10 шт.</option>
+              </select>
+            </label>
+            <label>Срок доставки
+              <select id="deadline">
+                <option value="1">До 1 дня</option><option value="2" selected>До 2 дней</option>
+                <option value="3">До 3 дней</option><option value="5">До 5 дней</option>
+              </select>
+            </label>
+          </div>
+          <label class="fault"><input id="timeout" type="checkbox"> Смоделировать сбой API склада «Маяк»</label>
+        </fieldset>
+        <table class="offers" aria-label="Сравнение предложений">
+          <thead><tr><th>Склад</th><th>Остаток</th><th>Срок</th><th>Цена за шт.</th><th>Доставка</th><th>Итого</th></tr></thead>
+          <tbody id="offers"></tbody>
+        </table>
+        <div class="result">
+          <div role="status" aria-atomic="true">
+            <h3 id="choice"></h3>
+            <p id="calculation"></p>
+          </div>
+          <button type="button" class="primary" id="reserve" hidden>Создать резерв</button>
+        </div>
+      </div>
+      <p class="note">Резерв действует только на этой странице. Запросы поставщикам не уходят.</p>
+    </section>
+
+    <section class="plan" id="api">
+      <h2>Как я бы это реализовал</h2>
+      <div class="step">
+        <h3>Задача менеджера</h3>
+        <p>В прайсах легко пропустить платную доставку или нехватку товара. Сервис сначала исключит склады, которые не успеют привезти всю партию. Из остальных выберет самый дешёвый с учётом доставки. При равной сумме выиграет ближайший срок.</p>
+      </div>
+      <div class="step">
+        <h3>Первая версия</h3>
+        <p>Я бы начал с двух поставщиков. Для каждого написал бы адаптер на PHP и Symfony, который переводит ответ API в общий формат. В React и TypeScript собрал бы форму поиска и таблицу. Сейчас интерфейс работает на JavaScript с вымышленными предложениями.</p>
+      </div>
+      <div class="step">
+        <h3>Если склад не ответил</h3>
+        <p>Запросы к складам идут параллельно. Через две секунды поиск возвращает доступные предложения и помечает склады без ответа. Перед резервом сервер ещё раз сверяет цену и остаток. Если цена изменилась, менеджер подтверждает новую сумму.</p>
+      </div>
+      <details>
+        <summary>Пример API и проверки для PHPUnit</summary>
+        <p>Контракт поиска для первого сценария. Цены передаются в копейках, доставка считается один раз на заказ.</p>
+        <pre><code>GET /api/offers?sku=OF-14&amp;quantity=4&amp;maxDays=2
+
+{
+  "supplier": "mayak",
+  "unitPrice": 74000,
+  "stock": 6,
+  "days": 2,
+  "shipping": 18000,
+  "total": 314000
+}</code></pre>
+        <p>Это одно предложение из массива ответа. Для брони я бы добавил <code>POST /api/reservations</code> с ключом идемпотентности. Повторный запрос с тем же ключом и теми же данными должен вернуть созданную бронь.</p>
+        <ul>
+          <li>Четыре фильтра за два дня. «Маяк» выигрывает с суммой 3 140 ₽.</li>
+          <li>«Маяк» не отвечает. Остаётся «Восток» за 3 320 ₽.</li>
+          <li>Десять фильтров за день. Бронировать нечего, кнопка резерва недоступна.</li>
+        </ul>
+      </details>
+    </section>
+    <a class="next" href="returns.html">Следующий проект <span>Приёмка возвратов →</span></a>
+  </main>
+  <footer class="site-footer" data-layout="footer"></footer>
+</body>
+</html>

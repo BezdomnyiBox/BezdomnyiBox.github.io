@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 36" shape-rendering="crispEdges">
+  <!-- Дорога и след от колёс -->
+  <path fill="#90ade5" d="M7 32h55v1H7zm-6-4h5v1H1zm5-5h5v1H6zm-5-8h8v1H1zm5-6h5v1H6z"/>
+  <path fill="#191c31" d="M13 4h31v7h11v2h2v3h2v3h2v2h2v5h2v4H10v-4h3z"/>
+  <!-- Кузов -->
+  <path fill="#fffdf3" d="M15 6h27v17H15z"/>
+  <path fill="#b9cff9" d="M15 21h27v2H15zm24-15h3v16h-3z"/>
+  <path fill="#2251d0" d="M17 13h9v2h-9zm4 4h6v1h-6zm8-9h7v2h-2v2h-2v1h4v2h-2v2h-2v1h-2v2h-3v-2h1v-3h-2v-3h2v-2h1z"/>
+  <!-- Кабина и блики -->
+  <path fill="#fc5635" d="M44 13h10v2h2v3h2v3h2v2h1v3H44z"/>
+  <path fill="#ff9f51" d="M44 13h10v2H44zm0 2h2v9h-2z"/>
+  <path fill="#191c31" d="M47 15h9v2h2v3h2v2H47zm0 8h3v1h-3z"/>
+  <path fill="#8eceff" d="M49 16h5v2h2v2h-7z"/>
+  <path fill="#fffdf3" d="M49 16h2v3h-2zm10 7h2v2h-2z"/>
+  <path fill="#ffc632" d="M14 25h5v2h-5zm44 2h5v1h-5z"/>
+  <path fill="#747791" d="M27 26h15v2H27zm-15 1h2v1h-2z"/>
+  <g id="wheel">
+    <path fill="#191c31" d="M18 25h2v-1h5v1h2v2h1v4h-1v1h-2v1h-5v-1h-2v-2h-1v-3h1z"/>
+    <path fill="#dbe7fd" d="M20 27h5v4h-5z"/>
+    <path fill="#666785" d="M21 28h3v2h-3z"/>
+  </g>
+  <use href="#wheel" x="29"/>
+</svg>
