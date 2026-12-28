@@ -142,3 +142,7 @@ pre[data-file]::before {
   pre[data-file]::before { left: 14px; white-space: nowrap; }
 }
 .hero-facts .example-zip { background: var(--text); color: var(--bg); }
+
+main#start { scroll-margin-top: 16px; }
+.toc a[aria-current="location"] { color: var(--text); font-weight: 550; }
+.toc li:has(a[aria-current="location"])::marker { color: var(--accent); font-weight: 600; }

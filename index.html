@@ -36,7 +36,8 @@
 <body>
   <header class="site-header" data-layout="header"></header>
   <main>
-    <div class="landscape">
+    <div class="landscape" id="start">
+      <span class="orbit" aria-hidden="true"></span>
       <button class="sprite cloud near" type="button" aria-label="Покачать левое облако" disabled>
         <img src="art/cloud.svg" alt="" width="80" height="20">
       </button>
@@ -62,6 +63,14 @@
         </div>
       </div>
     </div>
+    <nav class="margins" aria-label="Разделы этой страницы" hidden>
+      <div class="markers">
+        <a href="#projects"><span>Проекты</span></a>
+        <a href="#experiments"><span>Под капотом</span></a>
+        <a href="#tech"><span>Технологии</span></a>
+        <a href="#contact"><span>Контакты</span></a>
+      </div>
+    </nav>
     <section class="wrap portfolio" id="projects">
       <h2>Проекты</h2>
       <div class="project-list">
@@ -90,6 +99,17 @@
           <span class="try">Открыть прототип <span aria-hidden="true">→</span></span>
         </a>
       </div>
+    </section>
+    <section class="wrap portfolio" id="experiments">
+      <a class="lab-banner" href="lab.html">
+        <div>
+          <h2>Под капотом</h2>
+          <p>Два покупателя одновременно заказали последний фильтр. Кому он достанется? Запустите симуляцию и попробуйте исправить ошибку.</p>
+          <span class="pill">К экспериментам <span aria-hidden="true">→</span></span>
+        </div>
+        <img src="art/lab.png" width="256" height="165" alt="" loading="lazy">
+        <span class="total">15 экспериментов</span>
+      </a>
     </section>
     <section class="wrap portfolio" id="tech">
       <div class="tech-head">

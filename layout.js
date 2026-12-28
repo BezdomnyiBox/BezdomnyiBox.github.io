@@ -1,7 +1,7 @@
 // Общие шапка и подвал для всех страниц.
 // Подключение: <script src="layout.js" data-base="" data-page="home" defer></script>
 //   data-base — путь до корня сайта ("" для корня, "../" для страниц в папках guides/ и design/)
-//   data-page — какой пункт меню подсветить: home | guides | design | ai
+//   data-page — какой пункт меню подсветить: home | lab | guides | design | ai
 (function () {
   var script = document.currentScript;
   var base = script.dataset.base || '';
@@ -27,6 +27,7 @@
     '<div class="wrap">' + logo +
       '<nav id="navigation" class="site-nav" aria-label="Основная навигация">' +
         '<a href="' + base + 'index.html#projects">Проекты</a>' +
+        '<a href="' + base + 'lab.html"' + current('lab') + '>Под капотом</a>' +
         '<a href="' + base + 'index.html#tech">Технологии</a>' +
         '<a href="' + base + 'guides.html"' + current('guides') + '>Гайды</a>' +
         '<a href="' + base + 'design.html"' + current('design') + '>Дизайн</a>' +
@@ -86,6 +87,7 @@
           '<li><a href="' + base + 'ai/symfony-ai.html">Symfony AI</a></li>' +
         '</ul></div>' +
         '<div><p class="footer-h">Обо мне</p><ul>' +
+          '<li><a href="' + base + 'lab.html">Под капотом</a></li>' +
           '<li><a href="' + base + 'projects/parts-manager.html">ИИ-менеджер</a></li>' +
           '<li><a href="' + base + 'projects/supply.html">Подбор поставщика</a></li>' +
           '<li><a href="' + base + 'projects/returns.html">Приёмка возвратов</a></li>' +
@@ -127,6 +129,49 @@
       menu.focus();
     }
   });
+
+  // На широких экранах вынесем прогресс в свободное поле. В учебниках
+  // уже есть оглавление, его пункты служат указателями текущего раздела.
+  const markers = document.querySelector('.margins');
+  const contents = document.querySelector('.guide .toc');
+  const start = markers ? document.getElementById('start') : document.querySelector('main.wrap');
+  if (start && (markers || contents)) {
+    if (!start.id) start.id = 'start';
+    const links = Array.from((markers || contents).querySelectorAll('a[href^="#"]'));
+    const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+    const launch = document.createElement('a');
+    launch.href = '#' + start.id;
+    launch.title = 'Наверх';
+    launch.className = 'launch';
+    launch.innerHTML = '<img width="28" height="39" alt="Наверх" src="' + base + 'art/rocket.svg"><span aria-hidden="true"></span>';
+    footerEl.before(launch);
+    const wide = matchMedia('(min-width: 1280px) and (min-height: 540px)');
+    let previous = -1;
+    function updateMargins() {
+      let active = -1;
+      const readingLine = innerHeight * .42;
+      if (wide.matches) {
+        sections.forEach((section, index) => {
+          if (section && section.getBoundingClientRect().top <= readingLine) active = index;
+        });
+      }
+      launch.hidden = active < 0;
+      if (markers) markers.hidden = launch.hidden;
+      if (active !== previous) {
+        if (previous >= 0) links[previous].removeAttribute('aria-current');
+        if (active >= 0) links[active].setAttribute('aria-current', 'location');
+        previous = active;
+      }
+      if (!launch.hidden) {
+        const range = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+        launch.style.setProperty('--read', Math.min(100, Math.round(100 * scrollY / range)) + '%');
+      }
+    }
+    addEventListener('scroll', updateMargins, {passive: true});
+    addEventListener('resize', updateMargins);
+    new ResizeObserver(updateMargins).observe(document.body);
+    updateMargins();
+  }
 
   var analytics = document.createElement('script');
   analytics.src = base + 'analytics.js';

@@ -1,18 +1,23 @@
-/* На узком экране кадр смещается к стулу на правой стороне поля. */
+/* Берег остаётся ниже текста даже при крупном масштабе шрифтов. */
 .error-page {
   --ink: #191c18;
-  --sky: #f6f3eb;
-  --shade: transparent;
+  --sky: #dcefff;
+  position: relative; isolation: isolate;
   --bar: 80px;
   min-height: 100vh;
   min-height: 100svh;
   display: grid;
   grid-template-rows: var(--bar) 1fr;
   color: var(--ink);
-  background: var(--shade) url(/art/meadow.webp) center bottom / cover no-repeat;
-  background-blend-mode: multiply;
+  background: var(--sky);
 }
-[data-theme=dark] .error-page { --ink: #fffdf6; --sky: #191c22; --shade: #343847; }
+.error-page::before {
+  content: ''; position: absolute; inset: auto 0 0; z-index: -1;
+  height: clamp(162px, 26vw, 38svh);
+  background: url(/art/coast.svg) 100% bottom / max(100%, 700px) 100% no-repeat;
+}
+[data-theme=dark] .error-page { --ink: #fffdf6; --sky: #192849; }
+[data-theme=dark] .error-page::before { filter: brightness(.63) saturate(.88) hue-rotate(26deg); }
 .error-page .site-header { position: relative; background: none; }
 .error-copy {
   align-self: center;
@@ -35,7 +40,7 @@
 .error-copy a:hover { text-decoration-thickness: 2px; }
 .error-page + .site-footer { margin-top: 0; border-top: 0; }
 @media (max-width: 940px) {
-  .error-page { --bar: 66px; background-position-x: 81%; }
+  .error-page { --bar: 66px; }
   .error-page .site-nav { background: var(--sky); }
 }
 @media (max-width: 640px) {
