@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тестируем корзину с PHPUnit — Владимир</title>
+  <meta name="description" content="Напишем тест до реализации, поймаем ошибку на границе скидки и проверим, что корзина отклоняет неверное количество.">
+  <!-- og: создаётся tools/seo.py, не редактируйте вручную -->
+  <link rel="canonical" href="https://bezdomnyibox.github.io/guides/phpunit.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Владимир — fullstack-разработчик">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Тестируем корзину с PHPUnit — Владимир">
+  <meta property="og:description" content="Напишем тест до реализации, поймаем ошибку на границе скидки и проверим, что корзина отклоняет неверное количество.">
+  <meta property="og:url" content="https://bezdomnyibox.github.io/guides/phpunit.html">
+  <meta property="og:image" content="https://bezdomnyibox.github.io/og/guides.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Тестируем корзину с PHPUnit — Владимир">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /og -->
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../theme.js"></script>
+  <script src="../layout.js" data-base="../" data-page="guides" defer></script>
+  <script src="../quiz.js" defer></script>
+  <script src="../vendor/prism.js" defer></script>
+</head>
+<body>
+  <header class="site-header" data-layout="header"></header>
+
+  <main class="wrap">
+    <div class="doc-hero">
+      <div>
+        <div class="crumbs"><a href="../guides.html">Гайды</a> / PHP · Тестирование</div>
+        <h1>Тестируем корзину <b>с PHPUnit</b></h1>
+        <p>Напишем тест до реализации, поймаем ошибку на границе скидки и проверим, что корзина отклоняет неверное количество.</p>
+        <div class="hero-facts"><span>PHP 8.3+ · PHPUnit 12.5</span><span>5 уроков</span><span>Практика в терминале</span><a class="example-zip" download href="../examples/phpunit.zip">Скачать пример (ZIP)</a><a href="#practice">К практике ↓</a></div>
+      </div>
+      <div class="icon i-link" aria-hidden="true"><img src="../art/icons/check.svg" alt="" width="20" height="20"></div>
+    </div>
+
+    <div class="guide">
+      <aside class="toc">
+        <p class="toc-title">Содержание</p>
+        <ol><li><a href="#rule">Сначала договоримся о цене</a></li><li><a href="#setup">Готовим отдельный проект</a></li><li><a href="#red">Воспроизводим ошибку</a></li><li><a href="#green">Исправляем расчёт</a></li><li><a href="#limits">Проверяем границы ответственности</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
+      </aside>
+
+      <div>
+        <section class="lesson" id="rule">
+          <h2><span>01</span>Сначала договоримся о цене</h2>
+          <p>Покупатель берёт щётки за 1 490 ₽ и омыватель за 290 ₽. Менеджер обещал бесплатную доставку от 2 000 ₽ включительно. До этой суммы доставка стоит 250 ₽. Как проверить изменение тарифа, не оформляя заказы вручную?</p>
+          <p>Отделим расчёт от сайта. На входе массив цен в копейках, одна цена на штуку. На выходе сумма заказа вместе с доставкой. Пустая корзина недопустима. Нулевая цена разрешена для подарка.</p>
+          <ul><li>Обычный заказ обойдётся в <code>149000 + 29000 + 25000 = 203000</code> копеек. Порог проверяем до прибавления доставки.</li><li>Если товары стоят 1 999,99 ₽, к ним прибавляем доставку. Если ровно 2 000 ₽, доставку уже оплачивает магазин.</li><li>Проверка одной копейки по обе стороны порога отличит условия <code>&gt;</code> и <code>&gt;=</code>. Тесты только на 1 000 и 3 000 ₽ пропустят ошибку.</li></ul>
+        </section>
+        <section class="lesson" id="setup">
+          <h2><span>02</span>Готовим отдельный проект</h2>
+          <p>Понадобятся Composer 2 и PHP 8.3 или новее с расширениями DOM, XML, XMLWriter и mbstring. Создайте пустую папку. Все файлы урока положите в её корень. Если на рабочем проекте PHP 8.2, используйте совместимую версию PHPUnit, например 11.5.</p>
+          <pre data-file="Терминал"><code class="language-bash">mkdir checkout-test
+cd checkout-test
+composer require --dev "phpunit/phpunit:^12.5"
+php vendor/bin/phpunit --version</code></pre>
+          <p>В Windows с установленным Composer вместо префикса <code>php vendor/bin/phpunit</code> можно запустить <code>vendor\bin\phpunit.bat</code>. Для учебного проекта хватит прямого require. В приложении обычно подключают классы через автозагрузку Composer.</p>
+        </section>
+        <section class="lesson" id="red">
+          <h2><span>03</span>Воспроизводим ошибку</h2>
+          <p>Начните с функции, которая всегда добавляет доставку. Это первая реализация, с которой тест на пороге обязан упасть.</p>
+          <pre data-file="checkout.php · первая версия"><code class="language-php">&lt;?php
+declare(strict_types=1);
+
+function checkout(array $prices): int
+{
+    return array_sum($prices) + 25_000;
+}</code></pre>
+          <p>Сохраните тест в отдельный файл. Провайдер возвращает именованные наборы. Каждый набор запускается как самостоятельная проверка с понятным именем. assertSame проверяет и значение, и тип.</p>
+          <pre data-file="CheckoutTest.php"><code class="language-php">&lt;?php
+declare(strict_types=1);
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+require_once __DIR__ . '/checkout.php';
+
+final class CheckoutTest extends TestCase
+{
+    public static function orders(): iterable
+    {
+        yield 'обычный заказ' =&gt; [[149_000, 29_000], 203_000];
+        yield 'на копейку меньше' =&gt; [[199_999], 224_999];
+        yield 'ровно порог' =&gt; [[150_000, 50_000], 200_000];
+        yield 'выше порога' =&gt; [[200_001], 200_001];
+    }
+
+    #[DataProvider('orders')]
+    public function testTotal(array $prices, int $expected): void
+    {
+        self::assertSame($expected, checkout($prices));
+    }
+
+    public function testEmptyCart(): void
+    {
+        $this-&gt;expectException(InvalidArgumentException::class);
+        checkout([]);
+    }
+}</code></pre>
+          <pre><code class="language-bash">php vendor/bin/phpunit CheckoutTest.php --testdox</code></pre>
+          <p>Ожидаем две успешные проверки и три ошибки. В наборе «ровно порог» результат 225000 превышает ожидаемый на 25000. Эта разница подсказывает, что в сумму попала доставка. Если вместо отчёта видите Class not found, сначала проверьте установку зависимостей.</p>
+        </section>
+        <section class="lesson" id="green">
+          <h2><span>04</span>Исправляем расчёт</h2>
+          <p>Полностью замените содержимое checkout.php. Проверка типов элементов нужна даже со strict_types, потому что тип array сам по себе допускает любые элементы.</p>
+          <pre data-file="checkout.php · итоговая версия"><code class="language-php">&lt;?php
+declare(strict_types=1);
+
+function checkout(array $prices): int
+{
+    if ($prices === []) {
+        throw new InvalidArgumentException('Корзина пуста');
+    }
+    foreach ($prices as $price) {
+        if (!is_int($price) || $price &lt; 0) {
+            throw new InvalidArgumentException('Проверьте цену');
+        }
+    }
+
+    $subtotal = array_sum($prices);
+    $shipping = $subtotal &gt;= 200_000 ? 0 : 25_000;
+    return $subtotal + $shipping;
+}</code></pre>
+          <p>Повторите запуск. Теперь пройдут все пять проверок. Временно замените &gt;= на &gt; и запустите их снова. Упадёт только «ровно порог». Верните знак равенства. Такой опыт помогает проверить чувствительность набора к реальной ошибке.</p>
+        </section>
+        <section class="lesson" id="limits">
+          <h2><span>05</span>Проверяем границы ответственности</h2>
+          <p>Правило о количестве находится до расчёта корзины. Добавьте в конец checkout.php функцию, которая собирает строку заказа из цены за штуку и количества. В примере ограничим количество сотней.</p>
+          <pre data-file="checkout.php · дополнение"><code class="language-php">function line(int $price, int $quantity): array
+{
+    if ($quantity &lt; 1 || $quantity &gt; 100) {
+        throw new InvalidArgumentException('Недопустимое количество');
+    }
+    return array_fill(0, $quantity, $price);
+}</code></pre>
+          <p>Добавьте метод внутрь CheckoutTest перед последней фигурной скобкой. Запустите тесты ещё раз. Ожидается шесть успешных проверок.</p>
+          <pre data-file="CheckoutTest.php · метод"><code class="language-php">public function testZeroQuantity(): void
+{
+    $this-&gt;expectException(InvalidArgumentException::class);
+    line(149_000, 0);
+}</code></pre>
+          <p>В реальном магазине цены берут из доверенного каталога и ограничивают размер корзины. Такой тест проверяет формулу, но ничего не говорит об актуальности цены или наличии товара. Для этого нужны отдельные проверки на границе с каталогом.</p>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Добавьте два теста. Проверьте бесплатный подарок в корзине с товаром за 2 000 ₽ и отказ при количестве 101. Сколько теперь пройдёт проверок?</p>
+            <details><summary>Подсказка</summary><p>Добавьте набор в orders и отдельный метод с expectException для line.</p></details>
+            <details><summary>Разбор решения</summary><p>В провайдере добавьте <code>yield 'подарок' =&gt; [[200_000, 0], 200_000];</code>. В новом методе объявите ожидание InvalidArgumentException и вызовите <code>line(10, 101);</code>. После шести предыдущих проверок получится восемь успешных тестов.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="1">
+              <legend>1. Какая сумма выявит ошибку при замене &gt;= на строгое &gt;?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Только 199 999 копеек</span></label><label><input type="radio" name="q1" value="1" required><span>Ровно 200 000 копеек</span></label><label><input type="radio" name="q1" value="2" required><span>Только 200 001 копейка</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Ровно 200 000 копеек</strong></p><p>Оба оператора различаются только при равных аргументах.</p>
+                <a href="#rule">Повторить раздел «Сначала договоримся о цене»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>2. Почему выбран assertSame?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Округляет числа</span></label><label><input type="radio" name="q2" value="1" required><span>Проверяет и тип, и значение</span></label><label><input type="radio" name="q2" value="2" required><span>Пропускает исключения</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Проверяет и тип, и значение</strong></p><p>Для суммы в копейках важен целочисленный результат. Строка с теми же цифрами не подходит.</p>
+                <a href="#red">Повторить раздел «Воспроизводим ошибку»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>3. Куда поставить expectException?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>После этого вызова</span></label><label><input type="radio" name="q3" value="1" required><span>В провайдер данных</span></label><label><input type="radio" name="q3" value="2" required><span>Перед конкретным вызовом с неверным количеством</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Перед конкретным вызовом с неверным количеством</strong></p><p>После выброса исключения следующие строки метода не выполнятся. Подготовку завершите до ожидания.</p>
+                <a href="#limits">Повторить раздел «Проверяем границы ответственности»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
+        </section>
+        <section class="lesson" id="next">
+          <h2>Что дальше</h2>
+          <p>Добавьте проверку на 101 штуку и отдельный набор с бесплатным подарком. Затем посмотрите, как вынести работу с заказом из HTTP-запроса.</p>
+          <div class="next-steps"><a class="pill" href="../guides.html">Все гайды</a><a class="pill ghost" href="messenger.html">Symfony Messenger</a><a class="pill ghost" href="https://docs.phpunit.de/en/12.5/writing-tests-for-phpunit.html" target="_blank" rel="noopener">Документация PHPUnit ↗</a></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" data-layout="footer"></footer>
+</body>
+</html>

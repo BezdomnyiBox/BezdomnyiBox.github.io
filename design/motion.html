@@ -29,17 +29,21 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="design" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
   <style>
     .ease { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; background: var(--tile); border-radius: 16px; padding: 16px 18px; }
     .ease-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px; font: 12px "JetBrains Mono", monospace; color: var(--muted); }
     .ease-track { height: 28px; border-radius: 14px; background: var(--bg); container-type: inline-size; }
-    .ease-dot { width: 20px; height: 20px; margin: 4px; border-radius: 50%; background: var(--accent); animation: ease-move 1.6s infinite alternate var(--e); }
+    .ease-dot { width: 20px; height: 20px; margin: 4px; border-radius: 50%; background: var(--accent); }
+    .ease.play .ease-dot { animation: ease-move 1.6s 2 alternate var(--e); }
+    .ease button { align-self: flex-start; }
+    @media (max-width: 470px) { .ease-row { grid-template-columns: 90px minmax(0, 1fr); } }
     @keyframes ease-move { to { transform: translateX(calc(100cqw - 28px)); } }
     .micro { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
     .micro > div { background: var(--tile); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .micro small { font-size: 13px; color: var(--muted); text-align: center; }
-    .m-press { border: 0; cursor: pointer; padding: 12px 22px; border-radius: 999px; background: var(--accent); color: #fff; font: 500 15px var(--font); transition: transform .1s ease-out, box-shadow .2s; }
+    .m-press { border: 0; cursor: pointer; padding: 12px 22px; border-radius: 999px; background: var(--accent); color: var(--bg); font: 500 15px var(--font); transition: transform .1s ease-out, box-shadow .2s; }
     .m-press:hover { box-shadow: 0 6px 18px rgba(91, 76, 240, .35); }
     .m-press:active { transform: scale(.95); }
     .m-like { border: 0; background: none; cursor: pointer; font-size: 34px; line-height: 1; color: var(--muted); }
@@ -47,7 +51,7 @@
     @keyframes like-pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
     .m-copy { border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; padding: 10px 18px; border-radius: 10px; font: 500 14px var(--font); min-width: 150px; transition: background .2s, color .2s; }
     .m-copy.done { background: #22b07d; color: #fff; border-color: transparent; }
-    @media (prefers-reduced-motion: reduce) { .ease-dot, .m-like.on { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .ease.play .ease-dot, .m-like.on { animation: none; } .ease button { display: none; } .m-press:active { transform: none; } }
   </style>
 </head>
 <body>
@@ -59,15 +63,15 @@
         <div class="crumbs"><a href="../design.html">Дизайн</a> / Анимация</div>
         <h1>Анимации <b>и микровзаимодействия</b></h1>
         <p>Зачем нужна анимация, какую длительность и кривую выбрать, что анимировать без тормозов и когда анимация мешает.</p>
-        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>CSS и JS</span></div>
+        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>CSS и JS</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-ts">Mo</div>
+      <div class="icon i-ts" aria-hidden="true">Mo</div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#why">Зачем нужна анимация</a></li><li><a href="#duration">Длительность</a></li><li><a href="#easing">Кривые плавности</a></li><li><a href="#perf">Что анимировать</a></li><li><a href="#micro">Микровзаимодействия</a></li><li><a href="#transitions">Появление элементов</a></li><li><a href="#harm">Когда анимация мешает</a></li></ol>
+        <ol><li><a href="#why">Зачем нужна анимация</a></li><li><a href="#duration">Длительность</a></li><li><a href="#easing">Кривые плавности</a></li><li><a href="#perf">Что анимировать</a></li><li><a href="#micro">Микровзаимодействия</a></li><li><a href="#transitions">Появление элементов</a></li><li><a href="#harm">Когда анимация мешает</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -83,8 +87,8 @@
         </section>
         <section class="lesson" id="easing">
           <h2><span>03</span>Кривые плавности</h2>
-          <p>Кривая задаёт, как меняется скорость. В природе ничего не движется с постоянной скоростью, поэтому <code>linear</code> выглядит механически:</p>
-          <div class="ease"><div class="ease-row"><span>linear</span><div class="ease-track"><div class="ease-dot" style="--e: linear"></div></div></div><div class="ease-row"><span>ease-in</span><div class="ease-track"><div class="ease-dot" style="--e: ease-in"></div></div></div><div class="ease-row"><span>ease-out</span><div class="ease-track"><div class="ease-dot" style="--e: ease-out"></div></div></div><div class="ease-row"><span>ease-in-out</span><div class="ease-track"><div class="ease-dot" style="--e: ease-in-out"></div></div></div><div class="ease-row"><span>пружина</span><div class="ease-track"><div class="ease-dot" style="--e: cubic-bezier(.34, 1.56, .64, 1)"></div></div></div></div>
+          <p>Кривая описывает прогресс анимации во времени. При linear за равные интервалы точка проходит одинаковый путь. Запустите сравнение и посмотрите, какая точка уйдёт вперёд за первые полсекунды.</p>
+          <div class="ease"><button type="button" class="pill">Сравнить кривые</button><div class="ease-row"><span>linear</span><div class="ease-track"><div class="ease-dot" style="--e: linear"></div></div></div><div class="ease-row"><span>ease-in</span><div class="ease-track"><div class="ease-dot" style="--e: ease-in"></div></div></div><div class="ease-row"><span>ease-out</span><div class="ease-track"><div class="ease-dot" style="--e: ease-out"></div></div></div><div class="ease-row"><span>ease-in-out</span><div class="ease-track"><div class="ease-dot" style="--e: ease-in-out"></div></div></div><div class="ease-row"><span>пружина</span><div class="ease-track"><div class="ease-dot" style="--e: cubic-bezier(.34, 1.56, .64, 1)"></div></div></div></div>
           <ul><li><strong>ease-out</strong> (быстро начинается, плавно останавливается) — для появления. Самая частая кривая в интерфейсах.</li><li><strong>ease-in</strong> (медленно начинается, разгоняется) — для исчезновения: элемент «уходит».</li><li><strong>ease-in-out</strong> — для перемещения из точки в точку.</li><li><strong>Пружина</strong> с выходом за край — для игривых акцентов: лайк, бейдж, всплывающая кнопка.</li></ul>
           <pre><code class="language-css">:root {
   --ease-out: cubic-bezier(.22, 1, .36, 1);
@@ -96,7 +100,7 @@
         </section>
         <section class="lesson" id="perf">
           <h2><span>04</span>Что анимировать</h2>
-          <p>Плавно анимируются только <code>transform</code> и <code>opacity</code>: браузер двигает уже нарисованный слой на видеокарте. Изменение <code>width</code>, <code>height</code>, <code>top</code>, <code>margin</code> заставляет пересчитывать раскладку всей страницы — и анимация дёргается.</p>
+          <p>Браузер часто может изменить <code>transform</code> и <code>opacity</code> на этапе композиции. Изменение размеров и отступов может потребовать пересчёта геометрии и перерисовки. Проверьте оба варианта в Performance на целевом устройстве.</p>
           <pre><code class="language-css">/* ❌ пересчёт раскладки на каждом кадре */
 .drawer { transition: left .3s; left: -300px; }
 .drawer.open { left: 0; }
@@ -109,7 +113,7 @@
         <section class="lesson" id="micro">
           <h2><span>05</span>Микровзаимодействия</h2>
           <p>Маленькие анимации-отклики делают интерфейс «живым». Понажимайте:</p>
-          <div class="micro"><div><button class="m-press" type="button">Нажми меня</button><small>Кнопка чуть уменьшается при нажатии</small></div><div><button class="m-like" type="button" aria-pressed="false" aria-label="Нравится">♥</button><small>Лайк «выпрыгивает» с пружиной</small></div><div><button class="m-copy" type="button">Скопировать</button><small>Кнопка подтверждает действие</small></div></div><script>document.querySelector('.m-like').addEventListener('click', e => { const b = e.currentTarget; const on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on); });document.querySelector('.m-copy').addEventListener('click', e => { const b = e.currentTarget; b.classList.add('done'); b.textContent = 'Скопировано ✓'; setTimeout(() => { b.classList.remove('done'); b.textContent = 'Скопировать'; }, 1500); });</script>
+          <div class="micro"><div><button class="m-press" type="button">Нажми меня</button><small>Кнопка чуть уменьшается при нажатии</small></div><div><button class="m-like" type="button" aria-pressed="false" aria-label="Нравится">♥</button><small>Лайк «выпрыгивает» с пружиной</small></div><div><button class="m-copy" type="button">Проверить пример</button><small>Кнопка подтверждает действие</small></div></div><script>const ease = document.querySelector('.ease');ease.querySelector('button').addEventListener('click', () => ease.classList.add('play'));for (const event of ['animationend', 'animationcancel']) ease.addEventListener(event, () => ease.classList.remove('play'));document.querySelector('.m-like').addEventListener('click', e => { const b = e.currentTarget; const on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on); });document.querySelector('.m-copy').addEventListener('click', e => { const b = e.currentTarget; b.classList.add('done'); b.textContent = 'Готово ✓'; setTimeout(() => { b.classList.remove('done'); b.textContent = 'Проверить пример'; }, 1500); });</script>
           <pre><code class="language-css">.button { transition: transform .1s ease-out; }
 .button:active { transform: scale(.95); }
 
@@ -128,7 +132,7 @@
 }</code></pre>
           <p>Для плавной смены целых экранов есть <strong>View Transitions API</strong>: браузер сам делает плавный переход между старым и новым состоянием страницы.</p>
           <pre><code class="language-javascript">// Плавно меняем содержимое, если браузер поддерживает API
-if (document.startViewTransition) {
+if (document.startViewTransition &amp;&amp; !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.startViewTransition(() =&gt; renderPage(nextPage));
 } else {
   renderPage(nextPage);
@@ -137,7 +141,7 @@ if (document.startViewTransition) {
         <section class="lesson" id="harm">
           <h2><span>07</span>Когда анимация мешает</h2>
           <ul><li>Анимация <strong>блокирует</strong> действие: пока меню медленно выезжает, кликнуть некуда.</li><li>Анимация <strong>повторяется</strong> каждый раз, хотя пользователь уже видел её сто раз.</li><li>Много движения одновременно — глаз не понимает, куда смотреть.</li><li>Параллакс и масштабирование при прокрутке у части людей вызывают головокружение и тошноту.</li></ul>
-          <p>В системах есть настройка «Уменьшить движение». Уважайте её — оставляйте только короткие переходы прозрачности:</p>
+          <p>В системах есть настройка «Уменьшить движение». Уважайте её — выключайте декоративное движение. Убедитесь, что логика интерфейса работает и без события animationend.</p>
           <pre><code class="language-css">@media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
@@ -147,6 +151,49 @@ if (document.startViewTransition) {
   }
 }</code></pre>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Анимация объясняет, а не украшает.</li><li>Отклик — 100–150 мс, появление — 200–300 мс.</li><li>Появление — ease-out, исчезновение — быстрее.</li><li>Анимируйте только <code>transform</code> и <code>opacity</code>.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li><code>transition: all 1s</code> на всём подряд.</li><li><code>linear</code> для движения интерфейса.</li><li>Анимация <code>width</code>, <code>top</code> и <code>margin</code>.</li><li>Игнорирование <code>prefers-reduced-motion</code>.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Меню сдвигается на 300 пикселей при открытии. Как сохранить понятную смену состояний при системной настройке «Уменьшить движение»?</p>
+            <details><summary>Подсказка</summary><p>Сначала реализуйте мгновенное открытие, затем подключите анимацию для no-preference.</p></details>
+            <details><summary>Разбор решения</summary><p>Переключайте видимость, aria-expanded и фокус независимо от анимации. Переход transform включите внутри <code>@media (prefers-reduced-motion: no-preference)</code>. Проверьте клавиатурой оба режима, включая закрытие по Escape.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="0">
+              <legend>1. Какая кривая быстро начинает и замедляется к концу?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>ease-out</span></label><label><input type="radio" name="q1" value="1" required><span>linear</span></label><label><input type="radio" name="q1" value="2" required><span>ease-in</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>ease-out</strong></p><p>У ease-out большая часть пути приходится на начало интервала.</p>
+                <a href="#easing">Повторить раздел «Кривые плавности»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>2. Чем переместить карточку, сохранив её место в потоке?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>margin-left: 8px</span></label><label><input type="radio" name="q2" value="1" required><span>width: 108%</span></label><label><input type="radio" name="q2" value="2" required><span>transform: translateX(8px)</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>transform: translateX(8px)</strong></p><p>Трансформация меняет визуальное положение после расчёта раскладки.</p>
+                <a href="#perf">Повторить раздел «Что анимировать»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>3. Что произойдёт с логикой, ожидающей animationend, если анимация отключена?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Она может не выполниться</span></label><label><input type="radio" name="q3" value="1" required><span>Событие обязательно наступит сразу</span></label><label><input type="radio" name="q3" value="2" required><span>Браузер сам изменит aria-expanded</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Она может не выполниться</strong></p><p>У отсутствующей анимации нет события завершения. Изменение состояния не должно зависеть от него.</p>
+                <a href="#harm">Повторить раздел «Когда анимация мешает»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

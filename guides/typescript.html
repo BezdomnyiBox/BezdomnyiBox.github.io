@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
 </head>
 <body>
@@ -40,15 +41,15 @@
         <div class="crumbs"><a href="../guides.html">Гайды</a> / Frontend · TypeScript</div>
         <h1>TypeScript <b>без лишней теории</b></h1>
         <p>Типы, которые ловят ошибки до запуска: базовые типы, интерфейсы, дженерики, сужение типов, утилиты и проверка данных с сервера.</p>
-        <div class="hero-facts"><span>TypeScript 5</span><span>8 уроков</span><span>~20 минут</span></div>
+        <div class="hero-facts"><span>TypeScript 5</span><span>8 уроков</span><span>~20 минут</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-ts">TS</div>
+      <div class="icon i-ts" aria-hidden="true">TS</div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#why">Зачем TypeScript</a></li><li><a href="#basics">Базовые типы и вывод типов</a></li><li><a href="#objects">Объекты: type и interface</a></li><li><a href="#functions">Функции</a></li><li><a href="#generics">Дженерики</a></li><li><a href="#narrowing">Сужение типов</a></li><li><a href="#utility">Утилитарные типы</a></li><li><a href="#unknown">any, unknown и проверка данных</a></li></ol>
+        <ol><li><a href="#why">Зачем TypeScript</a></li><li><a href="#basics">Базовые типы и вывод типов</a></li><li><a href="#objects">Объекты: type и interface</a></li><li><a href="#functions">Функции</a></li><li><a href="#generics">Дженерики</a></li><li><a href="#narrowing">Сужение типов</a></li><li><a href="#utility">Утилитарные типы</a></li><li><a href="#unknown">any, unknown и проверка данных</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -60,7 +61,7 @@
 }
 
 total(890, '2'); // ❌ ошибка компиляции: string нельзя передать вместо number</code></pre>
-          <p>Включайте строгий режим — без него TypeScript пропускает половину ошибок:</p>
+          <p>Включите строгие проверки и отдельно проверку доступа по индексу. Даже у массива чисел элемент с заданным индексом может отсутствовать.</p>
           <pre data-file="tsconfig.json"><code class="language-json">{
   "compilerOptions": {
     "strict": true,
@@ -72,7 +73,7 @@ total(890, '2'); // ❌ ошибка компиляции: string нельзя �
           <h2><span>02</span>Базовые типы и вывод типов</h2>
           <pre><code class="language-typescript">let title: string = 'Фильтр';
 let price = 890;              // тип number выведен автоматически
-const status = 'paid';        // тип — литерал 'paid', а не просто string
+const paidStatus = 'paid';        // тип — литерал 'paid', а не просто string
 let tags: string[] = ['двигатель', 'ТО'];
 let point: [number, number] = [43.1, 131.9]; // кортеж
 
@@ -129,6 +130,7 @@ async function fetchPart(id: number): Promise&lt;Part&gt; {
   return items[0];
 }
 
+declare const parts: Part[];
 const part = first(parts);      // Part | undefined
 const tag = first(['a', 'b']);  // string | undefined
 
@@ -141,7 +143,8 @@ interface ApiResponse&lt;T&gt; {
 
 async function getJson&lt;T&gt;(url: string): Promise&lt;T&gt; {
   const res = await fetch(url);
-  return res.json() as Promise&lt;T&gt;;
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json() as Promise&lt;T&gt;; // доверяем контракту, проверки полей пока нет
 }
 
 const list = await getJson&lt;ApiResponse&lt;Part[]&gt;&gt;('/api/parts?page=1');
@@ -190,7 +193,7 @@ type Loaded = Awaited&lt;ReturnType&lt;typeof fetchPart&gt;&gt;;   // Part — �
         <section class="lesson" id="unknown">
           <h2><span>08</span>any, unknown и проверка данных</h2>
           <ul><li><code>any</code> выключает проверку типов — ошибки доживут до продакшена. Избегайте.</li><li><code>unknown</code> — «что-то неизвестное»: использовать можно только после проверки.</li></ul>
-          <p>Данные из сети, <code>localStorage</code> и форм на самом деле <code>unknown</code>. Схема <strong>Zod</strong> проверяет их во время выполнения и сама выводит тип:</p>
+          <p>Ответ <code>res.json()</code> обычно имеет тип <code>any</code>. Присвойте его переменной типа <code>unknown</code>, чтобы проверка стала обязательной. Для примера установите <code>npm install zod</code>. Это отдельный модуль, тип детали в нём выведем из схемы.</p>
           <pre><code class="language-typescript">import { z } from 'zod';
 
 const PartSchema = z.object({
@@ -202,9 +205,55 @@ const PartSchema = z.object({
 
 type Part = z.infer&lt;typeof PartSchema&gt;; // тип выводится из схемы — не нужно описывать дважды
 
-const json: unknown = await res.json();
-const part = PartSchema.parse(json);    // бросит ошибку, если сервер прислал не то</code></pre>
+export async function readPart(res: Response): Promise&lt;Part&gt; {
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json: unknown = await res.json();
+  return PartSchema.parse(json); // ZodError при нарушении схемы
+}</code></pre>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li><code>strict: true</code> с первого дня.</li><li>Типизируйте границы: параметры функций, props, ответы API.</li><li>Размеченные объединения вместо пачки необязательных полей.</li><li>Внешние данные — через схему (Zod), а не через <code>as</code>.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li><code>any</code>, «чтобы заработало».</li><li><code>as</code> вместо проверки: тип совпадает только на бумаге.</li><li>Копии типов вместо <code>Pick</code> и <code>Omit</code>.</li><li>Выключенный <code>strict</code> в старом проекте «на потом».</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>В API цена теперь иногда приходит строкой. Проверьте через <code>PartSchema.safeParse</code> объект <code>{ id: 1, title: 'Щётки', price: '1490' }</code>. Что увидит пользователь, если отобразить значение только после проверки?</p>
+            <details><summary>Подсказка</summary><p>Посмотрите на поле success и путь первой ошибки в error.issues.</p></details>
+            <details><summary>Разбор решения</summary><p><code>success</code> равен false. Ветка ошибки может показать «Цена временно недоступна». Путь указывает на price. Для успешного случая замените строку числом 1490. Согласуйте единицы цены до автоматического преобразования.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="0">
+              <legend>1. Что гарантирует приведение ответа через as Part?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Меняет представление о типе только у компилятора</span></label><label><input type="radio" name="q1" value="1" required><span>Проверяет поля в браузере</span></label><label><input type="radio" name="q1" value="2" required><span>Преобразует цену в число</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Меняет представление о типе только у компилятора</strong></p><p>Утверждения типов удаляются при компиляции. Для данных сети нужна проверка при выполнении.</p>
+                <a href="#unknown">Повторить раздел «any, unknown и проверка данных»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>2. Что может вернуть first&lt;number&gt;([]) при строгих проверках?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Пустой массив</span></label><label><input type="radio" name="q2" value="1" required><span>undefined</span></label><label><input type="radio" name="q2" value="2" required><span>0</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>undefined</strong></p><p>Чтение нулевого элемента пустого массива даёт undefined. Это отражено в возвращаемом типе.</p>
+                <a href="#generics">Повторить раздел «Дженерики»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>3. Добавили оплату бонусами. Почему перестала компилироваться ветка с never?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Типы нельзя объединять</span></label><label><input type="radio" name="q3" value="1" required><span>Нужно отключить strict</span></label><label><input type="radio" name="q3" value="2" required><span>Остался необработанный вариант</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Остался необработанный вариант</strong></p><p>В ветку по умолчанию теперь попадает новый способ оплаты. Добавьте отдельный case.</p>
+                <a href="#narrowing">Повторить раздел «Сужение типов»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="design" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
   <style>
     .law-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 16px; }
@@ -73,15 +74,15 @@
         <div class="crumbs"><a href="../design.html">Дизайн</a> / Основы</div>
         <h1>Законы <b>дизайна</b></h1>
         <p>Гештальт, иерархия, сетка, цвет и законы UX — Фиттса, Хика, Миллера и Якоба — с живыми примерами.</p>
-        <div class="hero-facts"><span>8 уроков</span><span>~15 минут</span><span>UI и UX</span></div>
+        <div class="hero-facts"><span>8 уроков</span><span>~15 минут</span><span>UI и UX</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-link">UX</div>
+      <div class="icon i-link" aria-hidden="true">UX</div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#gestalt">Гештальт: как мы группируем</a></li><li><a href="#hierarchy">Визуальная иерархия</a></li><li><a href="#crap">Четыре принципа: контраст, повтор, выравнивание, близость</a></li><li><a href="#grid">Сетка и отступы</a></li><li><a href="#color">Цвет и контраст</a></li><li><a href="#fitts">Закон Фиттса</a></li><li><a href="#hick">Законы Хика и Миллера</a></li><li><a href="#jakob">Закон Якоба и эффект эстетики</a></li></ol>
+        <ol><li><a href="#gestalt">Гештальт: как мы группируем</a></li><li><a href="#hierarchy">Визуальная иерархия</a></li><li><a href="#crap">Четыре принципа: контраст, повтор, выравнивание, близость</a></li><li><a href="#grid">Сетка и отступы</a></li><li><a href="#color">Цвет и контраст</a></li><li><a href="#fitts">Закон Фиттса</a></li><li><a href="#hick">Законы Хика и Миллера</a></li><li><a href="#jakob">Закон Якоба и эффект эстетики</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -130,7 +131,7 @@
           <h2><span>05</span>Цвет и контраст</h2>
           <p>Правило <strong>60-30-10</strong>: 60% — нейтральный фон, 30% — второстепенный цвет, 10% — акцент для главных действий.</p>
           <div class="ratio"><div style="flex: 60; background: #f2f3f5; color: #1a1a1f">60% фон</div><div style="flex: 30; background: #2b2b30; color: #fff">30%</div><div style="flex: 10; background: #5b4cf0; color: #fff">10%</div></div>
-          <p>Текст должен быть контрастным. Стандарт доступности <strong>WCAG</strong> требует отношения яркостей не меньше <strong>4,5 : 1</strong> для обычного текста и <strong>3 : 1</strong> для крупного:</p>
+          <p>Текст должен быть контрастным. Стандарт доступности <strong>WCAG</strong> требует отношения яркостей не меньше <strong>4,5 : 1</strong> для обычного текста и <strong>3 : 1</strong> для крупного. Крупным WCAG считает текст от 18 pt (24 CSS-пикселя) либо от 14 pt (около 18,67 CSS-пикселя) при жирном начертании. При проверке не округляйте 4,49 до 4,5.</p>
           <div class="contrast">
             <div style="color: #999999">Серый #999 на белом<small>2,8 : 1 — не проходит</small></div>
             <div style="color: #767676">Серый #767676 на белом<small>4,5 : 1 — минимум</small></div>
@@ -145,13 +146,13 @@
             <div><span class="label">Плохо</span><span>Оформить заказ на 1 780 ₽?</span><span class="tiny">ок</span></div>
             <div><span class="label">Хорошо</span><span>Оформить заказ на 1 780 ₽?</span><span class="big">Оформить заказ</span></div>
           </div>
-          <ul><li>Минимальный размер области нажатия на телефоне — <strong>44 × 44 px</strong>.</li><li>Кликабельной делайте всю карточку или строку, а не только маленькую ссылку внутри.</li><li>Опасные действия («Удалить») — подальше от частых («Сохранить»).</li></ul>
+          <ul><li>Для удобства на телефоне стремитесь к <strong>44 × 44 CSS-пикселям</strong>. В WCAG 2.2 критерий 2.5.8 уровня AA задаёт минимум 24 × 24 CSS-пикселя с исключениями, включая достаточный интервал между маленькими целями. Размер 44 × 44 относится к усиленному критерию 2.5.5 уровня AAA.</li><li>Кликабельной делайте всю карточку или строку, а не только маленькую ссылку внутри.</li><li>Опасные действия («Удалить») — подальше от частых («Сохранить»).</li></ul>
         </section>
         <section class="lesson" id="hick">
           <h2><span>07</span>Законы Хика и Миллера</h2>
           <p><strong>Закон Хика:</strong> время принятия решения растёт с числом вариантов. Меню из 20 пунктов, тариф из 7 вариантов, форма на 15 полей — всё это замедляет и пугает.</p>
           <ul><li>Показывайте 3–5 главных вариантов, остальное — в «Ещё».</li><li>Выделяйте рекомендуемый вариант.</li><li>Разбивайте длинные формы на шаги.</li></ul>
-          <p><strong>Закон Миллера:</strong> в кратковременной памяти помещается немного — около 7 ± 2 элементов. Информацию разбивают на группы (чанки):</p>
+          <p>Работа Миллера об объёме кратковременной памяти касается запоминания групп элементов. Оценку 7 ± 2 нельзя превращать в лимит пунктов видимого меню. Группировка помогает, например, при переносе номера между экранами.</p>
           <div class="chunk"><div>89141234567<small>трудно проверить</small></div><div>8 914 123-45-67<small>читается группами</small></div></div>
         </section>
         <section class="lesson" id="jakob">
@@ -159,6 +160,49 @@
           <p><strong>Закон Якоба:</strong> большую часть времени люди проводят на других сайтах и ждут, что ваш работает так же. Логотип слева ведёт на главную, корзина справа вверху, ссылки подчёркнуты или выделены цветом. Ломать привычки стоит только ради заметной выгоды.</p>
           <p><strong>Эффект эстетики-юзабилити:</strong> красивый интерфейс кажется пользователям удобнее, и они прощают ему мелкие недочёты. Поэтому визуальная аккуратность — не украшение, а часть удобства.</p>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Одно главное действие на экране.</li><li>Связанное — рядом, разное — явно разное.</li><li>Отступы и размеры — из шкалы.</li><li>Контраст текста не меньше 4,5 : 1.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Пять кнопок одного цвета и размера.</li><li>Мелкие кнопки на телефоне.</li><li>Смысл, переданный только цветом.</li><li>«Креативная» навигация, которую нужно изучать.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>В форме адреса от подписи до своего поля 20 пикселей, от поля до следующей подписи 8. С какой подписью глаз свяжет поле? Поправьте расстояния и проверьте без рамок.</p>
+            <details><summary>Подсказка</summary><p>Попробуйте сформировать каждую пару на общей сетке с шагом в четыре пикселя.</p></details>
+            <details><summary>Разбор решения</summary><p>Ближе окажется следующая подпись. Оставьте 8 пикселей внутри пары и 24 между группами. Свяжите label и input программно. Увеличьте масштаб и проверьте, как ведёт себя подпись на двух строках.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="1">
+              <legend>1. Как объединить подпись с полем без добавления рамок?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Сделать все промежутки одинаковыми</span></label><label><input type="radio" name="q1" value="1" required><span>Сократить расстояние внутри пары</span></label><label><input type="radio" name="q1" value="2" required><span>Разнести их к краям формы</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Сократить расстояние внутри пары</strong></p><p>Принцип близости помогает увидеть группу по расстояниям.</p>
+                <a href="#gestalt">Повторить раздел «Гештальт: как мы группируем»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>2. Как облегчить попадание в маленький значок на телефоне?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Увеличить контраст тени</span></label><label><input type="radio" name="q2" value="1" required><span>Добавить движение при наведении</span></label><label><input type="radio" name="q2" value="2" required><span>Увеличить область нажатия кнопки</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Увеличить область нажатия кнопки</strong></p><p>По закону Фиттса размер цели влияет на время попадания. Рисунок можно оставить маленьким.</p>
+                <a href="#fitts">Повторить раздел «Закон Фиттса»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>3. Нужно ли ограничивать видимое меню семью пунктами по Миллеру?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Нет, проверяйте группировку и поиск нужного пункта</span></label><label><input type="radio" name="q3" value="1" required><span>Да, всегда ровно семь</span></label><label><input type="radio" name="q3" value="2" required><span>Да, после семи нужен горизонтальный скролл</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Нет, проверяйте группировку и поиск нужного пункта</strong></p><p>Работа о памяти не устанавливает число видимых вариантов навигации.</p>
+                <a href="#hick">Повторить раздел «Законы Хика и Миллера»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

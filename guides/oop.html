@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
 </head>
 <body>
@@ -40,15 +41,15 @@
         <div class="crumbs"><a href="../guides.html">Гайды</a> / Основы · ООП</div>
         <h1>ООП <b>на PHP 8</b></h1>
         <p>Классы, инкапсуляция, наследование, интерфейсы, композиция, SOLID и объекты-значения — на современном PHP.</p>
-        <div class="hero-facts"><span>PHP 8.2+</span><span>8 уроков</span><span>~25 минут</span></div>
+        <div class="hero-facts"><span>PHP 8.2+</span><span>8 уроков</span><span>~25 минут</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-php">ООП</div>
+      <div class="icon i-php" aria-hidden="true"><img src="../art/icons/cube.svg" alt="" width="20" height="20"></div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#classes">Класс и объект</a></li><li><a href="#encapsulation">Инкапсуляция</a></li><li><a href="#inheritance">Наследование и абстрактные классы</a></li><li><a href="#interfaces">Интерфейсы и полиморфизм</a></li><li><a href="#composition">Композиция вместо наследования</a></li><li><a href="#solid">SOLID</a></li><li><a href="#modern">Современный PHP: enum, readonly, final</a></li><li><a href="#value">Объекты-значения</a></li></ol>
+        <ol><li><a href="#classes">Класс и объект</a></li><li><a href="#encapsulation">Инкапсуляция</a></li><li><a href="#inheritance">Наследование и абстрактные классы</a></li><li><a href="#interfaces">Интерфейсы и полиморфизм</a></li><li><a href="#composition">Композиция вместо наследования</a></li><li><a href="#solid">SOLID</a></li><li><a href="#modern">Современный PHP: enum, readonly, final</a></li><li><a href="#value">Объекты-значения</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -189,7 +190,7 @@ final class PriceService
         </section>
         <section class="lesson" id="solid">
           <h2><span>06</span>SOLID</h2>
-          <ul><li><strong>S — Single Responsibility.</strong> У класса одна причина для изменения. <code>OrderService</code> не должен формировать PDF и отправлять письма.</li><li><strong>O — Open/Closed.</strong> Новое поведение добавляется новым классом, а не правкой старого (стратегии, события).</li><li><strong>L — Liskov Substitution.</strong> Наследник подставляется вместо родителя без сюрпризов: не бросает новых исключений и не ослабляет гарантии.</li><li><strong>I — Interface Segregation.</strong> Несколько маленьких интерфейсов лучше одного огромного: <code>Readable</code> и <code>Writable</code> вместо <code>Storage</code> на 20 методов.</li><li><strong>D — Dependency Inversion.</strong> Зависьте от абстракций: конструктор принимает <code>PaymentGateway</code>, а не <code>CardGateway</code>.</li></ul>
+          <ul><li><strong>S — Single Responsibility.</strong> У класса одна причина для изменения. <code>OrderService</code> не должен формировать PDF и отправлять письма.</li><li><strong>O — Open/Closed.</strong> Новое поведение добавляется новым классом, а не правкой старого (стратегии, события).</li><li><strong>L — Liskov Substitution.</strong> Наследник подставляется вместо родителя без сюрпризов: принимает все допустимые для родителя входы и сохраняет обещанные результаты и поведение при ошибках.</li><li><strong>I — Interface Segregation.</strong> Несколько маленьких интерфейсов лучше одного огромного: <code>Readable</code> и <code>Writable</code> вместо <code>Storage</code> на 20 методов.</li><li><strong>D — Dependency Inversion.</strong> Зависьте от абстракций: конструктор принимает <code>PaymentGateway</code>, а не <code>CardGateway</code>.</li></ul>
           <p>На собеседовании мало перечислить принципы — приведите пример нарушения из своего кода и расскажите, как исправили.</p>
         </section>
         <section class="lesson" id="modern">
@@ -212,22 +213,23 @@ final class PriceService
 
 $status = OrderStatus::from('paid');   // OrderStatus::Paid
 echo $status-&gt;label();                  // «Оплачен»</code></pre>
-          <ul><li><code>enum</code> вместо строковых констант: опечатка в статусе станет ошибкой.</li><li><code>readonly</code> — свойство нельзя изменить после конструктора.</li><li><code>final</code> — запрет наследования. Ставьте по умолчанию, снимайте осознанно.</li><li><code>static</code> — принадлежит классу, а не объекту. Подходит для фабричных методов, но статическое состояние — это глобальные переменные.</li><li><strong>Трейты</strong> (<code>trait</code>) копируют методы в класс. Используйте редко: это не замена композиции.</li></ul>
+          <ul><li><code>enum</code> вместо строковых констант: опечатка в статусе станет ошибкой.</li><li><code>readonly</code> ограничивает повторное присваивание после инициализации. У объекта внутри такого свойства по-прежнему можно вызвать изменяющий метод.</li><li><code>final</code> — запрет наследования. Ставьте по умолчанию, снимайте осознанно.</li><li><code>static</code> — принадлежит классу, а не объекту. Подходит для фабричных методов, но статическое состояние — это глобальные переменные.</li><li><strong>Трейты</strong> (<code>trait</code>) копируют методы в класс. Используйте редко: это не замена композиции.</li></ul>
         </section>
         <section class="lesson" id="value">
           <h2><span>08</span>Объекты-значения</h2>
           <p>Объект-значение (Value Object) описывает значение, а не сущность: деньги, адрес, телефон. Он <strong>неизменяем</strong>, проверяет себя при создании и сравнивается по содержимому.</p>
-          <pre data-file="src/Customer/Phone.php"><code class="language-php">final readonly class Phone
+          <pre data-file="src/Customer/Phone.php"><code class="language-php">// Учебная нормализация формата. Владение номером проверяется отдельно.
+final readonly class Phone
 {
     public string $value;
 
     public function __construct(string $raw)
     {
-        $digits = preg_replace('/\D+/', '', $raw);
-        if (strlen($digits) !== 11) {
-            throw new \InvalidArgumentException("Некорректный телефон: $raw");
+        $digits = preg_replace('/[ ()-]/', '', trim($raw));
+        if (!preg_match('/^(?:\+7|7|8)[0-9]{10}$/D', $digits)) {
+            throw new \InvalidArgumentException('Проверьте формат телефона');
         }
-        $this-&gt;value = '+7' . substr($digits, 1);
+        $this-&gt;value = '+7' . substr($digits, -10);
     }
 
     public function equals(self $other): bool
@@ -238,6 +240,49 @@ echo $status-&gt;label();                  // «Оплачен»</code></pre>
 
 new Phone('8 (914) 123-45-67');   // +79141234567</code></pre>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Данные закрыты, изменения — через методы с проверками.</li><li>Зависимости — через конструктор и интерфейсы.</li><li>Композиция по умолчанию, наследование — для отношения «является».</li><li>Value Objects для денег, телефонов, адресов.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Публичные свойства, которые меняют откуда угодно.</li><li>Наследование на 4+ уровня ради переиспользования кода.</li><li>«Божественный» класс на 2000 строк, который делает всё.</li><li>Статические хелперы с состоянием вместо сервисов.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Создайте Cart, добавьте две единицы товара 7, затем ещё одну. Попытайтесь добавить ноль и перехватите InvalidArgumentException. Чему равен count после ошибки?</p>
+            <details><summary>Подсказка</summary><p>Посмотрите, в какой момент меняется массив items.</p></details>
+            <details><summary>Разбор решения</summary><p>Количество останется равным трём. Вызов с нулём завершится до изменения массива. Для регрессионного теста проверьте и исключение, и отсутствие побочного эффекта.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="0">
+              <legend>1. Как добавить тестовую оплату, не меняя Checkout?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Передать реализацию PaymentGateway</span></label><label><input type="radio" name="q1" value="1" required><span>Встроить проверку окружения в pay</span></label><label><input type="radio" name="q1" value="2" required><span>Изменить видимость всех полей</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Передать реализацию PaymentGateway</strong></p><p>Checkout зависит от контракта. Тестовый шлюз реализует тот же метод и не обращается в банк.</p>
+                <a href="#interfaces">Повторить раздел «Интерфейсы и полиморфизм»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>2. Что произойдёт с объектом внутри readonly-свойства?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Все вложенные поля станут readonly</span></label><label><input type="radio" name="q2" value="1" required><span>Его изменяющий метод всё ещё может сработать</span></label><label><input type="radio" name="q2" value="2" required><span>PHP автоматически создаст копию</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Его изменяющий метод всё ещё может сработать</strong></p><p>Ограничение применяется к присваиванию самому свойству. Глубокую неизменяемость проектируют отдельно.</p>
+                <a href="#modern">Повторить раздел «Современный PHP: enum, readonly, final»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>3. Как сравнить два отдельных экземпляра Phone из примера?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Проверить идентичность через ===</span></label><label><input type="radio" name="q3" value="1" required><span>Сравнить исходные строки</span></label><label><input type="radio" name="q3" value="2" required><span>Вызвать equals после нормализации</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Вызвать equals после нормализации</strong></p><p>equals сопоставляет нормализованные значения. Оператор === для объектов проверяет идентичность экземпляра.</p>
+                <a href="#value">Повторить раздел «Объекты-значения»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

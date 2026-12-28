@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
 </head>
 <body>
@@ -40,15 +41,15 @@
         <div class="crumbs"><a href="../guides.html">Гайды</a> / Базы данных · SQL</div>
         <h1>SQL <b>на примерах PostgreSQL</b></h1>
         <p>Выборки, соединения, группировки, CTE, оконные функции, индексы и транзакции — на схеме интернет-магазина.</p>
-        <div class="hero-facts"><span>PostgreSQL 16</span><span>8 уроков</span><span>~25 минут</span></div>
+        <div class="hero-facts"><span>PostgreSQL 16</span><span>8 уроков</span><span>~25 минут</span><a class="example-zip" download href="../examples/sql.zip">Скачать пример (ZIP)</a><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-sql">SQL</div>
+      <div class="icon i-sql" aria-hidden="true"><img src="../art/icons/database.svg" alt="" width="20" height="20"></div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#schema">Схема для примеров</a></li><li><a href="#select">SELECT и фильтры</a></li><li><a href="#join">JOIN</a></li><li><a href="#group">GROUP BY и агрегаты</a></li><li><a href="#cte">Подзапросы и CTE</a></li><li><a href="#window">Оконные функции</a></li><li><a href="#indexes">Индексы и EXPLAIN</a></li><li><a href="#tx">Транзакции и N+1</a></li></ol>
+        <ol><li><a href="#schema">Схема для примеров</a></li><li><a href="#select">SELECT и фильтры</a></li><li><a href="#join">JOIN</a></li><li><a href="#group">GROUP BY и агрегаты</a></li><li><a href="#cte">Подзапросы и CTE</a></li><li><a href="#window">Оконные функции</a></li><li><a href="#indexes">Индексы и EXPLAIN</a></li><li><a href="#tx">Транзакции и N+1</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -71,25 +72,34 @@ CREATE TABLE orders (
 CREATE TABLE parts (
   id    INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   title TEXT NOT NULL,
-  stock INT NOT NULL DEFAULT 0
+  stock INT NOT NULL DEFAULT 0 CHECK (stock &gt;= 0)
 );
 
 CREATE TABLE order_items (
   order_id INT REFERENCES orders (id),
   part_id  INT REFERENCES parts (id),
-  qty      INT NOT NULL,
+  qty      INT NOT NULL CHECK (qty &gt; 0),
   PRIMARY KEY (order_id, part_id)
 );</code></pre>
           <p><code>REFERENCES</code> — внешний ключ: база не даст создать заказ несуществующего клиента. <code>NUMERIC</code> — точный тип для денег; <code>FLOAT</code> для денег не используют из-за ошибок округления.</p>
         </section>
         <section class="lesson" id="select">
           <h2><span>02</span>SELECT и фильтры</h2>
+          <p>Откройте пустую учебную базу, выполните схему и один раз запустите эти вставки. Идентификаторы начнутся с единицы. В примерах выручкой считаем сумму оплаченных заказов за день их создания.</p>
+          <pre data-file="Данные для всех запросов"><code class="language-sql">INSERT INTO customers (name, city) VALUES
+  ('Анна', 'Пермь'), ('Борис', 'Омск'), ('Вера', 'Пермь');
+INSERT INTO parts (title, stock) VALUES ('Фильтр', 1), ('Ремень', 0);
+INSERT INTO orders (customer_id, status, total, created_at) VALUES
+  (1, 'paid', 105000, now() - interval '1 day'),
+  (1, 'paid', 5000, now()),
+  (2, 'new', 7000, now());</code></pre>
+          <p>Сначала поставьте <code>OFFSET 0</code>. Увидите заказы 2 и 1. Верните смещение 40, и результат окажется пустым. Для устойчивого порядка при совпадении времени сортируем также по уникальному <code>id</code>.</p>
           <pre><code class="language-sql">SELECT id, total, created_at
 FROM orders
 WHERE status = 'paid'
   AND total &gt;= 5000
   AND created_at &gt;= now() - interval '30 days'
-ORDER BY created_at DESC
+ORDER BY created_at DESC, id DESC
 LIMIT 20 OFFSET 40;   -- третья страница по 20 штук</code></pre>
           <ul><li><code>status IN ('paid', 'shipped')</code> — одно из значений.</li><li><code>title ILIKE '%фильтр%'</code> — поиск по подстроке без учёта регистра.</li><li><code>city IS NULL</code> — проверка на NULL. Сравнение <code>= NULL</code> не работает никогда.</li></ul>
         </section>
@@ -124,7 +134,7 @@ WHERE o.status = 'paid'
 GROUP BY c.city
 HAVING SUM(o.total) &gt; 100000   -- фильтр по агрегату
 ORDER BY revenue DESC;</code></pre>
-          <p>Порядок выполнения: <code>FROM/JOIN</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>SELECT</code> → <code>ORDER BY</code> → <code>LIMIT</code>. Поэтому в <code>WHERE</code> нельзя использовать агрегаты — для них есть <code>HAVING</code>.</p>
+          <p>Логический порядок обработки запроса: <code>FROM/JOIN</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>SELECT</code> → <code>ORDER BY</code> → <code>LIMIT</code>. Поэтому в <code>WHERE</code> нельзя использовать агрегаты — для них есть <code>HAVING</code>.</p>
         </section>
         <section class="lesson" id="cte">
           <h2><span>05</span>Подзапросы и CTE</h2>
@@ -140,6 +150,7 @@ FROM customer_stats s
 JOIN customers c ON c.id = s.customer_id
 WHERE s.spent &gt; (SELECT AVG(spent) FROM customer_stats)   -- больше среднего
 ORDER BY s.spent DESC;</code></pre>
+          <p>На исходных данных результат пуст. Только Анна что-то оплатила, и её сумма равна среднему. Измените в учебной базе статус заказа 3 на paid и повторите запрос. Среднее станет 58500, в результате останется Анна с суммой 110000. Верните статус new перед следующим разделом.</p>
         </section>
         <section class="lesson" id="window">
           <h2><span>06</span>Оконные функции</h2>
@@ -148,7 +159,7 @@ ORDER BY s.spent DESC;</code></pre>
 SELECT *
 FROM (
   SELECT o.*,
-         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn
+         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) AS rn
   FROM orders o
 ) t
 WHERE rn = 1;
@@ -158,34 +169,85 @@ SELECT created_at::date AS day,
        SUM(total) AS revenue,
        SUM(SUM(total)) OVER (ORDER BY created_at::date) AS revenue_cumulative
 FROM orders
+WHERE status = 'paid'
 GROUP BY created_at::date
 ORDER BY day;</code></pre>
+          <p>В первом запросе получите заказы 2 и 3. Во втором увидите два дня с суммами 105000 и 5000. Накопительный итог вырастет до 110000. Заказ со статусом new не войдёт в расчёт. Для timestamptz границы дня зависят от часового пояса сеанса.</p>
           <p>Задача «последняя запись в каждой группе» — один из самых частых вопросов на собеседованиях.</p>
         </section>
         <section class="lesson" id="indexes">
           <h2><span>07</span>Индексы и EXPLAIN</h2>
-          <p>Индекс — отсортированная структура (обычно B-tree), по которой база находит строки без полного перебора таблицы.</p>
+          <p>B-tree хранит ключи в порядке сортировки. Планировщик решает, выгоднее ли читать индекс или таблицу. У других индексов, например GIN, устройство и назначение отличаются.</p>
           <pre><code class="language-sql">CREATE INDEX idx_orders_customer ON orders (customer_id);
 -- Составной индекс: подходит для WHERE status = ... ORDER BY created_at
-CREATE INDEX idx_orders_status_created ON orders (status, created_at DESC);
+CREATE INDEX idx_orders_status_created ON orders (status, created_at DESC, id DESC);
 
 EXPLAIN ANALYZE
-SELECT * FROM orders WHERE status = 'paid' ORDER BY created_at DESC LIMIT 20;
--- Seq Scan   — полный перебор таблицы: на больших таблицах медленно
--- Index Scan — поиск по индексу: быстро</code></pre>
-          <ul><li>Индексируйте внешние ключи и поля из частых <code>WHERE</code>, <code>JOIN</code>, <code>ORDER BY</code>.</li><li>Порядок полей в составном индексе важен: индекс <code>(status, created_at)</code> поможет запросу по <code>status</code>, но не запросу только по <code>created_at</code>.</li><li>Индексы ускоряют чтение, но замедляют запись — не создавайте их «на всякий случай».</li></ul>
+SELECT * FROM orders WHERE status = 'paid' ORDER BY created_at DESC, id DESC LIMIT 20;
+-- Seq Scan   — последовательное чтение, часто выгодно для трёх строк
+-- Index Scan — чтение через индекс с обращениями к таблице</code></pre>
+          <ul><li>Сравнивайте план и время до и после добавления индекса на типичных данных. <code>EXPLAIN ANALYZE</code> реально выполняет запрос, включая запись.</li><li>Порядок полей в составном индексе важен: индекс <code>(status, created_at)</code> поможет запросу по <code>status</code>, для поиска только по дате часто эффективнее отдельный индекс.</li><li>Индексы ускоряют чтение, но замедляют запись — не создавайте их «на всякий случай».</li></ul>
         </section>
         <section class="lesson" id="tx">
           <h2><span>08</span>Транзакции и N+1</h2>
-          <p>Транзакция выполняет несколько запросов как одно целое: применяются либо все, либо ни один (свойства <strong>ACID</strong>).</p>
-          <pre><code class="language-sql">BEGIN;
-
-UPDATE parts SET stock = stock - 1 WHERE id = 42 AND stock &gt; 0;
-INSERT INTO order_items (order_id, part_id, qty) VALUES (1001, 42, 1);
-
-COMMIT;   -- или ROLLBACK, если что-то пошло не так</code></pre>
+          <p>Атомарность — одно из свойств ACID. Транзакция позволяет зафиксировать изменения вместе или отменить их. Но успешный <code>UPDATE</code> может затронуть ноль строк. Поэтому вставку строки заказа связываем с фактическим списанием.</p>
+          <pre data-file="Резерв одной детали для заказа 3"><code class="language-sql">BEGIN;
+WITH reserved AS (
+  UPDATE parts SET stock = stock - 1
+  WHERE id = 1 AND stock &gt; 0
+  RETURNING id
+)
+INSERT INTO order_items (order_id, part_id, qty)
+SELECT 3, id, 1 FROM reserved
+RETURNING part_id, qty;
+COMMIT;</code></pre>
+          <p>В первый раз вернётся строка <code>(1, 1)</code>. Повторите весь блок. Остаток уже нулевой, поэтому <code>reserved</code> пуст и вставлять нечего. Приложение должно распознать пустой результат и сообщить об отсутствии товара. Если вставка нарушит ограничение, откатите транзакцию командой <code>ROLLBACK</code>.</p>
+          <p>При уровне Read Committed второй конкурентный UPDATE той же строки дождётся окончания первого, затем после его фиксации заново проверит условие на свежей версии строки. Проверка остатка отдельным SELECT без блокировки такой гарантии не даёт.</p>
           <p>Проблема <strong>N+1</strong> — частая беда ORM: один запрос за списком заказов и ещё по запросу на клиента каждого заказа. Решение — загрузить связь сразу: <code>JOIN</code> в SQL, <code>leftJoin()-&gt;addSelect()</code> в Doctrine, <code>selectinload()</code> в SQLAlchemy.</p>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Сначала <code>WHERE</code>, потом <code>GROUP BY</code>, потом <code>HAVING</code>.</li><li><code>LEFT JOIN ... WHERE right.id IS NULL</code> — поиск записей без пары.</li><li><code>ROW_NUMBER() OVER (PARTITION BY ...)</code> — топ-N в каждой группе.</li><li>Медленный запрос → <code>EXPLAIN ANALYZE</code> → индекс.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Склейка SQL из строк с пользовательским вводом — SQL-инъекция. Только параметры.</li><li><code>= NULL</code> вместо <code>IS NULL</code>.</li><li><code>SELECT *</code> в коде приложения: лишние данные и поломки при изменении схемы.</li><li>N+1 запросов в цикле.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>На учебных данных получите каждого клиента и количество оплаченных заказов. Борис с неоплаченным заказом и Вера без заказов должны попасть в результат.</p>
+            <details><summary>Подсказка</summary><p>Сравните, какие строки остаются после фильтра по правой таблице в WHERE и в ON.</p></details>
+            <details><summary>Разбор решения</summary><p>Выполните <code>SELECT c.name, COUNT(o.id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid' GROUP BY c.id, c.name ORDER BY c.id;</code> Получится Анна 2, Борис 0, Вера 0. COUNT(o.id) пропускает NULL, а COUNT(*) посчитал бы пустую пару как одну строку.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="0">
+              <legend>1. Два заказа имеют одно время создания. Как выбрать один предсказуемо?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Добавить уникальный id в ORDER BY окна</span></label><label><input type="radio" name="q1" value="1" required><span>Убрать PARTITION BY</span></label><label><input type="radio" name="q1" value="2" required><span>Добавить LIMIT 1 ко всему запросу</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Добавить уникальный id в ORDER BY окна</strong></p><p>Внутри каждой группы нужен однозначный порядок. Для большего номера используйте id DESC вторым ключом.</p>
+                <a href="#window">Повторить раздел «Оконные функции»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>2. Где оставить только города с суммой продаж выше 100 000?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>HAVING SUM(total) &gt; 100000</span></label><label><input type="radio" name="q2" value="1" required><span>WHERE SUM(total) &gt; 100000</span></label><label><input type="radio" name="q2" value="2" required><span>LIMIT 100000</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>HAVING SUM(total) &gt; 100000</strong></p><p>HAVING видит агрегаты группы, WHERE фильтрует исходные строки.</p>
+                <a href="#group">Повторить раздел «GROUP BY и агрегаты»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>3. Как поведёт себя резерв при остатке 0?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>INSERT добавит количество 0</span></label><label><input type="radio" name="q3" value="1" required><span>RETURNING не вернёт строк и вставки не будет</span></label><label><input type="radio" name="q3" value="2" required><span>UPDATE автоматически выдаст исключение</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>RETURNING не вернёт строк и вставки не будет</strong></p><p>UPDATE с условием stock &gt; 0 пропустит товар. INSERT читает строки только из результата UPDATE.</p>
+                <a href="#tx">Повторить раздел «Транзакции и N+1»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

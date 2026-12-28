@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
 </head>
 <body>
@@ -40,26 +41,36 @@
         <div class="crumbs"><a href="../guides.html">Гайды</a> / DevOps · Docker</div>
         <h1>Docker <b>для разработчика</b></h1>
         <p>Образы, контейнеры, Dockerfile и Docker Compose — всё, чтобы поднять проект с базой и кешем одной командой.</p>
-        <div class="hero-facts"><span>Docker · Compose v2</span><span>7 уроков</span><span>~20 минут</span></div>
+        <div class="hero-facts"><span>Docker · Compose v2</span><span>7 уроков</span><span>~20 минут</span><a class="example-zip" download href="../examples/docker.zip">Скачать пример (ZIP)</a><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-docker">Do</div>
+      <div class="icon i-docker" aria-hidden="true">Do</div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#concepts">Образ и контейнер</a></li><li><a href="#dockerfile">Dockerfile</a></li><li><a href="#commands">Основные команды</a></li><li><a href="#compose">Docker Compose</a></li><li><a href="#network">Сети и тома</a></li><li><a href="#multistage">Многоэтапная сборка</a></li><li><a href="#practice">Хорошие практики</a></li></ol>
+        <ol><li><a href="#concepts">Образ и контейнер</a></li><li><a href="#dockerfile">Dockerfile</a></li><li><a href="#commands">Основные команды</a></li><li><a href="#compose">Docker Compose</a></li><li><a href="#network">Сети и тома</a></li><li><a href="#multistage">Многоэтапная сборка</a></li><li><a href="#good-practices">Хорошие практики</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
         <section class="lesson" id="concepts">
           <h2><span>01</span>Образ и контейнер</h2>
-          <ul><li><strong>Образ</strong> — неизменяемый шаблон: система, зависимости и код. Собирается по <code>Dockerfile</code>.</li><li><strong>Контейнер</strong> — запущенный экземпляр образа. Из одного образа можно запустить сколько угодно контейнеров.</li><li><strong>Реестр</strong> (Docker Hub) — хранилище готовых образов: <code>postgres:16</code>, <code>redis:7</code>, <code>nginx</code>.</li></ul>
+          <ul><li><strong>Образ</strong> — неизменяемый шаблон: система, зависимости и код. Собирается по <code>Dockerfile</code>.</li><li><strong>Контейнер</strong> — экземпляр образа со своим записываемым слоем. Остановленный контейнер сохраняет этот слой до удаления. Из одного образа можно запустить сколько угодно контейнеров.</li><li><strong>Реестр</strong> (Docker Hub) — хранилище готовых образов: <code>postgres:16</code>, <code>redis:7</code>, <code>nginx</code>.</li></ul>
           <p>Главная польза: у всех разработчиков и на сервере одинаковое окружение. Фраза «у меня работает» перестаёт быть проблемой.</p>
         </section>
         <section class="lesson" id="dockerfile">
           <h2><span>02</span>Dockerfile</h2>
-          <p>Dockerfile — рецепт сборки образа. Пример для бэкенда на FastAPI:</p>
+          <p>Создайте папку backend с файлами ниже. Обработчик /health отвечает за проверку самого приложения. Доступ к PostgreSQL и Redis проверим отдельно. Для простоты зависимости ограничены основными версиями. Для воспроизводимой сборки зафиксируйте точные версии после проверки.</p>
+          <pre data-file="backend/requirements.txt"><code class="language-text">fastapi&gt;=0.115,&lt;1
+uvicorn&gt;=0.30,&lt;1</code></pre>
+          <pre data-file="backend/app/main.py"><code class="language-python">from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/health")
+def health():
+    return {"ok": True}</code></pre>
+          <p>Dockerfile задаёт рецепт сборки образа.</p>
           <pre data-file="backend/Dockerfile"><code class="language-docker">FROM python:3.12-slim
 
 WORKDIR /app
@@ -73,18 +84,18 @@ COPY . .
 
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
-          <p>Каждая инструкция создаёт <strong>слой</strong>. Docker переиспользует слои, пока их входные файлы не изменились, — поэтому редко меняющееся ставят выше, а код копируют последним.</p>
+          <p>Команды <code>COPY</code> и <code>RUN</code> могут создавать слои файловой системы. <code>EXPOSE</code> описывает порт в метаданных. Для доступа с хоста порт публикуют отдельно. Docker переиспользует слои, пока их входные файлы не изменились, — поэтому редко меняющееся ставят выше, а код копируют последним.</p>
         </section>
         <section class="lesson" id="commands">
           <h2><span>03</span>Основные команды</h2>
           <pre><code class="language-bash">docker build -t zapchasti-api ./backend               # собрать образ с именем
-docker run -d -p 8000:8000 --name api zapchasti-api  # запустить в фоне: порт хоста:порт контейнера
+docker run -d -p 127.0.0.1:8000:8000 --name api zapchasti-api  # запустить в фоне: порт хоста:порт контейнера
 docker ps                                            # запущенные контейнеры
 docker logs -f api                                   # логи в реальном времени
 docker exec -it api sh                               # зайти внутрь контейнера
 docker stop api &amp;&amp; docker rm api                     # остановить и удалить
 docker images                                        # список образов
-docker system prune                                  # удалить всё неиспользуемое</code></pre>
+docker system df                                     # проверить занятое место</code></pre>
         </section>
         <section class="lesson" id="compose">
           <h2><span>04</span>Docker Compose</h2>
@@ -93,7 +104,7 @@ docker system prune                                  # удалить всё н�
   api:
     build: ./backend
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file: .env
     depends_on:
       db:
@@ -103,7 +114,7 @@ docker system prune                                  # удалить всё н�
     image: postgres:16
     environment:
       POSTGRES_USER: app
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Задайте пароль в .env}
       POSTGRES_DB: app
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -117,20 +128,24 @@ docker system prune                                  # удалить всё н�
 
 volumes:
   pgdata:</code></pre>
-          <pre><code class="language-bash">docker compose up -d --build        # собрать и запустить всё
+          <pre><code class="language-bash"># Сначала создайте .env из следующего раздела рядом с compose.yaml
+docker compose up -d --build        # собрать и запустить всё
 docker compose logs -f api          # логи одного сервиса
 docker compose exec db psql -U app  # консоль базы
 docker compose down                 # остановить (данные в томе сохранятся)</code></pre>
         </section>
         <section class="lesson" id="network">
           <h2><span>05</span>Сети и тома</h2>
+          <p>Поместите .env рядом с compose.yaml и запустите команду up из предыдущего раздела. Откройте <code>http://127.0.0.1:8000/health</code>. Должно вернуться поле ok со значением true. Состояние БД смотрите в <code>docker compose ps</code>. Изменение пароля в .env не обновит роль в уже созданной базе.</p>
           <ul><li>Сервисы одного Compose-файла видят друг друга <strong>по имени</strong>: из <code>api</code> база доступна как <code>db:5432</code>, а не <code>localhost</code>.</li><li><code>localhost</code> внутри контейнера — это сам контейнер.</li><li><strong>Именованный том</strong> (<code>pgdata</code>) хранит данные базы между перезапусками. <code>docker compose down -v</code> удалит и его — осторожно.</li><li><strong>Bind mount</strong> (<code>./backend:/app</code>) пробрасывает папку с компьютера: удобно в разработке, код обновляется без пересборки.</li></ul>
-          <pre data-file=".env"><code class="language-bash">DATABASE_URL=postgresql://app:secret@db:5432/app
+          <pre data-file=".env"><code class="language-bash"># Временный пример для локальной базы. Вставьте свой пароль без спецсимволов.
+POSTGRES_PASSWORD=local-example-482
+DATABASE_URL=postgresql://app:${POSTGRES_PASSWORD}@db:5432/app
 REDIS_URL=redis://redis:6379/0</code></pre>
         </section>
         <section class="lesson" id="multistage">
           <h2><span>06</span>Многоэтапная сборка</h2>
-          <p>Фронтенду Node.js нужен только для сборки. Многоэтапный Dockerfile собирает проект в одном образе, а в итоговый кладёт лишь готовые файлы и nginx — образ получается в десятки раз меньше.</p>
+          <p>Для статического фронтенда на Vite Node.js нужен на этапе сборки. В примере есть файл <code>package-lock.json</code> для <code>npm ci</code>. Многоэтапный Dockerfile собирает проект в одном образе, а в итоговый кладёт лишь готовые файлы и nginx — размер итогового образа можно сравнить командой <code>docker images</code>.</p>
           <pre data-file="frontend/Dockerfile"><code class="language-docker"># Этап 1: сборка
 FROM node:22-alpine AS build
 WORKDIR /app
@@ -144,14 +159,57 @@ FROM nginx:alpine
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80</code></pre>
         </section>
-        <section class="lesson" id="practice">
+        <section class="lesson" id="good-practices">
           <h2><span>07</span>Хорошие практики</h2>
-          <pre data-file=".dockerignore"><code class="language-ignore">node_modules
+          <pre data-file="backend/.dockerignore"><code class="language-ignore">node_modules
 .git
 .env
 __pycache__
 dist</code></pre>
-          <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Фиксируйте версии образов: <code>postgres:16</code>, а не <code>postgres:latest</code>.</li><li>Зависимости копируйте до кода — сборка будет быстрой.</li><li>Добавьте <code>.dockerignore</code>, чтобы не тащить в образ <code>node_modules</code> и <code>.git</code>.</li><li>Для зависимостей между сервисами — <code>healthcheck</code> и <code>condition: service_healthy</code>.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Секреты внутри образа (<code>COPY .env</code>): их увидит любой, у кого есть образ.</li><li>Обращение к базе по <code>localhost</code> из другого контейнера.</li><li><code>docker compose down -v</code> на сервере — и данные базы удалены.</li><li>Порт базы (<code>5432:5432</code>), открытый наружу на продакшене.</li></ul></div></div>
+          <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Тег <code>postgres:16</code> фиксирует основную версию. Для точного воспроизведения укажите digest образа и планируйте его обновление.</li><li>Зависимости копируйте до кода — сборка будет быстрой.</li><li>Добавьте <code>.dockerignore</code>, чтобы не тащить в образ <code>node_modules</code> и <code>.git</code>.</li><li>Для зависимостей между сервисами — <code>healthcheck</code> и <code>condition: service_healthy</code>.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Секреты внутри образа (<code>COPY .env</code>): их увидит любой, у кого есть образ.</li><li>Обращение к базе по <code>localhost</code> из другого контейнера.</li><li><code>docker compose down -v</code> на сервере — и данные базы удалены.</li><li>Порт базы (<code>5432:5432</code>), открытый наружу на продакшене.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Приложение на компьютере подключается к PostgreSQL, но внутри api строка <code>localhost:5432</code> даёт отказ. Измените адрес и проверьте готовность базы без публикации её порта.</p>
+            <details><summary>Подсказка</summary><p>Сравните имена сервисов и адрес loopback в каждом контейнере.</p></details>
+            <details><summary>Разбор решения</summary><p>Укажите <code>db:5432</code> в DATABASE_URL и пересоздайте api через <code>docker compose up -d api</code>. Проверьте <code>docker compose ps</code> и <code>docker compose exec db pg_isready -U app</code>. Если БД готова, отдельно проверьте доступ из api и учётные данные.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="0">
+              <legend>1. Что публикует порт контейнера на хосте?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Ключ -p при docker run</span></label><label><input type="radio" name="q1" value="1" required><span>WORKDIR /app</span></label><label><input type="radio" name="q1" value="2" required><span>EXPOSE в Dockerfile</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Ключ -p при docker run</strong></p><p>EXPOSE документирует порт. Публикацию настраивают при запуске или через ports в Compose.</p>
+                <a href="#dockerfile">Повторить раздел «Dockerfile»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>2. Что дождётся положительной проверки PostgreSQL перед запуском api?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>service_healthy с healthcheck</span></label><label><input type="radio" name="q2" value="1" required><span>Отдельный том</span></label><label><input type="radio" name="q2" value="2" required><span>Порядок полей в YAML</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>service_healthy с healthcheck</strong></p><p>Зависимость service_healthy использует результат healthcheck. Для последующих обрывов нужны повторы в приложении.</p>
+                <a href="#compose">Повторить раздел «Docker Compose»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>3. Что произойдёт с обычным именованным томом pgdata после docker compose down без -v?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Сохранится</span></label><label><input type="radio" name="q3" value="1" required><span>Станет частью образа</span></label><label><input type="radio" name="q3" value="2" required><span>Удалится с контейнером</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Сохранится</strong></p><p>Том живёт отдельно. Удаление тома отдельным флагом приведёт к потере данных без резервной копии.</p>
+                <a href="#network">Повторить раздел «Сети и тома»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

@@ -155,7 +155,7 @@ final class PriceService
             ("ul", [
                 "**S — Single Responsibility.** У класса одна причина для изменения. `OrderService` не должен формировать PDF и отправлять письма.",
                 "**O — Open/Closed.** Новое поведение добавляется новым классом, а не правкой старого (стратегии, события).",
-                "**L — Liskov Substitution.** Наследник подставляется вместо родителя без сюрпризов: не бросает новых исключений и не ослабляет гарантии.",
+                "**L — Liskov Substitution.** Наследник подставляется вместо родителя без сюрпризов: принимает все допустимые для родителя входы и сохраняет обещанные результаты и поведение при ошибках.",
                 "**I — Interface Segregation.** Несколько маленьких интерфейсов лучше одного огромного: `Readable` и `Writable` вместо `Storage` на 20 методов.",
                 "**D — Dependency Inversion.** Зависьте от абстракций: конструктор принимает `PaymentGateway`, а не `CardGateway`.",
             ]),
@@ -184,7 +184,7 @@ echo $status->label();                  // «Оплачен»
 """),
             ("ul", [
                 "`enum` вместо строковых констант: опечатка в статусе станет ошибкой.",
-                "`readonly` — свойство нельзя изменить после конструктора.",
+                "`readonly` ограничивает повторное присваивание после инициализации. У объекта внутри такого свойства по-прежнему можно вызвать изменяющий метод.",
                 "`final` — запрет наследования. Ставьте по умолчанию, снимайте осознанно.",
                 "`static` — принадлежит классу, а не объекту. Подходит для фабричных методов, но статическое состояние — это глобальные переменные.",
                 "**Трейты** (`trait`) копируют методы в класс. Используйте редко: это не замена композиции.",
@@ -193,17 +193,18 @@ echo $status->label();                  // «Оплачен»
         ("value", "Объекты-значения", [
             "Объект-значение (Value Object) описывает значение, а не сущность: деньги, адрес, телефон. Он **неизменяем**, проверяет себя при создании и сравнивается по содержимому.",
             ("code", "php", "src/Customer/Phone.php", r"""
+// Учебная нормализация формата. Владение номером проверяется отдельно.
 final readonly class Phone
 {
     public string $value;
 
     public function __construct(string $raw)
     {
-        $digits = preg_replace('/\D+/', '', $raw);
-        if (strlen($digits) !== 11) {
-            throw new \InvalidArgumentException("Некорректный телефон: $raw");
+        $digits = preg_replace('/[ ()-]/', '', trim($raw));
+        if (!preg_match('/^(?:\+7|7|8)[0-9]{10}$/D', $digits)) {
+            throw new \InvalidArgumentException('Проверьте формат телефона');
         }
-        $this->value = '+7' . substr($digits, 1);
+        $this->value = '+7' . substr($digits, -10);
     }
 
     public function equals(self $other): bool
@@ -249,6 +250,22 @@ ML = {
             ]),
         ]),
         ("data", "Данные и разбиение", [
+            "Создайте виртуальное окружение и установите `python -m pip install pandas scikit-learn joblib fastapi uvicorn`. Сначала подготовим 200 вымышленных наблюдений. Метка зависит от давности прошлого заказа с добавлением случайности. Пример нужен для проверки кода, его метрики ничего не говорят о реальных покупателях.",
+            ("code", "python", "sample.py", r"""
+import csv
+from random import Random
+
+rng = Random(42)
+with open("orders.csv", "w", newline="", encoding="utf-8") as file:
+    rows = csv.writer(file)
+    rows.writerow(["total", "items_count", "days_since_last_order", "city", "will_reorder"])
+    for _ in range(200):
+        days = rng.randint(1, 120)
+        repeat = int(rng.random() < (0.7 if days < 40 else 0.15))
+        rows.writerow([rng.randint(300, 8000), rng.randint(1, 6), days,
+                       rng.choice(["Омск", "Пермь"]), repeat])
+"""),
+            "Запустите `python sample.py` в отдельной учебной папке. Скрипт создаёт или заменяет файл orders.csv. Следующие блоки составляют train.py. Пример с YOLO независимый.",
             ("code", "python", None, r"""
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -265,7 +282,7 @@ X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
 )
 """),
-            "Тестовую выборку откладывают **до** обучения и используют один раз — для честной оценки. Модель, проверенная на тех же данных, на которых училась, всегда выглядит лучше, чем есть.",
+            "Тестовую выборку откладывают **до** обучения и используют один раз — для честной оценки. Случайное разбиение здесь предполагает независимые записи без пропусков. При повторных заказах одного клиента разделяйте по клиенту, для прогноза будущего используйте временную границу. Признаки считайте только на дату прогноза. У каждой записи должно пройти полное окно наблюдения, например 30 дней.",
         ]),
         ("model", "Первая модель", [
             "`Pipeline` склеивает подготовку данных и модель в один объект — одинаковая обработка гарантированно применится и при обучении, и при предсказании.",
@@ -297,12 +314,13 @@ from sklearn.metrics import classification_report, confusion_matrix
 print(confusion_matrix(y_test, predictions))
 print(classification_report(y_test, predictions))
 """),
+            "Матрица при порядке классов 0, 1 устроена так. В верхней строке находятся верные отказы и ложные срабатывания, в нижней — пропуски и найденные повторы. Сумма четырёх ячеек должна равняться 40. Например, при матрице [[25, 2], [6, 7]] модель нашла 7 из 13 повторных покупателей, ещё 2 отнесла к ним ошибочно. У класса 1 precision равен 7/9, recall равен 7/13. Если хотите сравнивать модели, отложите этот запуск до завершения кросс-валидации на обучающих данных.",
             ("ul", [
                 "**Accuracy** — доля верных ответов. Обманчива при дисбалансе: если повторно заказывают 5%, модель «никто не закажет» получит 95%.",
                 "**Precision** — из тех, кого модель назвала «закажет», сколько действительно заказали.",
                 "**Recall** — из всех, кто заказал, скольких модель нашла.",
-                "**F1** — баланс precision и recall.",
-                "Для регрессии: **MAE** (средняя ошибка в единицах цели) и **RMSE** (сильнее штрафует за большие ошибки).",
+                "**F1** — гармоническое среднее precision и recall. Для ненулевой суммы это `2 × precision × recall / (precision + recall)`.",
+                "Для регрессии: **MAE** (средняя абсолютная ошибка в единицах цели) и **RMSE** (сильнее штрафует за большие ошибки).",
             ]),
         ]),
         ("overfitting", "Переобучение и кросс-валидация", [
@@ -319,22 +337,22 @@ forest = Pipeline([
 scores = cross_val_score(forest, X_train, y_train, cv=5, scoring="f1")
 print(scores.mean(), scores.std())   # средний F1 и разброс по 5 разбиениям
 """),
-            "Кросс-валидация обучает модель 5 раз на разных частях данных, и оценка получается устойчивее, чем на одном разбиении. С переобучением борются простыми моделями, ограничением глубины, регуляризацией и бóльшим объёмом данных.",
+            "В этом примере кросс-валидация обучает модель 5 раз на разных частях данных, и оценка получается устойчивее, чем на одном разбиении. С переобучением борются простыми моделями, ограничением глубины, регуляризацией и бóльшим объёмом данных.",
         ]),
         ("cv", "Компьютерное зрение и нейросети", [
-            "Для изображений, текста и звука используют нейросети. Обычно их не обучают с нуля, а берут **предобученную** модель и дообучают на своих данных.",
+            "Для этого отдельного примера потребуются пакет ultralytics, фотография parts_photo.jpg и размеченный набор для обучения. Исходная модель YOLO знает общие классы объектов. Для артикулов автозапчастей нужны своя разметка и проверка качества. Для изображений, текста и звука используют нейросети. Обычно их не обучают с нуля, а берут **предобученную** модель и дообучают на своих данных.",
             ("code", "python", None, r"""
 from ultralytics import YOLO
 
-model = YOLO("yolov8n.pt")           # предобученная модель детекции
-results = model("parts_photo.jpg")    # найти объекты на фото
+detector = YOLO("yolov8n.pt")           # предобученная модель детекции
+results = detector("parts_photo.jpg")    # найти объекты на фото
 
 for box in results[0].boxes:
-    name = results[0].names[int(box.cls)]
-    print(name, float(box.conf), box.xyxy.tolist())
+    name = results[0].names[int(box.cls.item())]
+    print(name, float(box.conf.item()), box.xyxy.tolist())
 
 # Дообучение на своих классах (описание датасета — в data.yaml)
-model.train(data="data.yaml", epochs=50, imgsz=640)
+detector.train(data="data.yaml", epochs=50, imgsz=640)
 """),
             ("ul", [
                 "**Детекция** — где на картинке объекты (рамки). **Классификация** — что изображено. **Сегментация** — точные контуры.",
@@ -342,7 +360,7 @@ model.train(data="data.yaml", epochs=50, imgsz=640)
             ]),
         ]),
         ("deploy", "Модель в веб-сервисе", [
-            "Обученную модель сохраняют в файл и загружают в API один раз при старте.",
+            "Вернёмся к прогнозу повторных заказов. Сохраните обученный Pipeline с логистической регрессией вместе с преобразованиями. В API используйте те же версии библиотек и Pydantic 2. Загружайте только собственные доверенные файлы joblib, поскольку при загрузке возможен запуск кода.",
             ("code", "python", "train.py", r"""
 import joblib
 
@@ -352,17 +370,17 @@ joblib.dump(model, "reorder_model.joblib")
 import joblib
 import pandas as pd
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 app = FastAPI()
 model = joblib.load("reorder_model.joblib")   # загружаем один раз при старте
 
 
 class Customer(BaseModel):
-    total: float
-    items_count: int
-    days_since_last_order: int
-    city: str
+    total: float = Field(ge=0, allow_inf_nan=False)
+    items_count: int = Field(gt=0)
+    days_since_last_order: int = Field(ge=0)
+    city: str = Field(min_length=1)
 
 
 @app.post("/predict")
@@ -372,6 +390,10 @@ def predict(customer: Customer):
 """),
         ]),
         ("process", "Как устроен ML-проект", [
+            "После `python train.py` запустите `python -m uvicorn app.main:app` из той же папки. В `http://127.0.0.1:8000/docs` отправьте на /predict учебный объект. Значение reorder_probability должно быть между 0 и 1. Замените items_count на 0 и проверьте ответ 422.",
+            ("code", "json", "Тело POST /predict", r"""
+{"total": 1490, "items_count": 1, "days_since_last_order": 15, "city": "Омск"}
+"""),
             ("ul", [
                 "**Постановка:** что предсказываем и какая метрика важна бизнесу.",
                 "**Данные:** сбор, очистка, пропуски, выбросы.",
@@ -408,8 +430,9 @@ GIT = {
         ("basics", "Ежедневный цикл", [
             ("code", "bash", None, r"""
 git status                     # что изменилось
-git diff                       # сами изменения
+git diff                       # правки вне индекса
 git add src/Cart.php           # добавить файл в коммит (git add -p — по кусочкам)
+git diff --staged              # что именно попадёт в коммит
 git commit -m "feat(cart): лимит количества товара"
 git pull --rebase              # забрать чужие изменения и поставить свои поверх
 git push
@@ -452,10 +475,10 @@ git restore --staged src/Cart.php  # убрать из индекса, прав�
 git commit --amend                 # поправить последний коммит (пока он не запушен!)
 git reset --soft HEAD~1            # отменить последний коммит, изменения останутся в индексе
 git revert a1b2c3d                 # новый коммит, отменяющий старый, — безопасно для main
-git stash                          # спрятать незакоммиченное, чтобы переключить ветку
+git stash push -u                  # сохранить также неотслеживаемые файлы
 git stash pop                      # вернуть спрятанное
 """),
-            "**Главное правило:** не переписывайте историю, которую уже отправили в общую ветку (`--amend`, `reset`, `rebase`). Для отмены опубликованного есть `git revert`.",
+            "**Осторожно.** Команды выше независимы. `git restore файл` перезапишет незаписанные в индекс правки версией из индекса. Сначала посмотрите `git diff` и сохраните нужное. Главное правило — не переписывайте историю, которую уже отправили в общую ветку (`--amend`, `reset`, `rebase`). Для отмены опубликованного есть `git revert`.",
         ]),
         ("conflicts", "Конфликты", [
             "Конфликт возникает, когда двое изменили одни и те же строки. Git останавливается и размечает оба варианта:",
@@ -476,7 +499,7 @@ const LIMIT = 20;
             ("ul", [
                 "Перед PR подтяните `main`, прогоните тесты и линтер, перечитайте свой diff.",
                 "В описании PR: что сделано, зачем и как проверить. Для интерфейса — скриншоты.",
-                "PR на 300–400 строк ревьюят внимательно, а на 2000 строк ставят «LGTM» не глядя.",
+                "Отделите массовое форматирование от изменения логики. Так проверяющий увидит, какое поведение изменилось.",
                 "Комментарии в ревью — про код, а не про человека. На замечание отвечайте исправлением или аргументом.",
             ]),
         ]),
@@ -490,11 +513,11 @@ __pycache__/
 *.log
 .idea/
 """),
-            "Если секрет (пароль, токен, ключ) попал в коммит — **сразу смените его**. Удаление файла следующим коммитом не помогает: секрет остаётся в истории.",
+            "Файл `.gitignore` действует на неотслеживаемые пути. Для шаблона используйте `.env.example` с вымышленными значениями. Если секрет (пароль, токен, ключ) попал в коммит — **сразу смените его**. Удаление файла следующим коммитом не помогает: секрет остаётся в истории.",
             ("tiles", [
                 "Ветка на задачу, pull request на ветку.",
                 "Маленькие коммиты с понятным сообщением.",
-                "`git pull --rebase` перед пушем.",
+                "Перед push проверьте `git status -sb` и согласованный способ обновления ветки. Для первой публикации используйте `git push -u origin имя-ветки`.",
                 "`git revert` для отмены опубликованного.",
             ], [
                 "Коммит `.env` с паролями.",
@@ -543,7 +566,8 @@ Content-Type: application/json
                 "`PATCH` — изменить часть полей.",
                 "`DELETE` — удалить.",
             ]),
-            "**Идемпотентность** — повтор запроса даёт тот же результат. `GET`, `PUT` и `DELETE` идемпотентны, а `POST` нет: два одинаковых `POST /orders` создадут два заказа. Поэтому для платежей передают заголовок `Idempotency-Key`, по которому сервер узнаёт повтор.",
+            "**Идемпотентность** означает, что повтор одинакового запроса имеет тот же ожидаемый эффект на сервере, что и одно выполнение. Ответы могут различаться. Первый DELETE вернул 204, повторный — 404, ресурс в обоих случаях отсутствует. HTTP гарантирует такую семантику для GET, PUT и DELETE. Для POST и PATCH нужна отдельная договорённость.",
+            "Например, при создании заказа сервер может хранить результат под ключом `Idempotency-Key` вместе с владельцем и параметрами запроса. Для того же ключа и того же тела он возвращает исходный заказ. Другие параметры с тем же ключом отклоняет. Проверка и запись должны выдерживать два одновременных запроса.",
         ]),
         ("codes", "Коды ответов", [
             ("ul", [
@@ -584,21 +608,25 @@ final class CreateOrderRequest
 {
     public function __construct(
         #[Assert\Count(min: 1)]
+        #[Assert\All([new Assert\NotNull(), new Assert\Type('array'), new Assert\Collection(fields: [
+            'partId' => [new Assert\NotNull(), new Assert\Type('integer'), new Assert\Positive()],
+            'qty' => [new Assert\NotNull(), new Assert\Type('integer'), new Assert\Positive()],
+        ])])]
         public readonly array $items,
         #[Assert\Choice(['courier', 'pickup'])]
         public readonly string $delivery,
     ) {}
 }
 
-#[Route('/api/orders')]
+#[Route('/api/orders', format: 'json')]
 final class OrderController extends AbstractController
 {
     #[Route('', methods: ['POST'])]
     public function create(#[MapRequestPayload] CreateOrderRequest $request, CheckoutService $checkout): JsonResponse
     {
-        $order = $checkout->create($request);   // невалидное тело → 422 автоматически
+        $order = $checkout->create($request);   // после проверки ограничений DTO
 
-        return $this->json($order, Response::HTTP_CREATED, [
+        return $this->json(['id' => $order->getId()], Response::HTTP_CREATED, [
             'Location' => '/api/orders/' . $order->getId(),
         ]);
     }
@@ -606,14 +634,15 @@ final class OrderController extends AbstractController
     #[Route('/{id}', methods: ['GET'])]
     public function show(Order $order): JsonResponse   // 404, если такого заказа нет
     {
-        return $this->json($order);
+        $this->denyAccessUnlessGranted('ORDER_VIEW', $order);
+        return $this->json(['id' => $order->getId()]);
     }
 }
 """),
-            "`#[MapRequestPayload]` превращает JSON в объект и валидирует его, а сущность `Order` Symfony сам находит в базе по `{id}`.",
+            "`#[MapRequestPayload]` превращает JSON в объект и валидирует его, при нарушении ограничений возвращается 422. Ошибка синтаксиса JSON обычно даёт 400, неподдерживаемый тип содержимого — 415. В примере предполагаются Serializer, Validator, Doctrine для поиска Order по id, сервис оформления и свой Voter с правом ORDER_VIEW. Проверяйте доступ к заказу до выдачи данных.",
         ]),
         ("errors", "Формат ошибок", [
-            "Клиенту нужен единый и предсказуемый формат ошибок. Стандарт — **Problem Details** (RFC 9457) с типом `application/problem+json`. Symfony с установленным Serializer отвечает на ошибки в JSON-запросах именно так:",
+            "Клиенту нужен единый и предсказуемый формат ошибок. Стандарт — **Problem Details** (RFC 9457) с типом `application/problem+json`. Ниже возможный ответ вашего API. Набор полей и тип содержимого зависят от формата маршрута, обработчика ошибок и настроек сериализации.",
             ("code", "json", None, r"""
 {
   "type": "https://symfony.com/errors/validation",
@@ -645,11 +674,11 @@ Access-Control-Allow-Methods: GET, POST, PATCH, DELETE
 Access-Control-Allow-Headers: Content-Type, Authorization
 Access-Control-Allow-Credentials: true
 """),
-            "В Symfony CORS удобно настраивать бандлом **NelmioCorsBundle**.",
+            "Для запросов с cookie дополнительно продумайте CSRF-защиту. CORS сам по себе не блокирует отправку простых запросов. В Symfony CORS удобно настраивать бандлом **NelmioCorsBundle**.",
             ("tiles", [
                 "Ресурс — существительное, действие — метод.",
                 "Правильный код статуса важнее текста сообщения.",
-                "`POST` не идемпотентен — для платежей нужен `Idempotency-Key`.",
+                "Перед повтором POST проверьте поддержку идемпотентности сервером.",
                 "Единый формат ошибок (Problem Details).",
             ], [
                 '`200 OK` с `{"error": "..."}` в теле.',

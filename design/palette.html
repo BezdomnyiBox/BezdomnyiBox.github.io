@@ -175,7 +175,7 @@
           <button role="tab" aria-selected="true" data-format="css">CSS · OKLCH</button>
           <button role="tab" aria-selected="false" data-format="hex">CSS · HEX</button>
           <button role="tab" aria-selected="false" data-format="tailwind">Tailwind v4</button>
-          <button role="tab" aria-selected="false" data-format="json">JSON</button>
+          <button role="tab" aria-selected="false" data-format="json">JSON · DTCG</button>
         </div>
         <button class="pal-btn" type="button" id="copy-all">Скопировать</button>
       </div>
@@ -311,7 +311,7 @@
       const best = Math.max(onWhite, onBlack);
       const hex = toHex(s.color);
       return `<button type="button" class="sw${s.exact ? ' exact' : ''}" data-copy="${hex}" aria-label="Скопировать ${prefix}-${s.step}: ${hex}">
-        <span class="sw-color" style="background: ${hex}; color: ${light ? '#fff' : '#111'}">
+        <span class="sw-color" style="background: ${hex}; color: ${light ? '#fff' : '#000'}">
           <b>${s.step}</b><small>Aa ${best.toFixed(1)}${best >= 4.5 ? ' ✓' : ''}</small>
         </span>
         <span class="sw-meta"><span>${hex}</span><span>${toCss(s.color).replace('oklch(', '').replace(')', '')}</span></span>
@@ -347,9 +347,12 @@
       const n = state.name;
       const rows = (list, prefix, fmt) => list.map(s => `  --${prefix}-${s.step}: ${fmt(s.color)};`).join('\n');
       if (state.format === 'json') {
-        const obj = {};
-        obj[n] = Object.fromEntries(scale.map(s => [String(s.step), { $type: 'color', $value: toHex(s.color) }]));
-        obj[n + '-gray'] = Object.fromEntries(neutral.map(s => [String(s.step), { $type: 'color', $value: toHex(s.color) }]));
+        const asToken = ({ step, color }) => [String(step), {
+          $type: 'color', $value: { colorSpace: 'srgb', components: hexToRgb(toHex(color)) }
+        }];
+        const obj = Object.create(null);
+        obj[n] = Object.fromEntries(scale.map(asToken));
+        obj[n + '-gray'] = Object.fromEntries(neutral.map(asToken));
         return JSON.stringify(obj, null, 2);
       }
       if (state.format === 'tailwind') {

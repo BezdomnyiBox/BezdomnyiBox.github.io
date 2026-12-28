@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="design" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
   <style>
     .tok { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
@@ -51,15 +52,15 @@
         <div class="crumbs"><a href="../design.html">Дизайн</a> / Дизайн-система</div>
         <h1>Дизайн-токены <b>и дизайн-система</b></h1>
         <p>Что такое токены, как их называть и разделять на уровни, как через них сделать темы — на примере токенов этого сайта.</p>
-        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>CSS и JSON</span></div>
+        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>CSS и JSON</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-sql">{ }</div>
+      <div class="icon i-sql" aria-hidden="true">{ }</div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#what">Что такое дизайн-токены</a></li><li><a href="#levels">Три уровня токенов</a></li><li><a href="#site">Токены этого сайта</a></li><li><a href="#naming">Как называть токены</a></li><li><a href="#themes">Темы через токены</a></li><li><a href="#format">Токены в JSON и Figma</a></li><li><a href="#system">Из чего состоит дизайн-система</a></li></ol>
+        <ol><li><a href="#what">Что такое дизайн-токены</a></li><li><a href="#levels">Три уровня токенов</a></li><li><a href="#site">Токены этого сайта</a></li><li><a href="#naming">Как называть токены</a></li><li><a href="#themes">Темы через токены</a></li><li><a href="#format">Токены в JSON и Figma</a></li><li><a href="#system">Из чего состоит дизайн-система</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -91,23 +92,22 @@
           <p>Этот сайт построен на семантических токенах из файла <code>styles.css</code>. Переключите тему в шапке — образцы ниже перекрасятся, потому что меняются только значения токенов:</p>
           <div class="tok"><div><span style="background: var(--bg)"></span><code>--bg</code></div><div><span style="background: var(--tile)"></span><code>--tile</code></div><div><span style="background: var(--line)"></span><code>--line</code></div><div><span style="background: var(--text)"></span><code>--text</code></div><div><span style="background: var(--muted)"></span><code>--muted</code></div><div><span style="background: var(--accent)"></span><code>--accent</code></div><div><span style="background: var(--cta-bg)"></span><code>--cta-bg</code></div></div>
           <pre data-file="styles.css"><code class="language-css">:root {
-  --bg: #ffffff;
-  --tile: #f2f3f5;
-  --line: #e3e4e8;
-  --text: #1a1a1f;
-  --muted: #6b6f7a;
-  --accent: #5b4cf0;
-  --radius-xl: 32px;
-  --radius-lg: 24px;
+  --bg: #fff;
+  --tile: #f5f5f7;
+  --line: #dedee2;
+  --text: #090909;
+  --muted: #585861;
+  --accent: #4940bd;
+  --radius-xl: 24px;
+  --radius-lg: 16px;
 }
-
 :root[data-theme="dark"] {
-  --bg: #121214;
-  --tile: #1e1f23;
-  --line: #2e2f35;
-  --text: #ececf0;
-  --muted: #9a9ca6;
-  --accent: #8f83ff;
+  --bg: #141416;
+  --tile: #232327;
+  --line: #3a3a40;
+  --text: #f7f7fa;
+  --muted: #b7b7bf;
+  --accent: #bdb1ff;
 }</code></pre>
         </section>
         <section class="lesson" id="naming">
@@ -128,14 +128,14 @@
         </section>
         <section class="lesson" id="format">
           <h2><span>06</span>Токены в JSON и Figma</h2>
-          <p>В больших командах токены хранят в JSON в формате <strong>W3C Design Tokens</strong> и генерируют из них CSS, код для iOS и Android. В Figma токены живут в <strong>Variables</strong> — их можно выгрузить и синхронизировать с кодом.</p>
+          <p>В больших командах токены хранят в JSON по спецификации <strong>Design Tokens Community Group 2025.10</strong> и генерируют из них CSS, код для iOS и Android. В Figma токены живут в <strong>Variables</strong> — их можно выгрузить и синхронизировать с кодом.</p>
           <pre data-file="tokens.json"><code class="language-json">{
   "color": {
-    "accent": { "$value": "#5b4cf0", "$type": "color" },
-    "text":   { "$value": "#1a1a1f", "$type": "color" }
+    "accent": { "$value": {"colorSpace":"srgb","components":[0.357,0.298,0.941]}, "$type": "color" },
+    "text":   { "$value": {"colorSpace":"srgb","components":[0.102,0.102,0.122]}, "$type": "color" }
   },
   "space": {
-    "4": { "$value": "16px", "$type": "dimension" }
+    "4": { "$value": {"value":16,"unit":"px"}, "$type": "dimension" }
   }
 }</code></pre>
           <p>Инструменты вроде <strong>Style Dictionary</strong> превращают такой файл в CSS-переменные, Swift и Kotlin — источник правды один для всех платформ.</p>
@@ -145,6 +145,49 @@
           <ul><li><strong>Токены</strong> — цвета, типографика, отступы, радиусы, тени, анимации.</li><li><strong>Компоненты</strong> — кнопки, поля, карточки, модальные окна со всеми состояниями.</li><li><strong>Паттерны</strong> — как из компонентов собирать формы, таблицы, пустые состояния.</li><li><strong>Гайдлайны</strong> — когда что использовать, тон текстов, доступность.</li><li><strong>Документация</strong> — витрина компонентов (например, Storybook) с примерами кода.</li></ul>
           <p>Посмотрите, как устроены открытые дизайн-системы: <strong>Material Design 3</strong> от Google, <strong>Gravity UI</strong> от Яндекса, <strong>Human Interface Guidelines</strong> от Apple.</p>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Компоненты используют только семантические токены.</li><li>Имя токена — про назначение, а не про значение.</li><li>Тема = другой набор значений тех же токенов.</li><li>Один источник правды для дизайна и кода.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Цвета и отступы «на глаз» прямо в компонентах.</li><li>Токен <code>--gray-500</code> в стилях кнопки.</li><li>Тёмная тема копированием всех стилей.</li><li>Сотни токенов, которые никто не использует.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Бренд меняет цвет главной кнопки. Ссылки должны остаться прежними. Сейчас оба компонента используют одну переменную --accent. Разведите роли.</p>
+            <details><summary>Подсказка</summary><p>Один цвет палитры может обслуживать несколько разных смыслов.</p></details>
+            <details><summary>Разбор решения</summary><p>Введите <code>--action-bg</code> и <code>--link-text</code>, пока оба равны <code>var(--accent)</code>. В кнопках используйте первый токен, в ссылках второй. Измените только --action-bg в теме бренда. Проверьте текст кнопки и фокус в обеих темах.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="1">
+              <legend>1. Что обозначает семантический токен?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Путь к макету</span></label><label><input type="radio" name="q1" value="1" required><span>Назначение значения</span></label><label><input type="radio" name="q1" value="2" required><span>Конкретный HEX без роли</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Назначение значения</strong></p><p>Например, muted описывает роль второстепенного текста и может менять цвет между темами.</p>
+                <a href="#levels">Повторить раздел «Три уровня токенов»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>2. Как обновить фон всех плиток этого сайта?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Изменить --tile в нужной теме</span></label><label><input type="radio" name="q2" value="1" required><span>Изменить --radius-lg</span></label><label><input type="radio" name="q2" value="2" required><span>Изменить --line</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Изменить --tile в нужной теме</strong></p><p>Фон плиток берётся из --tile, линия и скругления управляются отдельно.</p>
+                <a href="#site">Повторить раздел «Токены этого сайта»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>3. Зачем у токена размера явно указаны value и unit?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Чтобы отменить наследование</span></label><label><input type="radio" name="q3" value="1" required><span>Чтобы браузер сам загрузил JSON</span></label><label><input type="radio" name="q3" value="2" required><span>Чтобы различать число и единицу измерения</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Чтобы различать число и единицу измерения</strong></p><p>Генератору нужен тип величины и её единица для преобразования в код.</p>
+                <a href="#format">Повторить раздел «Токены в JSON и Figma»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

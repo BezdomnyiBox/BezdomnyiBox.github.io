@@ -29,12 +29,13 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="design" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
   <style>
     .focus-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
     .focus-demo > div { background: var(--tile); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
     .focus-demo small { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-    .focus-demo button { border: 0; cursor: pointer; padding: 10px 18px; border-radius: 10px; background: var(--accent); color: #fff; font: 500 14px var(--font); }
+    .focus-demo button { border: 0; cursor: pointer; padding: 10px 18px; border-radius: 10px; background: var(--accent); color: var(--bg); font: 500 14px var(--font); }
     .focus-demo .f-bad:focus { outline: none; }
     .focus-demo .f-good:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   </style>
@@ -48,15 +49,15 @@
         <div class="crumbs"><a href="../design.html">Дизайн</a> / Доступность</div>
         <h1>Доступность <b>интерфейсов</b></h1>
         <p>Семантика, работа с клавиатуры, фокус, aria-атрибуты, формы и проверка — чтобы сайтом мог пользоваться каждый.</p>
-        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>WCAG 2.2</span></div>
+        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>WCAG 2.2</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-link">A11y</div>
+      <div class="icon i-link" aria-hidden="true">A11y</div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#why">Для кого это</a></li><li><a href="#semantics">Семантика: правильные теги</a></li><li><a href="#keyboard">Клавиатура и фокус</a></li><li><a href="#aria">ARIA-атрибуты</a></li><li><a href="#forms">Формы</a></li><li><a href="#media">Изображения и медиа</a></li><li><a href="#check">Как проверить</a></li></ol>
+        <ol><li><a href="#why">Для кого это</a></li><li><a href="#semantics">Семантика: правильные теги</a></li><li><a href="#keyboard">Клавиатура и фокус</a></li><li><a href="#aria">ARIA-атрибуты</a></li><li><a href="#forms">Формы</a></li><li><a href="#media">Изображения и медиа</a></li><li><a href="#check">Как проверить</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -89,7 +90,7 @@
           <pre><code class="language-css">/* Никогда так не делайте */
 *:focus { outline: none; }
 
-/* Фокус только при работе с клавиатуры, а не при клике мышью */
+/* Индикатор, когда браузер считает фокус видимым, например при навигации Tab */
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
@@ -126,8 +127,51 @@
         </section>
         <section class="lesson" id="check">
           <h2><span>07</span>Как проверить</h2>
-          <ul><li><strong>Без мыши.</strong> Пройдите главный сценарий только клавиатурой: найти товар, добавить в корзину, оформить.</li><li><strong>Увеличение 200%.</strong> Ничего не должно обрезаться и наезжать.</li><li><strong>Lighthouse и axe DevTools</strong> — автоматически находят примерно треть проблем: контраст, подписи, alt.</li><li><strong>Экранная читалка.</strong> NVDA на Windows, VoiceOver на macOS и iPhone, TalkBack на Android — послушайте свой сайт хотя бы пять минут.</li></ul>
-          <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Правильные HTML-теги — половина доступности.</li><li>Фокус всегда виден.</li><li>У полей видимые подписи и понятные ошибки.</li><li>Контраст текста не меньше 4,5 : 1.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li><code>outline: none</code> без замены.</li><li><code>div</code> и <code>span</code> вместо кнопок и ссылок.</li><li>Кнопка-иконка без <code>aria-label</code>.</li><li>Плейсхолдер вместо подписи поля.</li></ul></div></div>
+          <ul><li><strong>Без мыши.</strong> Пройдите главный сценарий только клавиатурой: найти товар, добавить в корзину, оформить.</li><li><strong>Увеличение 200%.</strong> Ничего не должно обрезаться и наезжать.</li><li><strong>Lighthouse и axe DevTools</strong> помогают найти часть проблем с контрастом, подписями и alt. Вручную проверьте смысл подписей и порядок фокуса.</li><li><strong>Экранная читалка.</strong> NVDA на Windows, VoiceOver на macOS и iPhone, TalkBack на Android — послушайте свой сайт хотя бы пять минут.</li></ul>
+          <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Правильные HTML-теги — половина доступности.</li><li>Фокус всегда виден.</li><li>У полей видимые подписи и понятные ошибки.</li><li>Контраст текста не меньше 4,5 : 1.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li><code>outline: none</code> без замены.</li><li><code>div</code> и <code>span</code> вместо кнопок и ссылок.</li><li>Кнопка-иконка без доступного имени. Его можно задать текстом внутри кнопки, aria-label или aria-labelledby.</li><li>Плейсхолдер вместо подписи поля.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>На странице есть кнопка с рисунком сердца. Она добавляет товар в избранное и снимает отметку. Как сообщить её назначение и текущее состояние?</p>
+            <details><summary>Подсказка</summary><p>Проверьте доступное имя, состояние и работу с клавиатуры.</p></details>
+            <details><summary>Разбор решения</summary><p>Используйте <code>&lt;button type="button" aria-label="В избранном" aria-pressed="false"&gt;♥&lt;/button&gt;</code>. Обновляйте aria-pressed вместе с видимым индикатором. Сохраняйте доступное имя. Пройдите цикл клавишами Tab, пробел и Enter.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="2">
+              <legend>1. Как открыть фильтры на текущей странице?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Элементом div с onclick</span></label><label><input type="radio" name="q1" value="1" required><span>Картинкой без подписи</span></label><label><input type="radio" name="q1" value="2" required><span>Кнопкой с aria-expanded</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Кнопкой с aria-expanded</strong></p><p>Нативная кнопка поддерживает клавиатуру. Указывайте фактическое состояние раскрытия.</p>
+                <a href="#semantics">Повторить раздел «Семантика: правильные теги»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>2. Как связать ошибку с полем через id текста?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>placeholder</span></label><label><input type="radio" name="q2" value="1" required><span>tabindex</span></label><label><input type="radio" name="q2" value="2" required><span>aria-describedby</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>aria-describedby</strong></p><p>aria-describedby указывает на описание. aria-invalid дополнительно сообщает о неверном значении.</p>
+                <a href="#forms">Повторить раздел «Формы»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>3. Какой alt задать декоративному рисунку рядом с полным названием гайда?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Имя файла</span></label><label><input type="radio" name="q3" value="1" required><span>Пустой alt</span></label><label><input type="radio" name="q3" value="2" required><span>Повторить весь заголовок</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Пустой alt</strong></p><p>Пустой alt помогает пропустить декоративное изображение без потери смысла.</p>
+                <a href="#media">Повторить раздел «Изображения и медиа»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

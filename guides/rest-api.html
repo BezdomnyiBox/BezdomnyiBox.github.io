@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
 </head>
 <body>
@@ -40,15 +41,15 @@
         <div class="crumbs"><a href="../guides.html">Гайды</a> / Backend · API</div>
         <h1>HTTP и REST API <b>для бэкендера</b></h1>
         <p>Как устроен HTTP, как проектировать ресурсы, коды ответов, формат ошибок, аутентификация и CORS — с примерами на Symfony.</p>
-        <div class="hero-facts"><span>HTTP · REST</span><span>8 уроков</span><span>~20 минут</span></div>
+        <div class="hero-facts"><span>HTTP · REST</span><span>8 уроков</span><span>~20 минут</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-link">API</div>
+      <div class="icon i-link" aria-hidden="true"><img src="../art/icons/exchange.svg" alt="" width="20" height="20"></div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#http">Запрос и ответ</a></li><li><a href="#methods">Методы</a></li><li><a href="#codes">Коды ответов</a></li><li><a href="#design">Проектирование ресурсов</a></li><li><a href="#symfony">Эндпоинты на Symfony</a></li><li><a href="#errors">Формат ошибок</a></li><li><a href="#auth">Аутентификация</a></li><li><a href="#cors">CORS и безопасность</a></li></ol>
+        <ol><li><a href="#http">Запрос и ответ</a></li><li><a href="#methods">Методы</a></li><li><a href="#codes">Коды ответов</a></li><li><a href="#design">Проектирование ресурсов</a></li><li><a href="#symfony">Эндпоинты на Symfony</a></li><li><a href="#errors">Формат ошибок</a></li><li><a href="#auth">Аутентификация</a></li><li><a href="#cors">CORS и безопасность</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -70,7 +71,8 @@ Content-Type: application/json
         <section class="lesson" id="methods">
           <h2><span>02</span>Методы</h2>
           <ul><li><code>GET</code> — получить. Не меняет данные, можно кешировать.</li><li><code>POST</code> — создать или запустить действие.</li><li><code>PUT</code> — заменить ресурс целиком.</li><li><code>PATCH</code> — изменить часть полей.</li><li><code>DELETE</code> — удалить.</li></ul>
-          <p><strong>Идемпотентность</strong> — повтор запроса даёт тот же результат. <code>GET</code>, <code>PUT</code> и <code>DELETE</code> идемпотентны, а <code>POST</code> нет: два одинаковых <code>POST /orders</code> создадут два заказа. Поэтому для платежей передают заголовок <code>Idempotency-Key</code>, по которому сервер узнаёт повтор.</p>
+          <p><strong>Идемпотентность</strong> означает, что повтор одинакового запроса имеет тот же ожидаемый эффект на сервере, что и одно выполнение. Ответы могут различаться. Первый DELETE вернул 204, повторный — 404, ресурс в обоих случаях отсутствует. HTTP гарантирует такую семантику для GET, PUT и DELETE. Для POST и PATCH нужна отдельная договорённость.</p>
+          <p>Например, при создании заказа сервер может хранить результат под ключом <code>Idempotency-Key</code> вместе с владельцем и параметрами запроса. Для того же ключа и того же тела он возвращает исходный заказ. Другие параметры с тем же ключом отклоняет. Проверка и запись должны выдерживать два одновременных запроса.</p>
         </section>
         <section class="lesson" id="codes">
           <h2><span>03</span>Коды ответов</h2>
@@ -99,21 +101,25 @@ final class CreateOrderRequest
 {
     public function __construct(
         #[Assert\Count(min: 1)]
+        #[Assert\All([new Assert\NotNull(), new Assert\Type('array'), new Assert\Collection(fields: [
+            'partId' =&gt; [new Assert\NotNull(), new Assert\Type('integer'), new Assert\Positive()],
+            'qty' =&gt; [new Assert\NotNull(), new Assert\Type('integer'), new Assert\Positive()],
+        ])])]
         public readonly array $items,
         #[Assert\Choice(['courier', 'pickup'])]
         public readonly string $delivery,
     ) {}
 }
 
-#[Route('/api/orders')]
+#[Route('/api/orders', format: 'json')]
 final class OrderController extends AbstractController
 {
     #[Route('', methods: ['POST'])]
     public function create(#[MapRequestPayload] CreateOrderRequest $request, CheckoutService $checkout): JsonResponse
     {
-        $order = $checkout-&gt;create($request);   // невалидное тело → 422 автоматически
+        $order = $checkout-&gt;create($request);   // после проверки ограничений DTO
 
-        return $this-&gt;json($order, Response::HTTP_CREATED, [
+        return $this-&gt;json(['id' =&gt; $order-&gt;getId()], Response::HTTP_CREATED, [
             'Location' =&gt; '/api/orders/' . $order-&gt;getId(),
         ]);
     }
@@ -121,14 +127,15 @@ final class OrderController extends AbstractController
     #[Route('/{id}', methods: ['GET'])]
     public function show(Order $order): JsonResponse   // 404, если такого заказа нет
     {
-        return $this-&gt;json($order);
+        $this-&gt;denyAccessUnlessGranted('ORDER_VIEW', $order);
+        return $this-&gt;json(['id' =&gt; $order-&gt;getId()]);
     }
 }</code></pre>
-          <p><code>#[MapRequestPayload]</code> превращает JSON в объект и валидирует его, а сущность <code>Order</code> Symfony сам находит в базе по <code>{id}</code>.</p>
+          <p><code>#[MapRequestPayload]</code> превращает JSON в объект и валидирует его, при нарушении ограничений возвращается 422. Ошибка синтаксиса JSON обычно даёт 400, неподдерживаемый тип содержимого — 415. В примере предполагаются Serializer, Validator, Doctrine для поиска Order по id, сервис оформления и свой Voter с правом ORDER_VIEW. Проверяйте доступ к заказу до выдачи данных.</p>
         </section>
         <section class="lesson" id="errors">
           <h2><span>06</span>Формат ошибок</h2>
-          <p>Клиенту нужен единый и предсказуемый формат ошибок. Стандарт — <strong>Problem Details</strong> (RFC 9457) с типом <code>application/problem+json</code>. Symfony с установленным Serializer отвечает на ошибки в JSON-запросах именно так:</p>
+          <p>Клиенту нужен единый и предсказуемый формат ошибок. Стандарт — <strong>Problem Details</strong> (RFC 9457) с типом <code>application/problem+json</code>. Ниже возможный ответ вашего API. Набор полей и тип содержимого зависят от формата маршрута, обработчика ошибок и настроек сериализации.</p>
           <pre><code class="language-json">{
   "type": "https://symfony.com/errors/validation",
   "title": "Validation Failed",
@@ -151,8 +158,51 @@ final class OrderController extends AbstractController
 Access-Control-Allow-Methods: GET, POST, PATCH, DELETE
 Access-Control-Allow-Headers: Content-Type, Authorization
 Access-Control-Allow-Credentials: true</code></pre>
-          <p>В Symfony CORS удобно настраивать бандлом <strong>NelmioCorsBundle</strong>.</p>
-          <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Ресурс — существительное, действие — метод.</li><li>Правильный код статуса важнее текста сообщения.</li><li><code>POST</code> не идемпотентен — для платежей нужен <code>Idempotency-Key</code>.</li><li>Единый формат ошибок (Problem Details).</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li><code>200 OK</code> с <code>{"error": "..."}</code> в теле.</li><li>Глаголы в URL: <code>/api/getOrders</code>, <code>/api/deleteOrder</code>.</li><li><code>Access-Control-Allow-Origin: *</code> для API с личными данными.</li><li>Стектрейсы и SQL в ответах на продакшене.</li></ul></div></div>
+          <p>Для запросов с cookie дополнительно продумайте CSRF-защиту. CORS сам по себе не блокирует отправку простых запросов. В Symfony CORS удобно настраивать бандлом <strong>NelmioCorsBundle</strong>.</p>
+          <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Ресурс — существительное, действие — метод.</li><li>Правильный код статуса важнее текста сообщения.</li><li>Перед повтором POST проверьте поддержку идемпотентности сервером.</li><li>Единый формат ошибок (Problem Details).</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li><code>200 OK</code> с <code>{"error": "..."}</code> в теле.</li><li>Глаголы в URL: <code>/api/getOrders</code>, <code>/api/deleteOrder</code>.</li><li><code>Access-Control-Allow-Origin: *</code> для API с личными данными.</li><li>Стектрейсы и SQL в ответах на продакшене.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Сервер принял заказ и сохранил его под номером 1001. Соединение оборвалось до ответа. Спроектируйте повтор так, чтобы клиент не получил второй заказ.</p>
+            <details><summary>Подсказка</summary><p>Когда нужно создать ключ операции и что хранить вместе с ним?</p></details>
+            <details><summary>Разбор решения</summary><p>Клиент создаёт ключ до первой попытки и повторяет тот же запрос с тем же ключом. Сервер атомарно связывает ключ, владельца, параметры и результат. Если операция уже завершена, клиент получает заказ 1001. Для другого состава нужен новый ключ.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="0">
+              <legend>1. DELETE ответил 204, повторный DELETE вернул 404. Нарушена ли идемпотентность?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Нет, если итоговое состояние одинаково</span></label><label><input type="radio" name="q1" value="1" required><span>Да, коды обязаны совпадать</span></label><label><input type="radio" name="q1" value="2" required><span>Да, повтор разрешён только у GET</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Нет, если итоговое состояние одинаково</strong></p><p>Сравниваем ожидаемый эффект на сервере. Оба запроса оставляют ресурс удалённым.</p>
+                <a href="#methods">Повторить раздел «Методы»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>2. JSON разобран, но qty равен нулю. Что ожидается при нарушении Positive?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>201</span></label><label><input type="radio" name="q2" value="1" required><span>422</span></label><label><input type="radio" name="q2" value="2" required><span>415</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>422</strong></p><p>Для нарушений валидации MapRequestPayload по умолчанию использует 422. Код 415 относится к типу содержимого.</p>
+                <a href="#symfony">Повторить раздел «Эндпоинты на Symfony»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>3. Что даёт корректная настройка CORS?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Сторонние HTTP-клиенты потеряют доступ</span></label><label><input type="radio" name="q3" value="1" required><span>Браузер разрешит скрипту читать ответ для допустимого origin</span></label><label><input type="radio" name="q3" value="2" required><span>Сервер подтвердит личность пользователя</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Браузер разрешит скрипту читать ответ для допустимого origin</strong></p><p>CORS регулирует поведение браузера. Каждый запрос к данным требует самостоятельной проверки доступа.</p>
+                <a href="#cors">Повторить раздел «CORS и безопасность»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

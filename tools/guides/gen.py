@@ -2,13 +2,13 @@
 
 Запуск из корня сайта:  python -X utf8 tools/guides/gen.py
 
-Контент учебников лежит рядом, в dev1.py, dev2.py (гайды по технологиям, папка guides/),
-design1.py, design2.py (раздел «Дизайн», папка design/) и ai1.py (раздел «AI и LLM», папка ai/). После генерации
-скрипт обновляет Open Graph-теги и sitemap.xml (tools/seo.py).
-guides/symfony-patterns.html написан вручную и генератором не затрагивается.
+Тексты и задания хранятся рядом с генератором. Список модулей есть в tools/README.md.
+Скрипт собирает HTML и архивы, затем обновляет Open Graph и sitemap.xml.
+В двух ручных учебниках меняются только блоки практики между метками.
 """
 import html
 import pathlib
+import random
 import re
 import sys
 import textwrap
@@ -18,6 +18,9 @@ import design1
 import design2
 import dev1
 import dev2
+import examples
+import workshops
+from practice import PRACTICE
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -68,8 +71,80 @@ def block(b):
     raise ValueError(kind)
 
 
+ICONS = {
+    "oop": "cube", "rest-api": "exchange", "sql": "database", "git": "branch",
+    "ml": "chip", "llm-security": "lock", "llm-testing": "check", "colors": "paint",
+    "langgraph": "graph", "phpunit": "check", "messenger": "mail",
+}
+STUDY_LINKS = '<li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li>'
+
+
+def exercises(slug, headings):
+    task, hint, solution, questions = PRACTICE[slug]
+    if len(questions) != 3:
+        raise ValueError(f"{slug}: для самопроверки нужны три вопроса")
+    parts = [f"""
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>{inline(task)}</p>
+            <details><summary>Подсказка</summary><p>{inline(hint)}</p></details>
+            <details><summary>Разбор решения</summary><p>{inline(solution)}</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">"""]
+    for i, (section, prompt, answer, second, third, explanation) in enumerate(questions, 1):
+        choices = [answer, second, third]
+        if len(set(choices)) != 3:
+            raise ValueError(f"{slug}: одинаковые ответы")
+        # При повторной сборке расположение ответов сохраняется.
+        random.Random(slug + prompt).shuffle(choices)
+        correct = choices.index(answer)
+        opts = "".join(
+            f'<label><input type="radio" name="q{i}" value="{j}" required><span>{inline(label)}</span></label>'
+            for j, label in enumerate(choices)
+        )
+        parts.append(f"""            <fieldset data-answer="{correct}">
+              <legend>{i}. {inline(prompt)}</legend>
+              {opts}
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>{inline(answer)}</strong></p><p>{inline(explanation)}</p>
+                <a href="#{section}">Повторить раздел «{html.escape(headings[section])}»</a>
+              </details>
+            </fieldset>""")
+    parts.append("""            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
+        </section>""")
+    return "\n".join(parts)
+
+
+def update_handwritten(slug, filename):
+    path = ROOT / filename
+    text = path.read_text(encoding="utf-8")
+    headings = {
+        sid: html.unescape(re.sub(r"<[^>]*>", "", title))
+        for sid, title in re.findall(r'<li><a href="#([\w-]+)">(.*?)</a></li>', text)
+    }
+    start, end = "<!-- practice -->", "<!-- /practice -->"
+    before, after = text.split(start)
+    _, after = after.split(end)
+    path.write_text(before + start + exercises(slug, headings) + "\n        " + end + after,
+                    encoding="utf-8", newline="\n")
+
+
 def page(g):
     plain, bold = g["h1"]
+    slug = g["slug"]
+    headings = {sid: title for sid, title, _ in g["sections"]}
+    if len(headings) != len(g["sections"]) or headings.keys() & {"practice", "quiz", "next"}:
+        raise ValueError(f"{slug}: повторяющийся или зарезервированный id раздела")
     title = f"{plain} {bold}"
     toc = "".join(f'<li><a href="#{sid}">{html.escape(t)}</a></li>' for sid, t, _ in g["sections"])
     sections = "\n".join(
@@ -80,7 +155,11 @@ def page(g):
         for n, (sid, t, blocks) in enumerate(g["sections"], 1)
     )
     facts = "".join(f"<span>{html.escape(f)}</span>" for f in g["facts"])
+    if slug in examples.INSTRUCTIONS:
+        facts += f'<a class="example-zip" download href="../examples/{slug}.zip">Скачать пример (ZIP)</a>'
     icon = g.get("icon_html") or html.escape(g["icon"])
+    if slug in ICONS:
+        icon = f'<img src="../art/icons/{ICONS[slug]}.svg" alt="" width="20" height="20">'
     links = "".join(link(t, u, "pill ghost") for t, u in g["links"])
     parent_title, parent_url = g.get("parent", ("Гайды", "../guides.html"))
     page_key = g.get("page", "guides")
@@ -102,6 +181,7 @@ def page(g):
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="{page_key}" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>{head_extra}
 </head>
 <body>
@@ -113,19 +193,19 @@ def page(g):
         <div class="crumbs"><a href="{parent_url}">{parent_title}</a> / {html.escape(g['category'])}</div>
         <h1>{html.escape(plain)} <b>{html.escape(bold)}</b></h1>
         <p>{inline(g['lead'])}</p>
-        <div class="hero-facts">{facts}</div>
+        <div class="hero-facts">{facts}<a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-{g['color']}">{icon}</div>
+      <div class="icon i-{g['color']}" aria-hidden="true">{icon}</div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol>{toc}</ol>
+        <ol>{toc}{STUDY_LINKS}</ol>
       </aside>
 
       <div>
-{sections}
+{sections}{exercises(slug, headings)}
         <section class="lesson" id="next">
           <h2>Что дальше</h2>
           <p>{inline(g['next'])}</p>
@@ -142,9 +222,12 @@ def page(g):
 
 
 if __name__ == "__main__":
-    for g in dev1.GUIDES + dev2.GUIDES + design1.GUIDES + design2.GUIDES + ai1.GUIDES:
+    for g in dev1.GUIDES + dev2.GUIDES + design1.GUIDES + design2.GUIDES + ai1.GUIDES + workshops.GUIDES:
+        examples.write(g, ROOT / "examples")
         out = ROOT / g.get("folder", "guides")
         out.mkdir(exist_ok=True)
         (out / f"{g['slug']}.html").write_text(page(g), encoding="utf-8", newline="\n")
         print("written", g["slug"], len(g["sections"]), "sections")
+    update_handwritten("symfony-patterns", "guides/symfony-patterns.html")
+    update_handwritten("guide", "guide.html")
     seo.main()

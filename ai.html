@@ -101,47 +101,53 @@
 
     <div class="skills">
       <div><h3>Подключение к данным</h3><p>Вызов инструментов: поиск по каталогу, заказы, справка, заявки менеджерам.</p></div>
-      <div><h3>Безопасность</h3><p>Права в коде инструментов, подписанный контекст клиента, ключи вне логов.</p></div>
+      <div><h3>Безопасность</h3><p>Права в коде инструментов, серверная проверка контекста, ключи вне логов.</p></div>
       <div><h3>Скорость и надёжность</h3><p>Выбор модели по задержке, таймауты, повторы, лимит вызовов за ход.</p></div>
       <div><h3>Тесты</h3><p>Скриптованная модель, записанные ответы и живые диалоги по флагу.</p></div>
     </div>
 
     <section id="guides">
       <h2 class="title">Гайды</h2>
-      <p class="subtitle">Пять коротких гайдов по порядку — от первого запроса к модели до ассистента на Symfony.</p>
+      <p class="subtitle">Шесть гайдов с практикой и тестами. Начните с API, затем попробуйте агента на PHP или диалог на Python.</p>
       <div class="grid" style="margin-top: 28px">
         <a class="card" href="ai/llm-api.html">
-          <div class="tile"><div class="icon i-ts">API</div></div>
+          <div class="tile"><div class="icon i-ts" aria-hidden="true">API</div></div>
           <span class="cat">Шаг 1 · Основы</span>
           <h3>Как устроен LLM API</h3>
           <span class="meta">Роли сообщений, токены и контекст, параметры, выбор модели, таймауты и повторы</span>
         </a>
         <a class="card" href="ai/tool-calling.html">
-          <div class="tile"><div class="icon i-react">fn()</div></div>
+          <div class="tile"><div class="icon i-react" aria-hidden="true">fn()</div></div>
           <span class="cat">Шаг 2 · Tool calling</span>
           <h3>Вызов инструментов и агенты</h3>
           <span class="meta">Цикл вызова, описания, результаты, побочные эффекты, когда агент не нужен</span>
         </a>
         <a class="card" href="ai/llm-security.html">
-          <div class="tile"><div class="icon i-ml">🔒</div></div>
+          <div class="tile"><div class="icon i-ml" aria-hidden="true"><img src="art/icons/lock.svg" alt="" width="20" height="20"></div></div>
           <span class="cat">Шаг 3 · Безопасность</span>
           <h3>Безопасность LLM-приложений</h3>
           <span class="meta">Промпт-инъекции, подмена контекста, права в инструментах, утечки, лимиты</span>
         </a>
         <a class="card" href="ai/llm-testing.html">
-          <div class="tile"><div class="icon i-link">✓</div></div>
+          <div class="tile"><div class="icon i-link" aria-hidden="true"><img src="art/icons/check.svg" alt="" width="20" height="20"></div></div>
           <span class="cat">Шаг 4 · Тесты</span>
           <h3>Тестирование LLM-функций</h3>
           <span class="meta">Пирамида тестов: без модели, скриптованная модель, кассеты, живые диалоги, evals</span>
         </a>
         <a class="card" href="ai/symfony-ai.html">
-          <div class="tile"><div class="icon i-sf">sf</div></div>
+          <div class="tile"><div class="icon i-sf" aria-hidden="true">sf</div></div>
           <span class="cat">Шаг 5 · PHP · Symfony</span>
           <h3>Symfony AI на практике</h3>
-          <span class="meta">Пакеты, агент и чат в конфиге, инструменты на атрибутах, контекст и история</span>
+          <span class="meta">Настройка агента, инструменты на атрибутах, контекст и история</span>
+        </a>
+        <a class="card" href="ai/langgraph.html">
+          <div class="tile"><div class="icon i-react" aria-hidden="true"><img src="art/icons/graph.svg" alt="" width="20" height="20"></div></div>
+          <span class="cat">Шаг 6 · Python · LangChain</span>
+          <h3>LangGraph и подтверждение заказа</h3>
+          <span class="meta">Собираем граф, сохраняем состояние и проверяем три исхода без вызова модели</span>
         </a>
         <a class="card" href="projects/ai-assistant.html">
-          <div class="tile"><div class="icon i-ai">AI</div></div>
+          <div class="tile"><div class="icon i-ai" aria-hidden="true">AI</div></div>
           <span class="cat">Кейс</span>
           <h3>AI-ассистент для магазина</h3>
           <span class="meta">Всё из гайдов вместе: архитектура, инструменты, защита и тесты</span>

@@ -13,6 +13,9 @@
 | `guides-data.js` | **Список гайдов и полезных ссылок** — сюда добавлять новые |
 | `projects/parts-manager.html`, `projects/supply.html`, `projects/returns.html` | Демо ИИ-менеджера, подбор поставщика и приёмка возвратов |
 | `guides/*.html` | Учебники по технологиям |
+| `quiz.js` | Проверка ответов в браузере без сохранения результатов |
+| `examples/` | ZIP с учебными проектами, которые собирает генератор |
+| `art/icons/` | Пиксельные рисунки для обложек и карточек |
 | `design.html`, `design/*.html` | Раздел «Дизайн»: гайды, галерея стилей, переключатель стилей, витрина из Pinterest (`design/showcase.html`, данные пинов — `design/pins.js`, подборка из рекомендаций — `design/recs.js`) |
 | `ai.html`, `ai/*.html` | Раздел «AI и LLM»: гайды по LLM API, вызову инструментов, безопасности, тестам и Symfony AI |
 | `guide.html` | Учебник по оформлению предыдущей версии сайта |
@@ -59,13 +62,14 @@ GitHub Pages автоматически показывает только `404.h
   url: 'https://...',
   category: 'PHP',
   icon: 'php',
+  pixel: 'cube', // необязательно, имя SVG из art/icons без расширения
   color: 'php' // php | sf | react | ts | css | docker | sql | ml | git | link | ai
 },
 ```
 
 ## Как добавить свой учебник
 
-Большинство учебников собирает генератор из контента на Python — так все страницы выглядят одинаково, а код в примерах экранируется автоматически:
+Измените содержание в `tools/guides/` и задания в `tools/guides/practice.py`. Затем пересоберите HTML и архивы с примерами.
 
 ```bash
 python -X utf8 tools/guides/gen.py

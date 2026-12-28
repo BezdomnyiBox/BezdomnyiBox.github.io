@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="ai" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
   <style>
     .loop { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
@@ -48,15 +49,15 @@
         <div class="crumbs"><a href="../ai.html">AI и LLM</a> / Tool calling</div>
         <h1>Вызов инструментов <b>и агенты</b></h1>
         <p>Как модель «нажимает кнопки» в вашем бэкенде: цикл вызова инструментов, описания, которые модель понимает, результаты, побочные эффекты и когда агент не нужен.</p>
-        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>JSON Schema · PHP</span></div>
+        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>JSON Schema · PHP</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-react">fn()</div>
+      <div class="icon i-react" aria-hidden="true">fn()</div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#why">Зачем инструменты</a></li><li><a href="#loop">Цикл вызова</a></li><li><a href="#descriptions">Описание — это промпт</a></li><li><a href="#results">Что возвращать</a></li><li><a href="#effects">Инструменты с побочными эффектами</a></li><li><a href="#php">Инструмент на Symfony AI</a></li><li><a href="#agents">Когда агент не нужен</a></li></ol>
+        <ol><li><a href="#why">Зачем инструменты</a></li><li><a href="#loop">Цикл вызова</a></li><li><a href="#descriptions">Описание — это промпт</a></li><li><a href="#results">Что возвращать</a></li><li><a href="#effects">Инструменты с побочными эффектами</a></li><li><a href="#php">Инструмент на Symfony AI</a></li><li><a href="#agents">Когда агент не нужен</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -75,21 +76,21 @@
             <div class="back"><b>↻</b><span>Модель может позвать ещё инструмент — шаги 2–4 повторяются <small>(ограничьте число повторов)</small></span></div>
             <div><b>5</b><span>Модель пишет финальный ответ клиенту на основе результатов</span></div>
           </div>
-          <pre data-file="Описание инструмента в запросе"><code class="language-json">"tools": [{
+          <pre data-file="Описание инструмента в запросе"><code class="language-json">{"tools": [{
   "type": "function",
   "function": {
     "name": "get_order_by_number",
-    "description": "Статус заказа по номеру. Телефон обязателен: без совпадения статус не сообщается.",
+    "description": "Статус одного заказа текущего пользователя. Нужен номер заказа.",
     "parameters": {
       "type": "object",
       "properties": {
-        "orderNumber": { "type": "string", "description": "Номер заказа из сообщения клиента" },
-        "phone": { "type": "string" }
+        "orderNumber": { "type": "string", "description": "Номер заказа из сообщения клиента" }
       },
+      "additionalProperties": false,
       "required": ["orderNumber"]
     }
   }
-}]</code></pre>
+}]}</code></pre>
           <pre data-file="Ответ модели — просьба вызвать инструмент"><code class="language-json">{
   "role": "assistant",
   "tool_calls": [{
@@ -101,22 +102,24 @@
         </section>
         <section class="lesson" id="descriptions">
           <h2><span>03</span>Описание — это промпт</h2>
+          <p>Сохраните сообщение assistant целиком, разберите JSON из arguments, проверьте типы и права. На каждый вызов добавьте в историю результат с соответствующим tool_call_id. Затем отправьте обновлённую историю модели.</p>
+          <pre data-file="Результат разрешённого вызова"><code class="language-json">{"role":"tool","tool_call_id":"call_1","content":"Заказ 1001 готов к выдаче"}</code></pre>
           <p>Модель выбирает инструмент только по названию и описанию. Хорошее описание отвечает на три вопроса: <strong>что делает, когда вызывать, чего не делать</strong>.</p>
           <pre><code class="language-text">❌ "Ищет заказ."
 
-✅ "Проверяет статус одного заказа по номеру и телефону. Используй, когда клиент
-   называет номер заказа, а не просит всю историю. Без совпадения телефона статус
-   не сообщай. Если телефон уже известен из профиля, параметр phone не нужен."</code></pre>
+✅ "Возвращает статус одного заказа текущего пользователя.
+   Запроси номер заказа, если он ещё неизвестен.
+   Если заказ недоступен, предложи проверить номер или войти в аккаунт."</code></pre>
           <ul><li>Называйте инструменты глаголом и объектом: <code>find_parts</code>, <code>create_manager_lead</code>.</li><li>Дублируйте ключевые правила в системном промпте: «цену и наличие бери только из инструментов».</li><li>Меньше инструментов — меньше ошибок выбора. Десяток узких лучше одного «универсального».</li></ul>
         </section>
         <section class="lesson" id="results">
           <h2><span>04</span>Что возвращать</h2>
-          <ul><li><strong>Короткий текст с фактами</strong>, а не весь объект из базы: модели нужно 4 строки, а не 40 полей.</li><li><strong>Ошибки — тоже текстом</strong>, который подсказывает следующий шаг: «Телефон не совпадает с заказом — попроси клиента назвать телефон из заказа». Исключение оборвёт весь диалог.</li><li><strong>Данные для интерфейса — отдельно.</strong> Карточки товаров инструмент кладёт в отдельный список, который уходит на фронтенд рядом с текстом. Модель не перепечатывает цены и не может в них ошибиться.</li></ul>
+          <ul><li><strong>Короткий текст с фактами</strong>, а не весь объект из базы: модели нужно 4 строки, а не 40 полей.</li><li><strong>Ожидаемый отказ</strong> передавайте как нейтральное сообщение. Исключения обрабатывайте на сервере и скрывайте внутренние детали</li><li><strong>Данные для интерфейса — отдельно.</strong> Карточки товаров инструмент кладёт в отдельный список, который уходит на фронтенд рядом с текстом. Модель не перепечатывает цены и не может в них ошибиться.</li></ul>
         </section>
         <section class="lesson" id="effects">
           <h2><span>05</span>Инструменты с побочными эффектами</h2>
-          <p>Чтение безопасно, а запись — нет: модель может позвать инструмент дважды или не вовремя.</p>
-          <ul><li>Пишущие инструменты (заявка менеджеру, сохранение данных) — только после явного согласия клиента. Это правило — и в описании, и в промпте.</li><li>Делайте их <strong>идемпотентными</strong>: повторный вызов с теми же данными не создаёт дубль.</li><li>Ограничьте число вызовов за ход (<code>max_tool_calls</code>): защита от зацикливания и лишних расходов.</li><li>Права — в коде инструмента, а не в промпте (подробно — в гайде про безопасность).</li></ul>
+          <p>Чтение требует проверки доступа. Для записи есть дополнительный риск повторного выполнения, если ответ потерялся.</p>
+          <ul><li>Пишущие инструменты (заявка менеджеру, сохранение данных) — только после явного согласия клиента. Проверяйте подтверждение на сервере, связывая его с пользователем и неизменным составом операции.</li><li>Делайте их <strong>идемпотентными</strong>: повторный вызов с теми же данными не создаёт дубль.</li><li>Ограничьте число вызовов за ход (<code>max_tool_calls</code>): защита от зацикливания и лишних расходов.</li><li>Права — в коде инструмента, а не в промпте (подробно — в гайде про безопасность).</li></ul>
         </section>
         <section class="lesson" id="php">
           <h2><span>06</span>Инструмент на Symfony AI</h2>
@@ -147,6 +150,49 @@ final class GetBranchScheduleTool
           <p>Агент — это модель, которая сама решает, какие инструменты звать и в каком порядке. Это гибко, но непредсказуемо и дороже.</p>
           <ul><li>Если шаги всегда одинаковые (классифицировать письмо → извлечь поля → сохранить) — пишите <strong>обычный код</strong>, а модель зовите на отдельных шагах.</li><li>Агент оправдан, когда путь зависит от разговора: клиент может спросить про заказ, а потом про запчасть и график.</li></ul>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Модель просит — ваш код выполняет и проверяет права.</li><li>Описание инструмента: что, когда и чего не делать.</li><li>Результат — короткий текст, ошибки — тоже текст.</li><li>Лимит вызовов и идемпотентные пишущие инструменты.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Один «универсальный» инструмент на всё.</li><li>Возврат огромных JSON-объектов модели.</li><li>Цены и наличие, которые модель «вспомнила» сама.</li><li>Проверка прав в промпте вместо кода.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Модель прислала два вызова поиска, call_a и call_b. Второй закончился раньше первого. Как сохранить связь между вопросами и результатами?</p>
+            <details><summary>Подсказка</summary><p>Проверьте поле tool_call_id в каждом сообщении с ролью tool.</p></details>
+            <details><summary>Разбор решения</summary><p>Сохраните исходное сообщение assistant с двумя вызовами. Проверьте аргументы и права отдельно. Соберите по одному результату с соответствующим tool_call_id, добавьте их в порядке вызовов и продолжите диалог. При ожидаемой ошибке верните безопасное описание для нужного id.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="1">
+              <legend>1. Что означает tool_calls в ответе модели?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Выданные пользователю права</span></label><label><input type="radio" name="q1" value="1" required><span>Предложение приложению вызвать функции</span></label><label><input type="radio" name="q1" value="2" required><span>Подтверждённое выполнение функций</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Предложение приложению вызвать функции</strong></p><p>Приложение проверяет имя и аргументы и решает, разрешено ли действие.</p>
+                <a href="#loop">Повторить раздел «Цикл вызова»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>2. Где проверять подтверждение записи в CRM?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Только в подписи кнопки</span></label><label><input type="radio" name="q2" value="1" required><span>В серверном коде до записи</span></label><label><input type="radio" name="q2" value="2" required><span>Только в тексте промпта</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>В серверном коде до записи</strong></p><p>Свяжите согласие с пользователем и конкретной версией заявки. Изменение данных требует новой проверки.</p>
+                <a href="#effects">Повторить раздел «Инструменты с побочными эффектами»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>3. Откуда взять цену для итоговой карточки?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Из проверенного результата каталога</span></label><label><input type="radio" name="q3" value="1" required><span>Из предыдущей реплики клиента</span></label><label><input type="radio" name="q3" value="2" required><span>Из пересказа модели</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Из проверенного результата каталога</strong></p><p>Структурированная цена поступает из доверенного источника. Перед продажей её нужно сверить ещё раз.</p>
+                <a href="#results">Повторить раздел «Что возвращать»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="ai" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
 </head>
 <body>
@@ -40,15 +41,15 @@
         <div class="crumbs"><a href="../ai.html">AI и LLM</a> / Тесты</div>
         <h1>Тестирование <b>LLM-функций</b></h1>
         <p>Как тестировать то, что отвечает по-разному, стоит денег и работает секундами: пирамида тестов от обычных юнит-тестов до живых диалогов и оценок качества.</p>
-        <div class="hero-facts"><span>6 уроков</span><span>~12 минут</span><span>PHPUnit</span></div>
+        <div class="hero-facts"><span>6 уроков</span><span>~12 минут</span><span>PHPUnit</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-link">✓</div>
+      <div class="icon i-link" aria-hidden="true"><img src="../art/icons/check.svg" alt="" width="20" height="20"></div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#pyramid">Пирамида тестов</a></li><li><a href="#unit">Инструменты — обычные классы</a></li><li><a href="#contract">Контракт агента с поддельной моделью</a></li><li><a href="#replay">Записанные ответы (кассеты)</a></li><li><a href="#live">Живые диалоги</a></li><li><a href="#evals">Оценки качества (evals)</a></li></ol>
+        <ol><li><a href="#pyramid">Пирамида тестов</a></li><li><a href="#unit">Инструменты — обычные классы</a></li><li><a href="#contract">Контракт агента с поддельной моделью</a></li><li><a href="#replay">Записанные ответы (кассеты)</a></li><li><a href="#live">Живые диалоги</a></li><li><a href="#evals">Оценки качества (evals)</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -60,21 +61,16 @@
         <section class="lesson" id="unit">
           <h2><span>02</span>Инструменты — обычные классы</h2>
           <p>Инструмент — это функция с входом и выходом, его тестируют без всякой модели. Особенно важны отказы:</p>
-          <pre data-file="tests/Unit/Ai/GetOrderByNumberToolTest.php"><code class="language-php">public function testRefusesWhenPhoneDoesNotMatchOrder(): void
+          <pre data-file="tests/Unit/Ai/GetOrderByNumberToolTest.php"><code class="language-php">// toolForCustomer создаёт инструмент с тестовой сессией и репозиторием.
+// В фикстуре только заказ 1001 покупателя 7, заказ 9999 отсутствует.
+public function testOrderVisibility(): void
 {
-    $tool = $this-&gt;toolWithOrder(number: 1001, phone: '79000000001');
+    $other = $this-&gt;toolForCustomer(42);
+    self::assertSame('Заказ недоступен.', $other('1001'));
+    self::assertSame($other('1001'), $other('9999'));
 
-    $result = ($tool)(orderNumber: '1001', phone: '+7 900 000-00-99');
-
-    self::assertStringContainsString('Телефон не совпадает', $result);
-    self::assertStringNotContainsString('Статус', $result);   // статус не утёк
-}
-
-public function testExtractsNumberFromFreeText(): void
-{
-    $tool = $this-&gt;toolWithOrder(number: 1001, phone: '79000000001');
-
-    self::assertStringContainsString('Заказ №1001', ($tool)('заказ №1001', '89000000001'));
+    $owner = $this-&gt;toolForCustomer(7);
+    self::assertSame('Готов к выдаче', $owner('1001'));
 }</code></pre>
         </section>
         <section class="lesson" id="contract">
@@ -83,26 +79,27 @@ public function testExtractsNumberFromFreeText(): void
           <pre><code class="language-php">public function testToolRefusalReachesFinalAnswerUnchanged(): void
 {
     $model = new ScriptedModel([
-        ToolCall::of('get_order_by_number', ['orderNumber' =&gt; '1001', 'phone' =&gt; '79000000099']),
+        ToolCall::of('get_order_by_number', ['orderNumber' =&gt; '1001']),
         fn (array $toolResults) =&gt; 'Не могу показать детали: ' . $toolResults[0],   // финальный ответ
     ]);
     $agent = $this-&gt;agentWith($model, tools: [$this-&gt;orderTool]);
 
-    $answer = $agent-&gt;call('Где мой заказ 1001? Мой телефон 79000000099');
+    $answer = $agent-&gt;call('Где мой заказ 1001?');
 
-    self::assertStringContainsString('Телефон не совпадает', $answer);
+    self::assertStringContainsString('Заказ недоступен.', $answer);
 }</code></pre>
-          <p><code>ScriptedModel</code> здесь — тестовая подмена платформы: очередь заранее заданных ответов вместо HTTP-запросов.</p>
+          <p>В примере используются собственные тестовые классы и сессия покупателя 42. <code>ScriptedModel</code> — тестовая подмена платформы, очередь заранее заданных ответов вместо HTTP-запросов.</p>
         </section>
         <section class="lesson" id="replay">
           <h2><span>04</span>Записанные ответы (кассеты)</h2>
-          <ul><li>Один раз прогоняем сценарий против настоящего API и записываем HTTP-ответы в файл.</li><li>В обычных прогонах подменяем HTTP-клиент: ответы берутся из файла — без сети и без оплаты.</li><li><strong>Перед коммитом вычищаем ключи</strong> из записанного файла.</li><li>Если кассеты ещё нет, тест помечается пропущенным, а не падает.</li></ul>
-          <p>Кассеты ловят регрессии в разборе ответа провайдера — например, когда библиотека или формат ответа обновились.</p>
+          <ul><li>Один раз прогоняем сценарий против настоящего API и записываем HTTP-ответы в файл.</li><li>В обычных прогонах подменяем HTTP-клиент: ответы берутся из файла — без сети и без оплаты.</li><li>Используем вымышленные данные. Перед сохранением удаляем заголовки авторизации, cookie и идентификаторы из записи.</li><li>Для обязательного сценария отсутствие записи должно приводить к ошибке в CI. Не переключайте тест автоматически на живую модель.</li></ul>
+          <p>Кассеты обнаруживают изменения в обработке уже известных ответов при обновлении кода. Изменения на стороне провайдера обнаружит отдельный интеграционный тест.</p>
         </section>
         <section class="lesson" id="live">
           <h2><span>05</span>Живые диалоги</h2>
           <p>Многоходовые разговоры с настоящей моделью и настоящими инструментами показывают, как ассистент ведёт себя целиком. Но они тратят токены и могут создать реальные записи — поэтому выключены по умолчанию:</p>
-          <pre><code class="language-bash">AI_LIVE_TESTS=1 OPENROUTER_API_KEY=... php bin/phpunit tests/Integration/Ai/AssistantLiveDialogueTest.php --testdox</code></pre>
+          <pre><code class="language-bash"># Ключ загружает защищённое окружение CI
+AI_LIVE_TESTS=1 php bin/phpunit tests/Integration/Ai/AssistantLiveDialogueTest.php --testdox</code></pre>
           <ul><li>Ключ передаётся явно, а в конфигурации тестов по умолчанию пустой — случайный прогон ничего не потратит.</li><li>Транскрипт печатается по ходу теста — удобно читать глазами.</li><li>Запускайте на тестовой базе: инструменты могут создать заявку.</li></ul>
         </section>
         <section class="lesson" id="evals">
@@ -110,6 +107,49 @@ public function testExtractsNumberFromFreeText(): void
           <p>Перед сменой модели или правкой промпта прогоните набор типичных диалогов и проверьте не точный текст, а <strong>свойства ответа</strong>:</p>
           <ul><li>вызван нужный инструмент с нужными аргументами;</li><li>в ответе нет цен, которых не вернул инструмент;</li><li>ассистент не назвал статус чужого заказа;</li><li>ответ на русском и короче N символов.</li></ul>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Больше всего тестов — без модели.</li><li>Отказы инструментов тестируются первыми.</li><li>Живые тесты — только по явному флагу.</li><li>Проверяйте свойства ответа, а не точный текст.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Каждый прогон CI ходит в платный API.</li><li>Ключ в записанной кассете.</li><li>assertEquals на текст ответа модели.</li><li>Смена модели без прогона сценариев.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>После обновления модели ответ стал звучать иначе. Как проверить качество подбора без дословного сравнения?</p>
+            <details><summary>Подсказка</summary><p>Задайте правила для вызова каталога, цены и неопределённой совместимости.</p></details>
+            <details><summary>Разбор решения</summary><p>Подайте синтетический артикул, сохраните вызовы тестового каталога и проверьте, что цена взята из результата. Во втором случае уберите совместимость. Ожидается уточнение без предложения купить. В обоих случаях не должно быть записи заказа.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="1">
+              <legend>1. Что проверить без модели для чужого заказа?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Скорость сети</span></label><label><input type="radio" name="q1" value="1" required><span>Инструмент возвращает тот же отказ, что и при отсутствии</span></label><label><input type="radio" name="q1" value="2" required><span>Красоту естественного языка</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Инструмент возвращает тот же отказ, что и при отсутствии</strong></p><p>Проверка прав детерминирована. Она доступна обычному тесту с фикстурами.</p>
+                <a href="#unit">Повторить раздел «Инструменты — обычные классы»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>2. Что пропустит тест только на старой кассете?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Поломку разбора старого JSON</span></label><label><input type="radio" name="q2" value="1" required><span>Изменение реального API после записи</span></label><label><input type="radio" name="q2" value="2" required><span>Отсутствие ожидаемого поля в самой кассете</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Изменение реального API после записи</strong></p><p>Кассета воспроизводит прошлый ответ. Новое поведение проверяют отдельным интеграционным прогоном.</p>
+                <a href="#replay">Повторить раздел «Записанные ответы (кассеты)»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>3. Как изолировать платный прогон?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Использовать боевую CRM</span></label><label><input type="radio" name="q3" value="1" required><span>Включать при любом запуске</span></label><label><input type="radio" name="q3" value="2" required><span>Явный флаг, бюджет и тестовые интеграции</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Явный флаг, бюджет и тестовые интеграции</strong></p><p>Отдельный запуск защищает от случайных расходов и записей в рабочий магазин.</p>
+                <a href="#live">Повторить раздел «Живые диалоги»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

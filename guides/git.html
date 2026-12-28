@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
 </head>
 <body>
@@ -40,23 +41,24 @@
         <div class="crumbs"><a href="../guides.html">Гайды</a> / Инструменты · Git</div>
         <h1>Git <b>для командной работы</b></h1>
         <p>Ежедневный цикл, ветки, хорошие коммиты, отмена изменений, конфликты и pull request — то, что нужно с первого дня в команде.</p>
-        <div class="hero-facts"><span>Git 2.40+</span><span>7 уроков</span><span>~15 минут</span></div>
+        <div class="hero-facts"><span>Git 2.40+</span><span>7 уроков</span><span>~15 минут</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-git">git</div>
+      <div class="icon i-git" aria-hidden="true"><img src="../art/icons/branch.svg" alt="" width="20" height="20"></div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#basics">Ежедневный цикл</a></li><li><a href="#branches">Ветки</a></li><li><a href="#commits">Хорошие коммиты</a></li><li><a href="#undo">Отмена изменений</a></li><li><a href="#conflicts">Конфликты</a></li><li><a href="#pr">Pull request и ревью</a></li><li><a href="#safety">Что не должно попасть в репозиторий</a></li></ol>
+        <ol><li><a href="#basics">Ежедневный цикл</a></li><li><a href="#branches">Ветки</a></li><li><a href="#commits">Хорошие коммиты</a></li><li><a href="#undo">Отмена изменений</a></li><li><a href="#conflicts">Конфликты</a></li><li><a href="#pr">Pull request и ревью</a></li><li><a href="#safety">Что не должно попасть в репозиторий</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
         <section class="lesson" id="basics">
           <h2><span>01</span>Ежедневный цикл</h2>
           <pre><code class="language-bash">git status                     # что изменилось
-git diff                       # сами изменения
+git diff                       # правки вне индекса
 git add src/Cart.php           # добавить файл в коммит (git add -p — по кусочкам)
+git diff --staged              # что именно попадёт в коммит
 git commit -m "feat(cart): лимит количества товара"
 git pull --rebase              # забрать чужие изменения и поставить свои поверх
 git push</code></pre>
@@ -92,9 +94,9 @@ git restore --staged src/Cart.php  # убрать из индекса, прав�
 git commit --amend                 # поправить последний коммит (пока он не запушен!)
 git reset --soft HEAD~1            # отменить последний коммит, изменения останутся в индексе
 git revert a1b2c3d                 # новый коммит, отменяющий старый, — безопасно для main
-git stash                          # спрятать незакоммиченное, чтобы переключить ветку
+git stash push -u                  # сохранить также неотслеживаемые файлы
 git stash pop                      # вернуть спрятанное</code></pre>
-          <p><strong>Главное правило:</strong> не переписывайте историю, которую уже отправили в общую ветку (<code>--amend</code>, <code>reset</code>, <code>rebase</code>). Для отмены опубликованного есть <code>git revert</code>.</p>
+          <p><strong>Осторожно.</strong> Команды выше независимы. <code>git restore файл</code> перезапишет незаписанные в индекс правки версией из индекса. Сначала посмотрите <code>git diff</code> и сохраните нужное. Главное правило — не переписывайте историю, которую уже отправили в общую ветку (<code>--amend</code>, <code>reset</code>, <code>rebase</code>). Для отмены опубликованного есть <code>git revert</code>.</p>
         </section>
         <section class="lesson" id="conflicts">
           <h2><span>05</span>Конфликты</h2>
@@ -108,7 +110,7 @@ const LIMIT = 20;
         </section>
         <section class="lesson" id="pr">
           <h2><span>06</span>Pull request и ревью</h2>
-          <ul><li>Перед PR подтяните <code>main</code>, прогоните тесты и линтер, перечитайте свой diff.</li><li>В описании PR: что сделано, зачем и как проверить. Для интерфейса — скриншоты.</li><li>PR на 300–400 строк ревьюят внимательно, а на 2000 строк ставят «LGTM» не глядя.</li><li>Комментарии в ревью — про код, а не про человека. На замечание отвечайте исправлением или аргументом.</li></ul>
+          <ul><li>Перед PR подтяните <code>main</code>, прогоните тесты и линтер, перечитайте свой diff.</li><li>В описании PR: что сделано, зачем и как проверить. Для интерфейса — скриншоты.</li><li>Отделите массовое форматирование от изменения логики. Так проверяющий увидит, какое поведение изменилось.</li><li>Комментарии в ревью — про код, а не про человека. На замечание отвечайте исправлением или аргументом.</li></ul>
         </section>
         <section class="lesson" id="safety">
           <h2><span>07</span>Что не должно попасть в репозиторий</h2>
@@ -119,8 +121,51 @@ vendor/
 __pycache__/
 *.log
 .idea/</code></pre>
-          <p>Если секрет (пароль, токен, ключ) попал в коммит — <strong>сразу смените его</strong>. Удаление файла следующим коммитом не помогает: секрет остаётся в истории.</p>
-          <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Ветка на задачу, pull request на ветку.</li><li>Маленькие коммиты с понятным сообщением.</li><li><code>git pull --rebase</code> перед пушем.</li><li><code>git revert</code> для отмены опубликованного.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Коммит <code>.env</code> с паролями.</li><li><code>push --force</code> в общую ветку.</li><li>Один гигантский коммит «сделал задачу».</li><li>Сообщения вида «fix», «wip», «правки».</li></ul></div></div>
+          <p>Файл <code>.gitignore</code> действует на неотслеживаемые пути. Для шаблона используйте <code>.env.example</code> с вымышленными значениями. Если секрет (пароль, токен, ключ) попал в коммит — <strong>сразу смените его</strong>. Удаление файла следующим коммитом не помогает: секрет остаётся в истории.</p>
+          <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Ветка на задачу, pull request на ветку.</li><li>Маленькие коммиты с понятным сообщением.</li><li>Перед push проверьте <code>git status -sb</code> и согласованный способ обновления ветки. Для первой публикации используйте <code>git push -u origin имя-ветки</code>.</li><li><code>git revert</code> для отмены опубликованного.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Коммит <code>.env</code> с паролями.</li><li><code>push --force</code> в общую ветку.</li><li>Один гигантский коммит «сделал задачу».</li><li>Сообщения вида «fix», «wip», «правки».</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Внесите правку в учебный файл и добавьте её в индекс. Сделайте вторую правку в том же файле. Как зафиксировать только первую, сохранив вторую?</p>
+            <details><summary>Подсказка</summary><p>Сравните git diff и git diff --staged перед коммитом.</p></details>
+            <details><summary>Разбор решения</summary><p>Убедитесь, что в индексе только первая правка. Выполните обычный <code>git commit -m 'docs: уточнить пример'</code> без -a и повторного git add. Вторая останется в рабочей папке. Проверьте её через git diff.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="1">
+              <legend>1. Как убрать файл из индекса и сохранить правки?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>git reset --hard</span></label><label><input type="radio" name="q1" value="1" required><span>git restore --staged file</span></label><label><input type="radio" name="q1" value="2" required><span>git restore file</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>git restore --staged file</strong></p><p>Флаг --staged меняет индекс. Обычный restore может уничтожить незаписанные правки.</p>
+                <a href="#undo">Повторить раздел «Отмена изменений»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>2. Как отменить уже опубликованный коммит в общей ветке без переписывания истории?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>git revert с идентификатором коммита</span></label><label><input type="radio" name="q2" value="1" required><span>git commit --amend</span></label><label><input type="radio" name="q2" value="2" required><span>git reset --soft HEAD~1</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>git revert с идентификатором коммита</strong></p><p>revert создаёт новый коммит с обратными изменениями. При пересечении правок возможен конфликт.</p>
+                <a href="#undo">Повторить раздел «Отмена изменений»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>3. Конфликт возник при rebase. Файл исправлен и добавлен через git add. Что дальше?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>git init</span></label><label><input type="radio" name="q3" value="1" required><span>git rebase --continue</span></label><label><input type="radio" name="q3" value="2" required><span>git merge --abort</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>git rebase --continue</strong></p><p>После исправления текущего шага нужно продолжить именно ту операцию, которую начал Git.</p>
+                <a href="#conflicts">Повторить раздел «Конфликты»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

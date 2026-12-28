@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="ai" defer></script>
+  <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
 </head>
 <body>
@@ -40,15 +41,15 @@
         <div class="crumbs"><a href="../ai.html">AI и LLM</a> / Безопасность</div>
         <h1>Безопасность <b>LLM-приложений</b></h1>
         <p>Промпт-инъекции, подмена контекста клиента, права внутри инструментов, утечки ключей и данных, лимиты расходов — с примерами из реального ассистента.</p>
-        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>OWASP Top 10 для LLM</span></div>
+        <div class="hero-facts"><span>7 уроков</span><span>~15 минут</span><span>OWASP Top 10 для LLM</span><a href="#practice">К практике ↓</a></div>
       </div>
-      <div class="icon i-ml">🔒</div>
+      <div class="icon i-ml" aria-hidden="true"><img src="../art/icons/lock.svg" alt="" width="20" height="20"></div>
     </div>
 
     <div class="guide">
       <aside class="toc">
         <p class="toc-title">Содержание</p>
-        <ol><li><a href="#principle">Главный принцип</a></li><li><a href="#injection">Промпт-инъекции</a></li><li><a href="#context">Подмена контекста клиента</a></li><li><a href="#authz">Права — внутри инструментов</a></li><li><a href="#agency">Минимум полномочий</a></li><li><a href="#leaks">Утечки ключей и данных</a></li><li><a href="#output">Ответ модели и расходы</a></li></ol>
+        <ol><li><a href="#principle">Главный принцип</a></li><li><a href="#injection">Промпт-инъекции</a></li><li><a href="#context">Подмена контекста клиента</a></li><li><a href="#authz">Права — внутри инструментов</a></li><li><a href="#agency">Минимум полномочий</a></li><li><a href="#leaks">Утечки ключей и данных</a></li><li><a href="#output">Ответ модели и расходы</a></li><li><a href="#practice">Практическая задача</a></li><li><a href="#quiz">Самопроверка</a></li></ol>
       </aside>
 
       <div>
@@ -64,7 +65,7 @@
         </section>
         <section class="lesson" id="context">
           <h2><span>03</span>Подмена контекста клиента</h2>
-          <p>Сайт передаёт ассистенту, кто сейчас в чате: id пользователя, телефон. Но тело запроса может прислать кто угодно — и подставить чужой телефон. Решение: доверять контексту, только если он пришёл с секретом, известным одному серверу сайта.</p>
+          <p>Клиент может написать произвольный userId в теле запроса. Для связи двух серверов в этом примере используется общий секрет. Доверенный сервер сам определяет пользователя по сессии, формирует контекст и передаёт запрос по HTTPS. Если межсерверная проверка не пройдена, гостю остаются только общедоступные функции.</p>
           <pre data-file="Контроллер чата (упрощённо)"><code class="language-php">public function chat(Request $request): JsonResponse
 {
     $payload = $request-&gt;toArray();
@@ -82,23 +83,26 @@ private function isTrustedSite(Request $request): bool
 {
     $provided = $request-&gt;headers-&gt;get('X-Ai-Site-Secret', '');
 
-    // hash_equals сравнивает за постоянное время — подобрать секрет по задержке ответа нельзя
+    // Сравниваем значения через hash_equals, первым передаём серверный секрет.
     return $this-&gt;siteSecret !== '' &amp;&amp; $provided !== '' &amp;&amp; hash_equals($this-&gt;siteSecret, $provided);
 }</code></pre>
-          <p>Секрет добавляет <strong>сервер сайта</strong>, а не браузер: в JavaScript он стал бы виден всем.</p>
+          <p>Сервер сайта формирует context из проверенной сессии и добавляет секрет по защищённому соединению. Он должен отбросить одноимённые поля и заголовки от клиента. Секрет подтверждает источник запроса. Для доступа к заказу отдельно проверяют владельца.</p>
         </section>
         <section class="lesson" id="authz">
           <h2><span>04</span>Права — внутри инструментов</h2>
-          <p>Каждый инструмент проверяет права сам, как обычный API-метод. Пример: статус заказа сообщается, только если телефон собеседника совпадает с телефоном в заказе.</p>
-          <pre><code class="language-php">$order = $this-&gt;orders-&gt;findOneBy(['number' =&gt; $number]);
-if ($order === null) {
-    return 'Заказ с таким номером не найден.';
+          <p>Покупатель вошёл в аккаунт. Получите его идентификатор из серверной сессии, затем ограничьте поиск этим владельцем. В гостевом чате предложите вход. Номер телефона из переписки сам по себе не подтверждает личность.</p>
+          <pre><code class="language-php">$customer = $this-&gt;security-&gt;getUser();
+if (!$customer instanceof Customer) {
+    return 'Войдите в аккаунт для проверки заказа.';
 }
-
-if (!$this-&gt;phoneMatches($order, $phone)) {
-    // Отказ — тоже текст: модель передаст его клиенту и не узнает статус
-    return 'Телефон не совпадает с заказом. Из соображений безопасности детали не показываю.';
-}</code></pre>
+$order = $this-&gt;orders-&gt;findOneBy([
+    'number' =&gt; $number,
+    'customer' =&gt; $customer,
+]);
+if ($order === null) {
+    return 'Заказ недоступен.';
+}
+return $order-&gt;getStatus()-&gt;label();</code></pre>
           <ul><li>Личность клиента берите из <strong>серверного контекста</strong> запроса, а не из аргументов, которые придумала модель.</li><li>Ответ «не найден» и «чужой» по возможности одинаковый — чтобы нельзя было перебирать номера.</li></ul>
         </section>
         <section class="lesson" id="agency">
@@ -107,15 +111,60 @@ if (!$this-&gt;phoneMatches($order, $phone)) {
         </section>
         <section class="lesson" id="leaks">
           <h2><span>06</span>Утечки ключей и данных</h2>
-          <ul><li>Ключ API — только в переменных окружения сервера. Не в промпте, не во фронтенде, не в репозитории.</li><li>Сообщения об ошибках библиотек иногда содержат заголовки запроса. Перед записью в лог ключ маскируется:</li></ul>
-          <pre><code class="language-php">$message = preg_replace('/sk-or-v1-[A-Za-z0-9]+/', '[redacted]', $exception-&gt;getMessage());
-$this-&gt;logger-&gt;error('ai chat failed', ['exception' =&gt; $exception::class, 'message' =&gt; $message]);</code></pre>
-          <ul><li>В модель уходит минимум персональных данных: последние цифры телефона, а не весь профиль.</li><li>Учитывайте, где физически обрабатываются данные у провайдера модели, — это вопрос закона о персональных данных.</li></ul>
+          <ul><li>Ключ API — только в переменных окружения сервера. Не в промпте, не во фронтенде, не в репозитории.</li><li>Сообщения об ошибках могут содержать ключи и текст диалога. Записывайте только заранее выбранные поля и случайный идентификатор запроса.</li></ul>
+          <pre><code class="language-php">$this-&gt;logger-&gt;error('ai chat failed', [
+    'exception_type' =&gt; $exception::class,
+    'request_id' =&gt; $requestId,
+]);</code></pre>
+          <ul><li>Если для операции достаточно статуса, оставьте телефон и профиль внутри сервиса.</li><li>Учитывайте, где физически обрабатываются данные у провайдера модели, — это вопрос закона о персональных данных.</li></ul>
         </section>
         <section class="lesson" id="output">
           <h2><span>07</span>Ответ модели и расходы</h2>
           <ul><li><strong>Ответ модели — недоверенный ввод.</strong> Экранируйте HTML, не вставляйте ссылки из ответа без проверки домена.</li><li><strong>Лимиты расходов:</strong> <code>max_tokens</code>, число вызовов инструментов, ограничение запросов на IP и сессию, бюджет и оповещение у провайдера.</li><li><strong>Мониторинг:</strong> логируйте вызовы инструментов и отказы — по ним видно попытки атак.</li></ul>
-          <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Модель не граница безопасности — права проверяет код.</li><li>Контекст клиента только с серверным секретом.</li><li>Инструменты читают по умолчанию, пишут узко.</li><li>Ключи в окружении, в логах — маска.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>«Не показывай чужие заказы» только в промпте.</li><li>userId из тела запроса без проверки.</li><li>Инструмент «выполнить любой запрос».</li><li>Ответ модели как HTML без экранирования.</li></ul></div></div>
+          <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Модель не граница безопасности — права проверяет код.</li><li>Личность берём из проверенной серверной сессии.</li><li>Инструменты читают по умолчанию, пишут узко.</li><li>Ключи в окружении, в логах — маска.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>«Не показывай чужие заказы» только в промпте.</li><li>userId из тела запроса без проверки.</li><li>Инструмент «выполнить любой запрос».</li><li>Ответ модели как HTML без экранирования.</li></ul></div></div>
+        </section>
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Клиент 42 вошёл в аккаунт и указал номер заказа клиента 7. Каким будет запрос к базе и увидит ли модель чужой статус?</p>
+            <details><summary>Подсказка</summary><p>Ограничьте выборку на уровне репозитория. Сравните результат с отсутствующим заказом.</p></details>
+            <details><summary>Разбор решения</summary><p>Запрос включает номер заказа и id владельца из сессии. Для чужого и отсутствующего заказа инструмент вернёт одинаковое «Заказ недоступен». Статус не должен попасть ни в контекст модели, ни в ответ интерфейса.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="2">
+              <legend>1. Что подтверждает право на просмотр заказа?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>Указанный в чате номер телефона</span></label><label><input type="radio" name="q1" value="1" required><span>Согласие модели</span></label><label><input type="radio" name="q1" value="2" required><span>Проверка владельца по серверной сессии</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Проверка владельца по серверной сессии</strong></p><p>Нужны аутентификация и проверка доступа к объекту. Идентификатор из текста недостаточен.</p>
+                <a href="#authz">Повторить раздел «Права — внутри инструментов»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="1">
+              <legend>2. Что полезнее записать при сбое?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Полный профиль клиента</span></label><label><input type="radio" name="q2" value="1" required><span>Класс ошибки и идентификатор операции</span></label><label><input type="radio" name="q2" value="2" required><span>Все заголовки запроса</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Класс ошибки и идентификатор операции</strong></p><p>Минимум технических полей позволяет сопоставить события без лишнего раскрытия данных.</p>
+                <a href="#leaks">Повторить раздел «Утечки ключей и данных»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>3. Какой инструмент нужен боту, который только ищет товары?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>Узкий поиск по каталогу</span></label><label><input type="radio" name="q3" value="1" required><span>Редактирование цен</span></label><label><input type="radio" name="q3" value="2" required><span>Любая операция с заказом</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Узкий поиск по каталогу</strong></p><p>Сокращайте полномочия до реально необходимых для сценария.</p>
+                <a href="#agency">Повторить раздел «Минимум полномочий»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
         </section>
         <section class="lesson" id="next">
           <h2>Что дальше</h2>

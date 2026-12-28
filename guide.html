@@ -75,6 +75,7 @@
     .glass-stage .g4 { background: var(--glass-sheen), var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--glass-rim), var(--glass-shadow); }
     .glass-stage + span { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); text-align: center; }
   </style>
+  <script src="quiz.js" defer></script>
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
@@ -95,13 +96,15 @@
         <li><a href="#grid">Адаптивная сетка</a></li>
         <li><a href="#header">Плавающая стеклянная шапка</a></li>
         <li><a href="#footer">Подвал</a></li>
+      <li><a href="#practice">Практическая задача</a></li>
+        <li><a href="#quiz">Самопроверка</a></li>
       </ol>
     </aside>
 
     <main>
       <div class="intro">
         <h1>Учебник по стилям <b>прошлой версии сайта</b></h1>
-        <p>Здесь я сохранил примеры старого оформления с градиентами и эффектом стекла. Они работают только в учебнике. В <a href="index.html">новой версии</a> я использую однотонные фоны, крупные заголовки и пиксельные рисунки.</p>
+        <p>Здесь я сохранил примеры старого оформления с градиентами и эффектом стекла. В нынешней версии стеклянные иконки соседствуют с пиксельными рисунками, а на <a href="index.html">главной</a> появилась фотография холма.</p>
       </div>
 
       <section class="lesson" id="tokens">
@@ -262,23 +265,23 @@ h1 b { font-weight: 600; }</code></pre>
 
       <section class="lesson" id="tabs">
         <h2><span>08</span>Сегментированный переключатель</h2>
-        <p>Стеклянная дорожка, внутри кнопки; активная — более плотная «капля» стекла с цветной тенью, будто приподнята. Состояние хранится в <code>aria-selected</code>: этот атрибут нужен экранным читалкам, и он же служит селектором для стилей.</p>
+        <p>Стеклянная дорожка, внутри кнопки; активная — более плотная «капля» стекла с цветной тенью, будто приподнята. Состояние хранится в <code>aria-pressed</code>: этот атрибут нужен экранным читалкам, и он же служит селектором для стилей.</p>
         <div class="demo">
-          <div class="tabs" role="tablist">
-            <button role="tab" aria-selected="true">Все</button>
-            <button role="tab" aria-selected="false">Backend</button>
-            <button role="tab" aria-selected="false">Frontend</button>
+          <div class="tabs" role="group" aria-label="Пример выбора категории">
+            <button type="button" aria-pressed="true">Все</button>
+            <button type="button" aria-pressed="false">Backend</button>
+            <button type="button" aria-pressed="false">Frontend</button>
           </div>
         </div>
 <pre><code>.tabs { display: flex; padding: 5px; gap: 4px; border-radius: 999px; }   /* + рецепт стекла */
-.tabs button[aria-selected="true"] {
+.tabs button[aria-pressed="true"] {
   background: var(--glass-strong);
   border-color: var(--glass-edge);
   box-shadow: var(--glass-rim), 0 6px 14px -6px rgba(91, 76, 240, .45);
 }
 
 tabs.forEach(tab => tab.addEventListener('click', () => {
-  tabs.forEach(t => t.setAttribute('aria-selected', t === tab));
+  tabs.forEach(t => t.setAttribute('aria-pressed', t === tab));
   // ...и скрываем карточки чужой категории через атрибут hidden
 }));</code></pre>
       </section>
@@ -361,6 +364,51 @@ tabs.forEach(tab => tab.addEventListener('click', () => {
 .footer-cols .footer-h { font-size: 13px; font-weight: 400; color: var(--muted); }</code></pre>
         <p>В обновлённом подвале я убрал промоблок и добавил настройки аналитики.</p>
       </section>
+    <!-- practice -->
+        <section class="lesson" id="practice">
+          <h2>Практическая задача</h2>
+          <div class="exercise">
+            <p>Для стеклянной плитки со знаком TS подготовьте запасное оформление для браузера без размытия. Поверх какой подложки знак читается и на фото, и на однотонном фоне?</p>
+            <details><summary>Подсказка</summary><p>Отключите backdrop-filter в DevTools и посмотрите на контраст знака.</p></details>
+            <details><summary>Разбор решения</summary><p>Задайте непрозрачный базовый фон и контрастный цвет текста. В @supports уменьшите непрозрачность и добавьте размытие. Сохраните различимую кромку. Проверьте тёмную тему и режим уменьшения прозрачности.</p></details>
+          </div>
+        </section>
+        <section class="lesson" id="quiz">
+          <h2>Проверьте себя</h2>
+          <p>Выберите один вариант в каждом вопросе.</p>
+          <form class="quiz" autocomplete="off">
+            <fieldset data-answer="2">
+              <legend>1. Как размыть только содержимое позади стекла?</legend>
+              <label><input type="radio" name="q1" value="0" required><span>filter: blur на всей плитке</span></label><label><input type="radio" name="q1" value="1" required><span>opacity: 0</span></label><label><input type="radio" name="q1" value="2" required><span>backdrop-filter</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>backdrop-filter</strong></p><p>backdrop-filter работает с фоном позади элемента, фильтр на элементе затронет и его содержимое.</p>
+                <a href="#glass">Повторить раздел «Жидкое стекло»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="0">
+              <legend>2. Почему виден только тонкий радужный ободок?</legend>
+              <label><input type="radio" name="q2" value="0" required><span>Маска исключает центр</span></label><label><input type="radio" name="q2" value="1" required><span>Текст скрывает заливку</span></label><label><input type="radio" name="q2" value="2" required><span>У плитки нет фона</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>Маска исключает центр</strong></p><p>Маска оставляет разность внешнего контура и внутренней области.</p>
+                <a href="#icons">Повторить раздел «Иконки из жидкого стекла»</a>
+              </details>
+            </fieldset>
+            <fieldset data-answer="2">
+              <legend>3. Какой приём позволяет сетке самой подбирать количество колонок?</legend>
+              <label><input type="radio" name="q3" value="0" required><span>position: absolute на каждой карточке</span></label><label><input type="radio" name="q3" value="1" required><span>Фиксированная ширина страницы</span></label><label><input type="radio" name="q3" value="2" required><span>repeat с auto-fill и minmax</span></label>
+              <details class="feedback"><summary>Показать ответ</summary>
+                <p><strong>repeat с auto-fill и minmax</strong></p><p>Размер доступного места и минимальная ширина карточки задают число треков.</p>
+                <a href="#grid">Повторить раздел «Адаптивная сетка»</a>
+              </details>
+            </fieldset>
+            <div class="quiz-actions" hidden>
+              <button type="submit" class="pill">Проверить ответы</button>
+              <button type="reset" class="pill ghost">Пройти заново</button>
+            </div>
+            <p class="quiz-score" role="status" tabindex="-1"></p>
+          </form>
+        </section>
+        <!-- /practice -->
     </main>
   </div>
 
@@ -370,7 +418,7 @@ tabs.forEach(tab => tab.addEventListener('click', () => {
     // Переключатель в демо урока 08
     document.querySelectorAll('.demo .tabs').forEach(group => {
       const btns = group.querySelectorAll('button');
-      btns.forEach(b => b.addEventListener('click', () => btns.forEach(x => x.setAttribute('aria-selected', x === b))));
+      btns.forEach(b => b.addEventListener('click', () => btns.forEach(x => x.setAttribute('aria-pressed', x === b))));
     });
   </script>
 </body>

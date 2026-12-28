@@ -6,22 +6,51 @@
 //   url         — ссылка: свой учебник ("guides/имя.html") или внешний сайт ("https://...")
 //   category    — подпись над названием (например, "PHP · Symfony")
 //   icon        — текст на иконке (2–3 символа)
+//   pixel       — имя рисунка в art/icons без расширения (если нужен вместо букв)
 //   color       — цвет иконки: php | sf | react | ts | css | docker | sql | ml | git | link | ai
 
 // Учебники, написанные для этого сайта
 window.OWN_GUIDES = [
   {
     title: 'Паттерны проектирования в Symfony',
-    description: '10 паттернов на реальных примерах: Strategy, Decorator, Observer, Adapter и другие — так, как их применяют в Symfony 7.',
+    description: 'Десять паттернов на примерах доставки, оплаты и уведомлений в Symfony 7.4.',
     url: 'guides/symfony-patterns.html',
     category: 'PHP · Symfony',
     icon: 'sf',
     color: 'sf'
   },
   {
+    title: 'Тестируем корзину с PHPUnit',
+    description: 'Пишем тест до реализации, ловим ошибку на границе тарифа и проверяем итог заказа.',
+    url: 'guides/phpunit.html',
+    pixel: 'check',
+    category: 'PHP · Тестирование',
+    icon: '✓',
+    color: 'link'
+  },
+  {
+    title: 'Очереди в Symfony Messenger',
+    description: 'Переносим обработку заявки в очередь и разбираем повторную доставку сообщения.',
+    url: 'guides/messenger.html',
+    pixel: 'mail',
+    category: 'Symfony · Backend',
+    icon: 'MQ',
+    color: 'ts'
+  },
+  {
+    title: 'LangGraph и подтверждение заказа',
+    description: 'Собираем диалог на Python с паузой, отказом и передачей специалисту. Без API-ключа.',
+    url: 'ai/langgraph.html',
+    pixel: 'graph',
+    category: 'Python · LangChain',
+    icon: 'LG',
+    color: 'react'
+  },
+  {
     title: 'ООП на PHP 8',
     description: 'Инкапсуляция, наследование, интерфейсы, композиция, SOLID и объекты-значения.',
     url: 'guides/oop.html',
+    pixel: 'cube',
     category: 'Основы',
     icon: 'ООП',
     color: 'php'
@@ -30,6 +59,7 @@ window.OWN_GUIDES = [
     title: 'HTTP и REST API',
     description: 'Методы, коды ответов, проектирование ресурсов, ошибки, аутентификация и CORS.',
     url: 'guides/rest-api.html',
+    pixel: 'exchange',
     category: 'Backend',
     icon: 'API',
     color: 'link'
@@ -38,6 +68,7 @@ window.OWN_GUIDES = [
     title: 'SQL на примерах PostgreSQL',
     description: 'JOIN, GROUP BY, CTE, оконные функции, индексы и транзакции.',
     url: 'guides/sql.html',
+    pixel: 'database',
     category: 'Базы данных',
     icon: 'SQL',
     color: 'sql'
@@ -70,6 +101,7 @@ window.OWN_GUIDES = [
     title: 'Git для командной работы',
     description: 'Ветки, хорошие коммиты, отмена изменений, конфликты и pull request.',
     url: 'guides/git.html',
+    pixel: 'branch',
     category: 'Инструменты',
     icon: 'git',
     color: 'git'
@@ -78,17 +110,18 @@ window.OWN_GUIDES = [
     title: 'Машинное обучение для разработчика',
     description: 'scikit-learn, метрики, переобучение, YOLO и модель в FastAPI.',
     url: 'guides/ml.html',
+    pixel: 'chip',
     category: 'Data · ML',
     icon: 'ML',
     color: 'ml'
   },
   {
-    title: 'AI и LLM: пять гайдов',
-    description: 'LLM API, вызов инструментов, безопасность, тестирование и Symfony AI — на примере реального ассистента.',
-    url: 'ai.html',
+    title: 'Первый запрос к LLM',
+    description: 'Собираем сообщения, считаем стоимость запросов и ограничиваем время ожидания.',
+    url: 'ai/llm-api.html',
     category: 'AI · LLM',
-    icon: 'AI',
-    color: 'ai'
+    icon: 'API',
+    color: 'ts'
   },
   {
     title: 'Вызов инструментов и агенты',
@@ -102,9 +135,84 @@ window.OWN_GUIDES = [
     title: 'Безопасность LLM-приложений',
     description: 'Промпт-инъекции, подмена контекста клиента, права в инструментах, утечки ключей.',
     url: 'ai/llm-security.html',
+    pixel: 'lock',
     category: 'AI · LLM',
-    icon: '🔒',
+    icon: 'ID',
     color: 'ml'
+  },
+  {
+    title: 'Тестирование LLM-функций',
+    description: 'Проверяем права, подменяем ответы модели и разбираем результаты прогона.',
+    url: 'ai/llm-testing.html',
+    pixel: 'check',
+    category: 'AI · Тестирование',
+    icon: '✓',
+    color: 'link'
+  },
+  {
+    title: 'Symfony AI на практике',
+    description: 'Собираем агента для магазина, подключаем учебный каталог и разделяем историю диалогов.',
+    url: 'ai/symfony-ai.html',
+    category: 'AI · Symfony',
+    icon: 'sf',
+    color: 'sf'
+  },
+  {
+    title: 'Шрифты и типографика',
+    description: 'Выбираем кириллицу, проверяем цифры и настраиваем размеры текста.',
+    url: 'design/fonts.html',
+    category: 'Дизайн · Типографика',
+    icon: 'Aa',
+    color: 'css'
+  },
+  {
+    title: 'Законы дизайна',
+    description: 'Группируем поля формы и делаем кнопки удобными для нажатия.',
+    url: 'design/laws.html',
+    category: 'Дизайн · UX',
+    icon: 'UX',
+    color: 'link'
+  },
+  {
+    title: 'Цвет и палитры',
+    description: 'Строим шкалу в OKLCH и проверяем контраст в двух темах.',
+    url: 'design/colors.html',
+    pixel: 'paint',
+    category: 'Дизайн · Цвет',
+    icon: 'Co',
+    color: 'ml'
+  },
+  {
+    title: 'Анимации и микровзаимодействия',
+    description: 'Сравниваем кривые плавности и учитываем настройки движения.',
+    url: 'design/motion.html',
+    category: 'Дизайн · CSS',
+    icon: 'Mo',
+    color: 'ts'
+  },
+  {
+    title: 'Доступность интерфейсов',
+    description: 'Проверяем клавиатуру, видимость фокуса, подписи полей и сообщения об ошибках.',
+    url: 'design/a11y.html',
+    category: 'Дизайн · WCAG',
+    icon: 'A11y',
+    color: 'link'
+  },
+  {
+    title: 'Состояния компонентов',
+    description: 'Проектируем загрузку, пустую выдачу и восстановление после ошибки оплаты.',
+    url: 'design/states.html',
+    category: 'Дизайн · UI',
+    icon: 'UI',
+    color: 'react'
+  },
+  {
+    title: 'Дизайн-токены',
+    description: 'Отделяем палитру от ролей цветов и меняем тему без правок в компонентах.',
+    url: 'design/tokens.html',
+    category: 'Дизайн · Система',
+    icon: '{ }',
+    color: 'sql'
   },
   {
     title: 'Учебник по стилям',
@@ -132,6 +240,6 @@ window.LINKS = [
     url: 'https://symfony.com/doc/current/index.html',
     category: 'Symfony',
     icon: 'sf',
-    color: 'link'
+    color: 'sf'
   }
 ];
