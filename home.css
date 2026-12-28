@@ -1,13 +1,35 @@
-/* Первый экран. Небо и персонажи остаются внутри границ пейзажа. */
+/* Две половины одной панорамы. На телефонах обрезается середина бухты. */
 .landscape {
   position: relative; isolation: isolate; overflow: hidden;
-  color: #fffdf3; background: #1868be;
+  color: #11253f; background: #b7e1ff;
   padding-bottom: clamp(54px, 7vw, 100px);
+  --coast-height: clamp(260px, 26vw, 424px);
 }
-.landscape::before {
-  content: ''; position: absolute; inset: 0; z-index: -1;
-  background: url(art/hill.webp) center 52% / cover no-repeat;
-  filter: saturate(.78) brightness(.94);
+.landscape::before, .landscape::after {
+  content: ''; position: absolute; bottom: 0; width: 50%; height: var(--coast-height);
+  background: url(art/coast.svg) left bottom / 200% 100% no-repeat;
+  pointer-events: none; z-index: -1;
+}
+.landscape::before { left: 0; }
+.landscape::after { right: 0; background-position-x: right; }
+[data-theme=dark] .landscape { background: #192849; color: #fffdf3; }
+[data-theme=dark] .landscape::before, [data-theme=dark] .landscape::after {
+  filter: brightness(.63) saturate(.88) hue-rotate(26deg);
+}
+[data-theme=dark] .cloud img { filter: brightness(.68) sepia(.35) hue-rotate(182deg) saturate(3); }
+[data-theme=dark] .jump { color: #111; background: white; }
+.orbit {
+  position: absolute; right: 19%; top: 41%; width: clamp(42px, 6vw, 104px);
+  aspect-ratio: 1; background: #fff5a9;
+  clip-path: polygon(33% 0,67% 0,67% 8%,83% 8%,83% 17%,92% 17%,92% 33%,100% 33%,100% 67%,92% 67%,92% 83%,83% 83%,83% 92%,67% 92%,67% 100%,33% 100%,33% 92%,17% 92%,17% 83%,8% 83%,8% 67%,0 67%,0 33%,8% 33%,8% 17%,17% 17%,17% 8%,33% 8%);
+}
+[data-theme=dark] .orbit {
+  background: #fff7cf;
+  clip-path: polygon(33% 0,50% 0,50% 8%,42% 8%,42% 17%,33% 17%,33% 50%,42% 50%,42% 67%,58% 67%,58% 75%,83% 75%,83% 67%,100% 67%,100% 75%,92% 75%,92% 83%,83% 83%,83% 92%,67% 92%,67% 100%,33% 100%,33% 92%,17% 92%,17% 83%,8% 83%,8% 67%,0 67%,0 33%,8% 33%,8% 17%,17% 17%,17% 8%,33% 8%);
+}
+[data-theme=dark] .intro-home::before {
+  content: ''; position: absolute; top: 38%; left: 6%; width: 4px; height: 4px; background: #fff6cf;
+  box-shadow: -8vw 30px #fff, 14vw 110px #fff, 25vw 40px #fff, 48vw -8px #fff, 62vw 106px #ffda92, 75vw -14px #fff, 81vw 36px #fff;
 }
 .intro-home { container-type: inline-size; position: relative; }
 .masthead { display: flex; align-items: center; justify-content: space-between; padding-top: 1cqw; }
@@ -25,17 +47,18 @@
 .role span { background: var(--yellow); padding: 0 .16em .04em .11em; }
 .role span + span { margin-top: -1px; }
 .cat { position: absolute; width: 16%; right: 78%; bottom: -3.2cqw; }
+.cat::before { content: ''; position: absolute; inset: 96% 8% -2% 12%; background: #32684c55; z-index: -1; }
 .cloud { position: absolute; z-index: 1; }
 .cloud::after { content: ''; position: absolute; inset: 50% 0 auto; transform: translateY(-50%); height: max(100%, 44px); }
 .near { width: min(15%, 236px); top: 32%; left: 16%; }
 .far { width: min(9%, 148px); top: 33%; left: 61%; }
 .jump {
-  position: absolute; display: grid; place-items: center; right: 0; bottom: -3cqw; width: 8.6cqw;
+  position: absolute; display: grid; place-items: center; right: 6cqw; bottom: -3cqw; width: 7.4cqw;
   aspect-ratio: 1; background: #090909; color: white; border-radius: 50%;
 }
 .jump svg { width: 52%; fill: currentColor; }
 .jump:hover { background: var(--yellow); color: #090909; }
-.landscape :focus-visible { outline-color: white; }
+.landscape :focus-visible { outline-color: currentColor; }
 /* Двигается только рисунок, область нажатия остаётся на месте. */
 @keyframes hop {
   0%, 100% { transform: translateY(0); }
@@ -94,6 +117,9 @@ html { scroll-padding-top: 80px; }
 .contact .pill:hover { background: var(--yellow); color: #090909; }
 body:has(.contact) .site-footer { margin-top: 0; border-top: 0; }
 @media (max-width: 720px) {
+  .landscape { --coast-height: 40vw; }
+  .landscape::before, .landscape::after { background-size: 254% 100%; }
+  .orbit { top: 52%; right: 13%; width: 10vw; }
   .masthead { padding-top: 5cqw; }
   .scene { padding-top: 24cqw; }
   .bio { font-size: clamp(14px, 3.6cqw, 18px); margin-bottom: 27cqw; }
@@ -101,7 +127,7 @@ body:has(.contact) .site-footer { margin-top: 0; border-top: 0; }
   .far { width: 14%; left: 71%; top: 24%; }
   .cat { width: 24%; right: 39%; bottom: 23.6cqw; }
   .role { font-size: 11cqw; }
-  .jump { width: 40px; bottom: -47px; }
+  .jump { right: 0; width: 40px; bottom: -47px; }
   .project-list { grid-template-columns: 1fr; gap: 14px; margin-top: 24px; }
   .project h3 { font-size: clamp(27px, 7.3vw, 38px); }
   .project p { margin-bottom: 6px; }
@@ -113,4 +139,41 @@ body:has(.contact) .site-footer { margin-top: 0; border-top: 0; }
   .tech-list span { grid-row: 2; font-size: 16px; }
   .contact { padding: 52px 0; }
   .contact p { font-size: 17px; }
+}
+
+.lab-banner {
+  display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; column-gap: 5%;
+  background: #dcecff; color: #101725; padding: 38px clamp(24px, 3.2vw, 46px);
+  border-radius: var(--radius-xl);
+}
+.lab-banner > div { grid-area: 2 / 1; }
+.lab-banner .total { grid-area: 1 / 1; margin-bottom: 15px; font-size: 17px; }
+.lab-banner img { grid-area: 1 / 2 / 3; width: 100%; height: auto; image-rendering: pixelated; }
+.lab-banner h2 { font-size: clamp(40px, 5vw, 72px); }
+.lab-banner p { font-size: clamp(17px, 1.5vw, 20px); letter-spacing: -.02em; line-height: 1.35; margin: 18px 0 26px; }
+.lab-banner .pill { font-size: 17px; gap: 20px; }
+.lab-banner:hover .pill { background: #111; color: white; }
+@media (max-width: 720px) {
+  .lab-banner { display: flex; flex-direction: column; padding: 20px 24px 28px; }
+  .lab-banner .total { order: -1; align-self: flex-start; margin: 0 0 8px; font-size: 15px; }
+  .lab-banner img { max-width: 330px; order: -2; }
+  .lab-banner p { margin: 14px 0 20px; }
+}
+.markers { left: min(96px, calc(var(--gutter) / 2 - 22px)); }
+.markers a { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
+.markers a::before { content: ''; width: 8px; height: 8px; background: var(--muted); opacity: .46; }
+.markers a[aria-current]::before {
+  background: var(--yellow); opacity: 1; width: 10px; height: 10px;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+}
+.markers a span {
+  position: absolute; left: 42px; white-space: nowrap; padding: 5px 10px;
+  font-size: 14px; border-radius: 6px; background: var(--text); color: var(--bg);
+  opacity: 0; pointer-events: none;
+}
+.markers a:is(:hover, :focus-visible) span { opacity: 1; }
+@media (min-width: 1640px) {
+  .markers { left: calc(var(--gutter) - 190px); }
+  .markers a span { opacity: 1; padding-inline: 0; background: none; color: var(--muted); pointer-events: auto; }
+  .markers a:is([aria-current], :hover, :focus-visible) span { color: var(--text); font-weight: 500; }
 }

@@ -35,6 +35,8 @@ def url_of(rel):
 
 
 def image_of(rel):
+    if rel == "lab.html":
+        return "og/lab.jpg"
     if rel == "projects/parts-manager.html":
         return "og/parts.jpg"
     if rel.startswith("design"):

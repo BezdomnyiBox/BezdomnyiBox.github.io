@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <title>Обложка 1200×630</title>
-  <!-- Шаблон обложек для превью ссылок. Вариант выбирается параметром cover.html?v=main | guides | design | ai | parts -->
+  <!-- Шаблон обложек для превью ссылок. Вариант выбирается параметром cover.html?v=main | guides | design | ai | parts | lab -->
   <link rel="stylesheet" href="../../fonts/base.css">
   <style>
     * { box-sizing: border-box; margin: 0; }
     body {
-      width: 1200px; height: 630px; padding: 48px 66px 54px; color: #fffdf3;
+      width: 1200px; height: 630px; padding: 48px 66px 54px; color: #11253f;
       font: 500 28px "Golos Text", sans-serif; letter-spacing: -.025em;
       display: flex; flex-direction: column; justify-content: space-between;
-      background: #1868be url(../../art/hill.webp) center 52% / cover no-repeat;
+      background: #b7e1ff url(../../art/coast.svg) center bottom / 100% 300px no-repeat;
     }
     .top { display: flex; align-items: center; gap: 16px; }
     .url { margin-left: auto; font-size: 24px; }
@@ -19,9 +19,12 @@
     h1 { font-size: 80px; line-height: 1.06; font-weight: 500; letter-spacing: -.055em; color: #090909; }
     h1 b { background: #ffe600; font-weight: 500; padding: 0 10px 4px; margin-left: -10px; }
     .chips { display: flex; gap: 10px; }
-    .chips span { padding: 10px 18px; border-radius: 30px; background: #fffdf3; color: #090909; font-size: 22px; }
-    .cat { position: absolute; right: 104px; bottom: 52px; width: 184px; }
+    .chips span { padding: 10px 15px; border-radius: 30px; background: #fffdf3; color: #090909; font-size: 20px; }
+    .cat { position: absolute; right: 195px; bottom: 39px; width: 184px; }
     .cloud { position: absolute; top: 137px; left: 620px; width: 172px; }
+    .lab { background: #dcecff; }
+    .lab .cat { width: 530px; bottom: 138px; right: 20px; image-rendering: pixelated; }
+    .lab .cloud { display: none; }
     .parts { color: #101015; background: #c9f5df; }
     .parts h1 { font-size: 70px; }
     .parts .cat { width: 430px; bottom: 120px; right: 45px; }
@@ -40,6 +43,11 @@
 
   <script>
     const VARIANTS = {
+      lab: {
+        kicker: 'Интернет-магазин',
+        title: '<b>Под капотом</b>',
+        chips: ['15 экспериментов', 'Склад', 'Платежи', 'ИИ'],
+      },
       parts: {
         kicker: 'Интерактивная демонстрация',
         title: 'ИИ-менеджер<br>по автозапчастям',
@@ -67,6 +75,10 @@
       },
     };
     const v = VARIANTS[new URLSearchParams(location.search).get('v')] || VARIANTS.main;
+    if (v === VARIANTS.lab) {
+      document.body.classList.add('lab');
+      document.querySelector('.cat').src = '../../art/lab.png';
+    }
     if (v === VARIANTS.parts) {
       document.body.classList.add('parts');
       document.querySelector('.cat').src = '../../art/parts-car.svg';
