@@ -14,20 +14,19 @@
     source: 'https://github.com/BezdomnyiBox/BezdomnyiBox.github.io'
   };
 
-  // Счётчик посещений Яндекс Метрики (номер из metrika.yandex.ru). 0 — счётчик выключен.
-  // Считаются посещения, источники переходов, карта кликов и переходы по внешним ссылкам.
-  // Вебвизор (запись действий посетителя) не включён.
-  var YANDEX_METRIKA = 114154700;
-
   function current(name) { return page === name ? ' aria-current="page"' : ''; }
   function ext(url, text, cls) {
     return '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + url + '" target="_blank" rel="noopener">' + text + '</a>';
   }
-  var logo = '<a class="logo" href="' + (base || './') + '"><i>&lt;/&gt;</i>Владимир</a>';
+  var logo = '<a class="logo" aria-label="Владимир, главная" href="' + (base || './') + '">' +
+    '<img src="' + base + 'favicon.svg" alt="">' +
+    '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="currentColor"/>' +
+    '<path fill="var(--bg)" d="M15 12h4v8h-4zm10 0h4v8h-4zM10 24h4v4h-4zm4 4h4v3h-4zm4 3h8v3h-8zm8-3h4v3h-4zm4-4h4v4h-4z"/></svg></a>';
 
   var header =
     '<div class="wrap">' + logo +
-      '<nav class="site-nav">' +
+      '<nav id="navigation" class="site-nav" aria-label="Основная навигация">' +
+        '<a href="' + base + 'index.html#projects">Проекты</a>' +
         '<a href="' + base + 'index.html#tech">Технологии</a>' +
         '<a href="' + base + 'guides.html"' + current('guides') + '>Гайды</a>' +
         '<a href="' + base + 'design.html"' + current('design') + '>Дизайн</a>' +
@@ -39,7 +38,10 @@
           '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' +
           '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>' +
         '</button>' +
-        ext(LINKS.resume, 'Резюме', 'btn-outline') +
+        ext(LINKS.resume, 'Резюме <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 14L14 2M3 2h11v11"/></svg>', 'btn-outline') +
+        '<button type="button" class="menu-toggle" aria-label="Меню" aria-expanded="false" aria-controls="navigation">' +
+          '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 6h22M1 12h22M1 18h22"/></svg>' +
+        '</button>' +
       '</div>' +
     '</div>';
 
@@ -91,14 +93,12 @@
           '<li>' + ext(LINKS.source, 'Исходный код сайта') + '</li>' +
         '</ul></div>' +
       '</div>' +
-      '<div class="footer-promo">' +
-        '<div><h3>Ищу команду, где смогу расти<br>и приносить пользу</h3><p>Отвечу в Telegram в течение дня.</p></div>' +
-        ext(LINKS.telegram, 'Написать в Telegram', 'pill') +
-      '</div>' +
       '<div class="footer-bottom">' +
-        '<div class="footer-contact">@BojooYkt<small>Telegram — самый быстрый способ связаться</small></div>' +
-        '<p class="footer-legal">© 2026 Владимир. Сайт свёрстан вручную на HTML, CSS и чистом JavaScript, без фреймворков. Как он устроен — в <a href="' + base + 'guide.html">учебнике по стилям</a>.' +
-          (YANDEX_METRIKA ? ' Посещения считает Яндекс Метрика.' : '') + '</p>' +
+        '<div class="footer-contact">Владимир<small>Fullstack-разработчик</small></div>' +
+        '<div class="footer-legal">' +
+          '<a href="' + base + 'privacy.html">Политика обработки персональных данных</a>' +
+          '<button type="button" class="analytics-settings" hidden>Настройки аналитики</button>' +
+        '</div>' +
       '</div>' +
     '</div>';
 
@@ -108,23 +108,27 @@
   // «Контакты» ведут на блок #contact, а если его на странице нет — на подвал
   if (!document.getElementById('contact')) footerEl.id = 'contact';
 
-  // Считаем только посещения настоящего сайта, а не локального просмотра.
-  // Это официальный код Метрики, разложенный по строкам: пока tag.js грузится,
-  // вызовы ym() копятся в очереди, а потом скрипт их выполняет.
-  if (YANDEX_METRIKA && location.hostname === 'bezdomnyibox.github.io') {
-    window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
-    window.ym.l = Date.now();
-    var counter = document.createElement('script');
-    counter.async = true;
-    counter.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + YANDEX_METRIKA;
-    document.head.appendChild(counter);
-    window.ym(YANDEX_METRIKA, 'init', {
-      ssr: true,
-      clickmap: true,
-      referrer: document.referrer,
-      url: location.href,
-      accurateTrackBounce: true,
-      trackLinks: true
-    });
+  var nav = document.getElementById('navigation');
+  var menu = document.querySelector('.menu-toggle');
+  function setOpen(open) {
+    menu.setAttribute('aria-expanded', open);
+    nav.classList.toggle('is-open', open);
   }
+  menu.addEventListener('click', function () {
+    setOpen(!nav.classList.contains('is-open'));
+  });
+  document.addEventListener('click', function (e) {
+    if (!menu.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      setOpen(false);
+      menu.focus();
+    }
+  });
+
+  var analytics = document.createElement('script');
+  analytics.src = base + 'analytics.js';
+  analytics.dataset.base = base;
+  document.head.appendChild(analytics);
 })();

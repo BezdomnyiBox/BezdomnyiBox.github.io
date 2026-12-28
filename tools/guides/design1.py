@@ -1,9 +1,7 @@
 PARENT = ("Дизайн", "../design.html")
 
 FONTS_HEAD = """
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&family=Unbounded:wght@500;700&family=Caveat:wght@600&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&family=Unbounded:wght@500;700&family=Caveat:wght@600&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&family=Unbounded:wght@500;700&family=Caveat:wght@600&display=swap"></noscript>
+  <link rel="stylesheet" href="../fonts/samples.css">
   <style>
     .font-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 16px; }
     .font-card { background: var(--tile); border-radius: 16px; padding: 18px 20px; }
@@ -54,7 +52,7 @@ LAWS_HEAD = """
     .fitts .big { padding: 14px; border-radius: 12px; background: var(--accent); color: #fff; text-align: center; font-weight: 500; }
     .chunk { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 16px; }
     .chunk div { background: var(--tile); border-radius: 16px; padding: 20px; text-align: center; font: 500 22px/1.2 "JetBrains Mono", monospace; color: var(--text); }
-    .chunk small { display: block; font: 400 13px/1.4 Onest, sans-serif; color: var(--muted); margin-top: 8px; }
+    .chunk small { display: block; font: 400 13px/1.4 var(--font); color: var(--muted); margin-top: 8px; }
   </style>"""
 
 FONTS = {

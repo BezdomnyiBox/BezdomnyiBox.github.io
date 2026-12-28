@@ -26,145 +26,86 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#5b4cf0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&display=swap"></noscript>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="styles.css">
   <script src="theme.js"></script>
   <script src="layout.js" data-base="" data-page="home" defer></script>
-  <style>
-    /* Первый экран */
-    .hero {
-      position: relative; overflow: hidden; margin-top: 16px;
-      border-radius: var(--radius-xl);
-      padding: 96px 24px 104px; text-align: center; color: #fff;
-      background:
-        radial-gradient(60% 80% at 15% 20%, rgba(45, 212, 191, .7) 0%, transparent 60%),
-        radial-gradient(50% 70% at 90% 80%, rgba(56, 189, 248, .55) 0%, transparent 60%),
-        linear-gradient(135deg, #062a36, #0b4a5a 55%, #0f766e);
-    }
-    .hero::after {
-      content: ""; position: absolute; inset: auto -10% -60% -10%; height: 90%;
-      background: radial-gradient(closest-side, rgba(255, 255, 255, .18), transparent);
-      pointer-events: none;
-    }
-    .chip-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; font-size: 14px; }
-    .chip-row span { opacity: .9; }
-    .hero h1 {
-      font-weight: 400; font-size: clamp(32px, 5vw, 56px); line-height: 1.12; letter-spacing: -.02em;
-      max-width: 860px; margin: 0 auto;
-    }
-    .hero h1 b { font-weight: 600; }
-    .hero p { font-size: 18px; opacity: .85; max-width: 560px; margin: 20px auto 0; }
-    .hero .actions { position: relative; z-index: 1; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
-
-    section { padding-top: 88px; }
-
-    @media (max-width: 640px) {
-      .hero { padding: 64px 20px 72px; border-radius: var(--radius-lg); }
-      section { padding-top: 64px; }
-    }
-  </style>
+  <link rel="stylesheet" href="home.css">
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
-
-  <main class="wrap">
-    <div class="hero">
-      <div class="chip-row">
-        <span>⚡ Fullstack-разработчик</span>
-        <span>✦ PHP · React · TypeScript</span>
-      </div>
-      <h1>Показываю, что умею: <b>каждая технология — с живым примером</b></h1>
-      <p>Бэкенд на PHP (Symfony), фронтенд на React + TypeScript.</p>
-      <div class="actions">
-        <a class="pill" href="https://vladivostok.hh.ru/resume/4f7e2fceff09cc13af0039ed1f6261486c3437" target="_blank" rel="noopener">Резюме на HH.ru</a>
-        <a class="pill" href="https://t.me/BojooYkt" target="_blank" rel="noopener">Telegram</a>
+  <main>
+    <div class="wrap intro-home">
+      <h1 class="masthead">
+        <span class="name">ВЛАДИМИР</span>
+        <img class="cursor" src="art/cursor.svg" alt="">
+      </h1>
+      <div class="scene">
+        <img class="cloud-a" src="art/cloud.svg" alt="">
+        <img class="cloud-b" src="art/cloud.svg" alt="">
+        <p class="bio">Пишу бэкенд на PHP и Symfony,<br>фронтенд на React и TypeScript.</p>
+        <img class="cat" src="art/cat.svg" alt="">
+        <p class="role"><span>FULLSTACK-</span><span>РАЗРАБОТЧИК</span></p>
+        <img class="cup" src="art/cup.svg" alt="">
+        <a class="jump" href="#projects" aria-label="Перейти к проектам">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6 1h4v7h2V6h3v3h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1V6h3v2h2z"/></svg>
+        </a>
       </div>
     </div>
-
-    <section id="tech">
-      <h2 class="title">Технологии и примеры на них</h2>
-      <p class="subtitle">Выберите технологию — откроется пример, сделанный на ней.</p>
-
-      <div class="tabs" role="tablist">
-        <button role="tab" aria-selected="true" data-filter="all">Все</button>
-        <button role="tab" aria-selected="false" data-filter="backend">Backend</button>
-        <button role="tab" aria-selected="false" data-filter="frontend">Frontend</button>
-      </div>
-
-      <div class="grid">
-        <a class="card" data-cat="backend" href="projects/crm.html#security">
-          <div class="tile"><div class="icon i-sql">PG</div></div>
-          <span class="cat">Backend · База данных</span>
-          <h3>PostgreSQL · Supabase</h3>
-          <span class="meta">Пример: <b>права доступа в базе — мини-CRM</b></span>
+    <div class="stripes"></div>
+    <section class="wrap portfolio" id="projects">
+      <h2>Проекты</h2>
+      <div class="project-list">
+        <a class="project" href="projects/crm.html">
+          <h3>Мини-CRM для стройки</h3>
+          <p>Руководитель ставит задачи по объектам, а исполнители сдают работу на проверку. Показываю, как разделил права доступа в самой базе данных.</p>
+          <span class="stack">React · TypeScript · Supabase</span>
         </a>
-        <a class="card" data-cat="backend" href="guides/oop.html">
-          <div class="tile"><div class="icon round i-php">php</div></div>
-          <span class="cat">Backend</span>
-          <h3>PHP</h3>
-          <span class="meta">Пример: <b>учебник «ООП на PHP 8»</b></span>
-        </a>
-        <a class="card" data-cat="backend" href="guides/symfony-patterns.html">
-          <div class="tile"><div class="icon i-sf">sf</div></div>
-          <span class="cat">Backend</span>
-          <h3>Symfony</h3>
-          <span class="meta">Пример: <b>10 паттернов в Symfony 7</b></span>
-        </a>
-        <a class="card" data-cat="backend" href="projects/ai-assistant.html">
-          <div class="tile"><div class="icon i-ai">AI</div></div>
-          <span class="cat">Backend · AI</span>
-          <h3>LLM · Symfony AI</h3>
-          <span class="meta">Пример: <b>AI-ассистент с вызовом инструментов</b></span>
-        </a>
-        <a class="card" data-cat="frontend" href="projects/crm.html#stack">
-          <div class="tile">
-            <div class="icon i-react">
-              <svg viewBox="-11.5 -10.2 23 20.5" fill="none" stroke="#61dafb" stroke-width="1">
-                <circle r="2.05" fill="#61dafb" stroke="none"/>
-                <ellipse rx="11" ry="4.2"/>
-                <ellipse rx="11" ry="4.2" transform="rotate(60)"/>
-                <ellipse rx="11" ry="4.2" transform="rotate(120)"/>
-              </svg>
-            </div>
-          </div>
-          <span class="cat">Frontend</span>
-          <h3>React</h3>
-          <span class="meta">Пример: <b>интерфейс мини-CRM</b></span>
-        </a>
-        <a class="card" data-cat="frontend" href="https://github.com/BezdomnyiBox/crm-objects-tasks/tree/main/src" target="_blank" rel="noopener">
-          <div class="tile"><div class="icon i-ts">TS</div></div>
-          <span class="cat">Frontend</span>
-          <h3>TypeScript</h3>
-          <span class="meta">Пример: <b>код мини-CRM на GitHub ↗</b></span>
+        <a class="project" href="projects/ai-assistant.html">
+          <h3>AI-ассистент для магазина</h3>
+          <p>Чат подбирает автозапчасти и проверяет статус заказа. Разбираю, как связал языковую модель с каталогом и девятью инструментами бэкенда.</p>
+          <span class="stack">PHP · Symfony AI · OpenRouter</span>
         </a>
       </div>
     </section>
-
-    <div class="cta" id="contact">
-      <h2 class="title">Давайте поговорим</h2>
-      <p class="subtitle">Рассматриваю предложения о работе и интересные проекты.</p>
-      <div class="actions">
-        <a class="pill" href="https://t.me/BojooYkt" target="_blank" rel="noopener">Написать в Telegram</a>
-        <a class="pill" href="https://vladivostok.hh.ru/resume/4f7e2fceff09cc13af0039ed1f6261486c3437" target="_blank" rel="noopener">Резюме на HH.ru</a>
+    <section class="wrap portfolio" id="tech">
+      <div class="tech-head">
+        <h2>Технологии</h2>
+        <div class="tabs" role="group" aria-label="Фильтр технологий">
+          <button type="button" aria-pressed="true" data-filter="all">Все</button>
+          <button type="button" aria-pressed="false" data-filter="backend">Backend</button>
+          <button type="button" aria-pressed="false" data-filter="frontend">Frontend</button>
+        </div>
       </div>
-    </div>
+      <div class="tech-list">
+        <a data-cat="backend" href="guides/oop.html"><strong>PHP</strong><span>Учебник по ООП на PHP 8</span></a>
+        <a data-cat="backend" href="guides/symfony-patterns.html"><strong>Symfony</strong><span>10 паттернов в Symfony 7</span></a>
+        <a data-cat="backend" href="projects/crm.html#security"><strong>PostgreSQL · Supabase</strong><span>Права доступа в мини-CRM</span></a>
+        <a data-cat="backend" href="projects/ai-assistant.html"><strong>LLM · Symfony AI</strong><span>Как ассистент вызывает инструменты</span></a>
+        <a data-cat="frontend" href="projects/crm.html#stack"><strong>React</strong><span>Интерфейс мини-CRM</span></a>
+        <a data-cat="frontend" href="https://github.com/BezdomnyiBox/crm-objects-tasks/tree/main/src" target="_blank" rel="noopener"><strong>TypeScript</strong><span>Код мини-CRM на GitHub</span></a>
+      </div>
+    </section>
+    <section class="contact" id="contact">
+      <div class="wrap">
+        <h2>Давайте знакомиться</h2>
+        <p>Ищу работу в команде. Отвечу в Telegram в течение дня.</p>
+        <div class="actions">
+          <a class="pill" href="https://t.me/BojooYkt" target="_blank" rel="noopener">Написать в Telegram ↗</a>
+          <a class="pill" href="https://github.com/BezdomnyiBox" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+    </section>
   </main>
-
   <footer class="site-footer" data-layout="footer"></footer>
-
   <script>
-    // Переключатель Backend / Frontend
-    const tabs = document.querySelectorAll('.tabs button');
-    const cards = document.querySelectorAll('.card');
-    tabs.forEach(tab => tab.addEventListener('click', () => {
-      tabs.forEach(t => t.setAttribute('aria-selected', t === tab));
-      const f = tab.dataset.filter;
-      cards.forEach(c => { c.hidden = f !== 'all' && c.dataset.cat !== f; });
+    const filters = document.querySelectorAll('#tech [data-filter]');
+    const examples = document.querySelectorAll('.tech-list a');
+    filters.forEach(button => button.addEventListener('click', () => {
+      filters.forEach(b => b.setAttribute('aria-pressed', b === button));
+      const category = button.dataset.filter;
+      examples.forEach(a => { a.hidden = category !== 'all' && a.dataset.cat !== category; });
     }));
   </script>
 </body>

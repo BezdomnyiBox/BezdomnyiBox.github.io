@@ -96,24 +96,19 @@ def page(g):
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#5b4cf0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="{page_key}" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>{head_extra}
+  <script src="../vendor/prism.js" defer></script>{head_extra}
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
 
   <main class="wrap">
-    <div class="doc-hero" style="--hero-bg: {g['bg']}">
+    <div class="doc-hero">
       <div>
         <div class="crumbs"><a href="{parent_url}">{parent_title}</a> / {html.escape(g['category'])}</div>
         <h1>{html.escape(plain)} <b>{html.escape(bold)}</b></h1>

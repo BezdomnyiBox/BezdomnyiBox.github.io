@@ -1,0 +1,132 @@
+/* Эффекты из прежнего оформления только для примеров в guide.html. */
+.demo {
+  --bg: #eef0f6;
+  --surface: #ffffff;
+  --tile: rgba(255, 255, 255, .55);
+  --line: rgba(30, 30, 70, .11);
+  --text: #1a1a1f;
+  --muted: #5c606b;
+  --header-bg: rgba(255, 255, 255, .58);
+  --glass: rgba(255, 255, 255, .55);
+  --glass-strong: rgba(255, 255, 255, .82);
+  --glass-edge: rgba(255, 255, 255, .85);
+  --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 45%);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 1px rgba(255, 255, 255, .4);
+  --glass-shadow: 0 14px 34px -16px rgba(52, 38, 120, .30), 0 2px 6px -2px rgba(52, 38, 120, .08);
+  --glass-blur: blur(18px) saturate(170%);
+}
+:root[data-theme="dark"] .demo {
+  --bg: #0b0b11;
+  --surface: #17171f;
+  --tile: rgba(255, 255, 255, .055);
+  --line: rgba(255, 255, 255, .10);
+  --text: #ececf0;
+  --muted: #a2a4ae;
+  --header-bg: rgba(22, 22, 30, .55);
+  --glass: rgba(255, 255, 255, .06);
+  --glass-strong: rgba(255, 255, 255, .12);
+  --glass-edge: rgba(255, 255, 255, .14);
+  --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 45%);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 1px rgba(255, 255, 255, .05);
+  --glass-shadow: 0 18px 40px -18px rgba(0, 0, 0, .8);
+}
+.demo .pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; border-radius: 999px;
+  font-weight: 500; font-size: 15px; white-space: nowrap;
+  color: #1a1a1f;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .7));
+  border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -3px 8px -2px rgba(120, 105, 230, .22),
+    0 8px 20px -10px rgba(40, 30, 110, .45);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  transition: transform .15s, box-shadow .15s;
+}
+.demo .pill:hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -3px 8px -2px rgba(120, 105, 230, .3), 0 14px 26px -12px rgba(40, 30, 110, .55);
+}
+:root[data-theme="dark"] .demo .pill {
+  color: #fff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .07));
+  border-color: rgba(255, 255, 255, .26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .45),
+    inset 0 -10px 18px -10px rgba(143, 131, 255, .75),
+    0 10px 24px -12px rgba(0, 0, 0, .8);
+}
+:root[data-theme="dark"] .demo .pill:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -12px 20px -10px rgba(143, 131, 255, .95), 0 14px 28px -12px rgba(91, 76, 240, .55);
+}
+.demo .pill.sm { padding: 7px 14px; font-size: 14px; }
+.demo .pill.ghost, :root[data-theme="dark"] .demo .pill.ghost {
+  color: var(--text);
+  background: var(--glass-sheen), var(--glass);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-rim), 0 6px 16px -10px rgba(40, 30, 110, .35);
+}
+.demo .tabs button:hover { background: var(--glass); }
+.demo .tabs button[aria-selected="true"] {
+  background: var(--glass-strong); border-color: var(--glass-edge);
+  box-shadow: var(--glass-rim), 0 6px 14px -6px rgba(91, 76, 240, .45);
+}
+.demo .icon {
+  --tint: #5b4cf0; --tint-2: #b3a9ff;
+  --glyph: color-mix(in srgb, var(--tint) 80%, #000);
+  --top-light: rgba(255, 255, 255, .85);
+  --body-a: color-mix(in srgb, var(--tint-2) 20%, rgba(255, 255, 255, .5));
+  --body-b: color-mix(in srgb, var(--tint) 26%, rgba(255, 255, 255, .2));
+  --band: color-mix(in srgb, var(--tint-2) 22%, rgba(255, 255, 255, .32));
+  --edge: rgba(255, 255, 255, .8);
+  --bevel: rgba(255, 255, 255, .95);
+  --streak: .9;
+  width: 46%; aspect-ratio: 1; border-radius: 30%;
+  display: grid; place-items: center; position: relative;
+  color: var(--glyph); font-weight: 700; font-size: clamp(28px, 3vw, 40px); letter-spacing: -.03em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .8), 0 6px 14px color-mix(in srgb, var(--tint) 45%, transparent);
+  background:
+    radial-gradient(130% 75% at 50% -12%, var(--top-light), transparent 62%),
+    radial-gradient(85% 55% at 50% 112%, color-mix(in srgb, var(--tint-2) 65%, transparent), transparent 72%),
+    linear-gradient(160deg, var(--body-a), var(--body-b));
+  box-shadow:
+    inset 0 0 0 1.5px var(--edge),                                                       /* тонкая кромка */
+    inset 0 0 0 6px var(--band),                                                         /* толщина стекла: светлая полоса по краю */
+    inset 0 0 0 7px color-mix(in srgb, var(--tint) 14%, transparent),                    /* внутренняя граница фаски */
+    inset 3px 4px 3px -1px var(--bevel),                                                 /* фаска: свет на верхнем левом крае */
+    inset -3px -4px 5px -1px color-mix(in srgb, var(--tint-2) 60%, rgba(255, 255, 255, .3)), /* преломление на нижнем правом */
+    inset 0 -14px 22px -10px color-mix(in srgb, var(--tint) 50%, transparent),           /* свет, скопившийся внизу толщи */
+    0 2px 5px rgba(20, 20, 60, .08),
+    0 22px 36px -14px var(--glow);                                                       /* цветная тень-каустика */
+}
+/* Тёмная тема: дымчатое стекло, светящийся знак */
+:root[data-theme="dark"] .demo .icon {
+  --glyph: color-mix(in srgb, var(--tint-2) 85%, #fff);
+  --top-light: rgba(255, 255, 255, .32);
+  --body-a: color-mix(in srgb, var(--tint-2) 34%, rgba(255, 255, 255, .06));
+  --body-b: color-mix(in srgb, var(--tint) 50%, rgba(8, 8, 16, .4));
+  --band: color-mix(in srgb, var(--tint-2) 22%, rgba(255, 255, 255, .07));
+  --edge: rgba(255, 255, 255, .34);
+  --bevel: rgba(255, 255, 255, .55);
+  --streak: .55;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 0 18px color-mix(in srgb, var(--tint-2) 60%, transparent);
+}
+/* Блик — отражение окна у верхнего края */
+.demo .icon::before {
+  content: ""; position: absolute; top: 7%; left: 13%; width: 36%; height: 13%;
+  border-radius: 50%; background: rgba(255, 255, 255, .9); filter: blur(2px);
+  transform: rotate(-14deg); opacity: var(--streak);
+}
+/* Радужный ободок: свет раскладывается на кромке, как в призме. Маска оставляет только полоску в 1.5px */
+.demo .icon::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from 210deg, rgba(255, 255, 255, .95), color-mix(in srgb, var(--tint-2) 80%, transparent), rgba(255, 170, 215, .75), rgba(150, 215, 255, .75), rgba(255, 240, 170, .7), rgba(255, 255, 255, .95));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: var(--rainbow, .9);
+}
+:root[data-theme="dark"] .demo .icon { --rainbow: .55; }
+.demo .i-ts     { --tint: #2f7fd4; --tint-2: #7dbcf7; --glow: rgba(47, 127, 212, .5); }

@@ -1,359 +1,120 @@
-/* ===== Дизайн-токены: светлая тема ===== */
-/* Стиль Liquid Glass: полупрозрачные «стеклянные» поверхности поверх мягкого цветного фона.
-   Стекло = полупрозрачная заливка + светлая кромка + блик по верхнему краю + мягкая тень. */
+@import url("fonts/base.css");
+
 :root {
-  --bg: #eef0f6;
-  --surface: #ffffff;
-  --tile: rgba(255, 255, 255, .55);
-  --line: rgba(30, 30, 70, .11);
-  --text: #1a1a1f;
-  --muted: #5c606b;
-  --cta-bg: #1b1a26;
-  --cta-text: #ffffff;
-  --accent: #5b4cf0;
-  --header-bg: rgba(255, 255, 255, .58);
-  --shadow: 0 10px 26px -10px rgba(40, 30, 110, .30);
-
-  /* Стекло */
-  --glass: rgba(255, 255, 255, .55);
-  --glass-strong: rgba(255, 255, 255, .82);
-  --glass-edge: rgba(255, 255, 255, .85);
-  --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 45%);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 1px rgba(255, 255, 255, .4);
-  --glass-shadow: 0 14px 34px -16px rgba(52, 38, 120, .30), 0 2px 6px -2px rgba(52, 38, 120, .08);
-  --glass-blur: blur(18px) saturate(170%);
-
-  /* Цветные пятна фона, сквозь которые «просвечивает» стекло */
-  --glow-1: rgba(167, 139, 250, .42);
-  --glow-2: rgba(125, 211, 252, .38);
-  --glow-3: rgba(244, 164, 212, .36);
-  --glow-4: rgba(134, 239, 172, .26);
-
-  /* Фон больших блоков — «северное сияние»: глубокая сине-бирюзовая основа и мягкая подсветка.
-     Одинаковый в обеих темах: на нём всегда белый текст. */
-  --aurora-base: linear-gradient(135deg, #061923, #0b3444 52%, #0e5a5c);
-  --aurora-deep: linear-gradient(135deg, #0b1219, #0b3444 55%, #0e5a5c);
-  --aurora:
-    radial-gradient(55% 85% at 12% 18%, rgba(45, 212, 191, .5) 0%, transparent 60%),
-    radial-gradient(50% 80% at 90% 88%, rgba(56, 189, 248, .42) 0%, transparent 60%),
-    radial-gradient(38% 60% at 78% 0%, rgba(186, 230, 253, .28) 0%, transparent 60%),
-    var(--aurora-base);
-
-  --radius-xl: 32px;
-  --radius-lg: 24px;
+  --font: "YS Text", "YS Text Web", "Golos Text", Arial, sans-serif;
+  --bg: #fff;
+  --surface: #fff;
+  --tile: #f5f5f7;
+  --line: #dedee2;
+  --text: #090909;
+  --muted: #585861;
+  --accent: #4940bd;
+  --yellow: #ffe600;
+  --lavender: #beb0ff;
+  --cta-bg: #171718;
+  --cta-text: #fff;
+  --radius-xl: 24px;
+  --radius-lg: 16px;
   --radius-sm: 10px;
   color-scheme: light;
 }
-
-/* ===== Тёмная тема: переопределяем только токены ===== */
 :root[data-theme="dark"] {
-  --bg: #0b0b11;
-  --surface: #17171f;
-  --tile: rgba(255, 255, 255, .055);
-  --line: rgba(255, 255, 255, .10);
-  --text: #ececf0;
-  --muted: #a2a4ae;
-  --cta-bg: #14141c;
-  --cta-text: #ececf0;
-  --accent: #8f83ff;
-  --header-bg: rgba(22, 22, 30, .55);
-  --shadow: 0 10px 26px -10px rgba(0, 0, 0, .7);
-
-  --glass: rgba(255, 255, 255, .06);
-  --glass-strong: rgba(255, 255, 255, .12);
-  --glass-edge: rgba(255, 255, 255, .14);
-  --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 45%);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 1px rgba(255, 255, 255, .05);
-  --glass-shadow: 0 18px 40px -18px rgba(0, 0, 0, .8);
-
-  --glow-1: rgba(124, 92, 255, .30);
-  --glow-2: rgba(56, 189, 248, .17);
-  --glow-3: rgba(236, 72, 153, .18);
-  --glow-4: rgba(52, 211, 153, .10);
+  --bg: #141416;
+  --surface: #1c1c1f;
+  --tile: #232327;
+  --line: #3a3a40;
+  --text: #f7f7fa;
+  --muted: #b7b7bf;
+  --accent: #bdb1ff;
+  --cta-bg: #232327;
   color-scheme: dark;
 }
-
-/* Если в системе включено «Уменьшить прозрачность» — стекло становится обычными плотными панелями */
-@media (prefers-reduced-transparency: reduce) {
-  :root { --glass: #ffffff; --tile: #f6f6f9; --glass-strong: #ffffff; --header-bg: #ffffff; --glass-blur: none; }
-  :root[data-theme="dark"] { --glass: #1b1b23; --tile: #1b1b23; --glass-strong: #23232d; --header-bg: #16161e; }
-}
-
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; }
-body {
-  background: var(--bg);
-  color: var(--text);
-  font: 16px/1.5 Onest, system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  transition: background-color .25s, color .25s;
-}
-/* Мягкие цветные пятна под всем сайтом: без них стеклу нечего преломлять.
-   Слой зафиксирован и не перерисовывается при прокрутке. */
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(38% 46% at 6% 10%, var(--glow-1), transparent 70%),
-    radial-gradient(34% 42% at 94% 16%, var(--glow-2), transparent 70%),
-    radial-gradient(42% 50% at 88% 90%, var(--glow-3), transparent 70%),
-    radial-gradient(38% 46% at 10% 94%, var(--glow-4), transparent 70%);
-}
+html { scroll-padding-top: 84px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { background: var(--bg); color: var(--text); font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
-/* Ссылки внутри текста отличаются не только цветом — это требование доступности */
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid #7366ff; outline-offset: 3px; }
 p a:not(.pill):not(.btn-outline), li a:not(.pill), .footer-legal a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .footer-cols li a, .toc li a, .site-nav a { text-decoration: none; }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.wrap { width: min(91%, 1240px); margin: 0 auto; }
 
-/* ===== Стеклянная поверхность — общий рецепт ===== */
-.glass, .tabs, .card .tile, .ai-note, .footer-promo, .stats > div, .skills > div {
-  background: var(--glass-sheen), var(--glass);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-rim), var(--glass-shadow);
+.site-header { position: sticky; top: 0; z-index: 20; background: var(--bg); min-height: 80px; }
+.site-header .wrap, .header-actions, .site-nav, .logo { display: flex; align-items: center; }
+.site-header .wrap { height: 80px; justify-content: space-between; gap: 16px; }
+.logo img, .logo svg { width: 44px; height: 44px; }
+.logo svg { margin-left: -5px; }
+.site-nav { gap: clamp(16px, 2.6vw, 42px); font-size: 16px; letter-spacing: -.025em; }
+.site-nav a { padding-block: 10px; }
+.site-nav a:hover, .site-nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--lavender); text-underline-offset: 6px; text-decoration-thickness: 3px; }
+.header-actions { gap: 14px; }
+.theme-toggle, .menu-toggle {
+  border-radius: 50%; width: 42px; height: 42px; background: none; border: 0; display: grid; place-items: center;
 }
+.theme-toggle:hover, .menu-toggle:hover { background: var(--tile); }
+.theme-toggle svg, .menu-toggle svg { width: 21px; height: 21px; }
+.menu-toggle, .theme-toggle .sun, [data-theme="dark"] .theme-toggle .moon { display: none; }
+[data-theme="dark"] .theme-toggle .sun { display: block; }
 
-/* ===== Шапка: плавающая стеклянная капсула ===== */
-.site-header {
-  position: sticky; top: 0; z-index: 20;
-  padding-top: 10px;
-  min-height: 66px; /* место под шапку, пока layout.js её не отрисовал */
+.pill, .btn-outline {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none;
+  padding: 14px 23px; border-radius: 100px; font-size: 16px; font-weight: 500; line-height: 1.2;
+  text-align: center; background: var(--yellow); color: #090909; transition: background-color .15s, color .15s;
 }
-.site-header .wrap {
-  display: flex; align-items: center; gap: 24px; height: 56px;
-  width: calc(100% - 24px); max-width: 1168px; padding: 0 8px 0 18px;
-  border-radius: 999px;
-  background: var(--glass-sheen), var(--header-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-rim), var(--glass-shadow);
-}
-.logo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 19px; letter-spacing: -.01em; }
-.logo i {
-  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-  background: radial-gradient(circle at 35% 25%, #b3a9ff, #5b4cf0 55%, #3d30b8);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .6), inset 0 -2px 4px rgba(0, 0, 0, .25), 0 4px 10px -3px rgba(91, 76, 240, .6);
-  color: #fff; font: 700 12px/1 monospace; font-style: normal;
-}
-.site-nav { display: flex; gap: 2px; margin-left: auto; font-size: 14px; }
-.site-nav a {
-  color: var(--text); opacity: .8; padding: 8px 14px; border-radius: 999px; border: 1px solid transparent;
-  transition: opacity .15s, background-color .15s;
-}
-.site-nav a:hover { opacity: 1; background: var(--glass); }
-.site-nav a[aria-current="page"] {
-  opacity: 1; font-weight: 500;
-  background: var(--glass-strong); border-color: var(--glass-edge);
-  box-shadow: var(--glass-rim), 0 4px 12px -6px rgba(52, 38, 120, .35);
-}
-.header-actions { display: flex; align-items: center; gap: 6px; }
-
-/* Кнопка «Резюме» в шапке — стеклянная капсула */
-.btn-outline {
-  display: inline-flex; align-items: center; height: 40px; padding: 0 16px;
-  border-radius: 999px; border: 1px solid var(--glass-edge);
-  background: var(--glass-strong); box-shadow: var(--glass-rim);
-  font-size: 14px; font-weight: 500; transition: background-color .15s, color .15s;
-}
-.btn-outline:hover { background: var(--text); color: var(--bg); }
-
-/* Переключатель темы — круглая стеклянная кнопка */
-.theme-toggle {
-  width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
-  display: grid; place-items: center;
-  background: var(--glass); color: var(--text); border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-rim);
-  transition: background-color .15s;
-}
-.theme-toggle:hover { background: var(--glass-strong); }
-.theme-toggle svg { width: 18px; height: 18px; }
-.theme-toggle .moon { display: none; }
-:root[data-theme="dark"] .theme-toggle .sun { display: none; }
-:root[data-theme="dark"] .theme-toggle .moon { display: block; }
-
-/* ===== Кнопки-пилюли: «капля» жидкого стекла ===== */
-/* Светлая тема — молочное стекло с тёмным текстом; тёмная — дымчатое стекло
-   с цветным свечением снизу, как подсветка под толстым стеклом */
-.pill {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 12px 22px; border-radius: 999px;
-  font-weight: 500; font-size: 15px; white-space: nowrap;
-  color: #1a1a1f;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .7));
-  border: 1px solid rgba(255, 255, 255, .9);
-  box-shadow:
-    inset 0 1px 0 #fff,
-    inset 0 -3px 8px -2px rgba(120, 105, 230, .22),
-    0 8px 20px -10px rgba(40, 30, 110, .45);
-  backdrop-filter: blur(10px) saturate(160%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
-  transition: transform .15s, box-shadow .15s;
-}
-.pill:hover {
-  transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 #fff, inset 0 -3px 8px -2px rgba(120, 105, 230, .3), 0 14px 26px -12px rgba(40, 30, 110, .55);
-}
-:root[data-theme="dark"] .pill {
-  color: #fff;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .07));
-  border-color: rgba(255, 255, 255, .26);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .45),
-    inset 0 -10px 18px -10px rgba(143, 131, 255, .75),
-    0 10px 24px -12px rgba(0, 0, 0, .8);
-}
-:root[data-theme="dark"] .pill:hover {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -12px 20px -10px rgba(143, 131, 255, .95), 0 14px 28px -12px rgba(91, 76, 240, .55);
-}
-.pill.sm { padding: 7px 14px; font-size: 14px; }
-.pill.ghost, :root[data-theme="dark"] .pill.ghost {
-  color: var(--text);
-  background: var(--glass-sheen), var(--glass);
-  border-color: var(--glass-edge);
-  box-shadow: var(--glass-rim), 0 6px 16px -10px rgba(40, 30, 110, .35);
-}
-
-/* ===== Заголовки секций ===== */
-.title { text-align: center; font-weight: 400; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: -.02em; }
+.btn-outline { background: var(--text); color: var(--bg); font-size: 15px; padding: 13px 20px; }
+.pill.sm { padding: 10px 15px; font-size: 14px; }
+.pill.ghost { background: var(--tile); color: var(--text); border: 1px solid var(--line); }
+.pill:hover, .btn-outline:hover, .pill.ghost:hover { background: var(--lavender); color: #090909; }
+.title { text-align: center; font-weight: 500; font-size: clamp(30px, 4vw, 52px); line-height: 1.1; letter-spacing: -.045em; }
 .subtitle { text-align: center; color: var(--muted); margin-top: 12px; font-size: 17px; }
+.tabs { display: flex; width: fit-content; max-width: 100%; overflow-x: auto; margin: 32px auto 40px; gap: 6px; scrollbar-width: thin; }
+.tabs button { border: 0; background: var(--tile); white-space: nowrap; font-size: 15px; color: var(--text); padding: 10px 20px; border-radius: 99px; }
+.tabs button:hover { background: var(--line); }
+.tabs button[aria-selected="true"], .tabs button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.tabs button:focus-visible { outline-offset: -3px; }
 
-/* ===== Сегментированный переключатель: стеклянная дорожка и «капля» выбора ===== */
-.tabs {
-  display: flex; width: fit-content; max-width: 100%; overflow-x: auto;
-  margin: 32px auto 40px; padding: 5px; gap: 4px;
-  border-radius: 999px;
-  scrollbar-width: none; /* на узком экране вкладки прокручиваются, но без полосы */
-}
-.tabs::-webkit-scrollbar { display: none; }
-.tabs button {
-  border: 1px solid transparent; background: transparent; cursor: pointer; white-space: nowrap;
-  font: 500 14px/1 Onest, sans-serif; color: var(--text);
-  padding: 11px 20px; border-radius: 999px; transition: background-color .2s, box-shadow .2s;
-}
-.tabs button:hover { background: var(--glass); }
-.tabs button[aria-selected="true"] {
-  background: var(--glass-strong); border-color: var(--glass-edge);
-  box-shadow: var(--glass-rim), 0 6px 14px -6px rgba(91, 76, 240, .45);
-}
-
-/* ===== Карточки с плиткой ===== */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px,100%), 1fr)); gap: 32px 20px; }
 .card { display: flex; flex-direction: column; gap: 4px; }
 .card[hidden] { display: none; }
 .card .tile {
-  aspect-ratio: 4 / 3; border-radius: var(--radius-lg);
-  display: grid; place-items: center; margin-bottom: 12px; transition: transform .2s, box-shadow .2s;
+  aspect-ratio: 4 / 3; border-radius: var(--radius-lg); background: var(--tile);
+  display: grid; place-items: center; margin-bottom: 12px;
 }
-.card:hover .tile { transform: scale(1.02); box-shadow: var(--glass-rim), 0 22px 40px -18px rgba(52, 38, 120, .45); }
+.card:hover .tile { outline: 3px solid var(--lavender); }
 .card .cat { font-size: 13px; color: var(--muted); }
-.card h2, .card h3 { font-size: 18px; font-weight: 500; line-height: 1.3; }   /* h2 — где карточки идут сразу после h1 */
+.card h2, .card h3 { font-size: 20px; font-weight: 500; letter-spacing: -.025em; line-height: 1.25; }
 .card .meta { font-size: 14px; color: var(--muted); }
 .card .meta b { font-weight: 500; color: var(--accent); }
 
-/* ===== Иконки из жидкого стекла ===== */
-/* Каждая иконка — толстая стеклянная плитка, подкрашенная своим цветом:
-   --tint   — основной цвет (знак и свет, скопившийся у нижнего края),
-   --tint-2 — светлый оттенок для преломлений по кромке и подсветки снизу,
-   --glow   — цветная тень: свет, прошедший сквозь стекло на подложку.
-   Слои фона сверху вниз: свет сверху, свет у нижнего края, само тонированное стекло. */
 .icon {
-  --tint: #5b4cf0; --tint-2: #b3a9ff;
-  --glyph: color-mix(in srgb, var(--tint) 80%, #000);
-  --top-light: rgba(255, 255, 255, .85);
-  --body-a: color-mix(in srgb, var(--tint-2) 20%, rgba(255, 255, 255, .5));
-  --body-b: color-mix(in srgb, var(--tint) 26%, rgba(255, 255, 255, .2));
-  --band: color-mix(in srgb, var(--tint-2) 22%, rgba(255, 255, 255, .32));
-  --edge: rgba(255, 255, 255, .8);
-  --bevel: rgba(255, 255, 255, .95);
-  --streak: .9;
-  width: 46%; aspect-ratio: 1; border-radius: 30%;
-  display: grid; place-items: center; position: relative;
-  color: var(--glyph); font-weight: 700; font-size: clamp(28px, 3vw, 40px); letter-spacing: -.03em;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .8), 0 6px 14px color-mix(in srgb, var(--tint) 45%, transparent);
-  background:
-    radial-gradient(130% 75% at 50% -12%, var(--top-light), transparent 62%),
-    radial-gradient(85% 55% at 50% 112%, color-mix(in srgb, var(--tint-2) 65%, transparent), transparent 72%),
-    linear-gradient(160deg, var(--body-a), var(--body-b));
-  box-shadow:
-    inset 0 0 0 1.5px var(--edge),                                                       /* тонкая кромка */
-    inset 0 0 0 6px var(--band),                                                         /* толщина стекла: светлая полоса по краю */
-    inset 0 0 0 7px color-mix(in srgb, var(--tint) 14%, transparent),                    /* внутренняя граница фаски */
-    inset 3px 4px 3px -1px var(--bevel),                                                 /* фаска: свет на верхнем левом крае */
-    inset -3px -4px 5px -1px color-mix(in srgb, var(--tint-2) 60%, rgba(255, 255, 255, .3)), /* преломление на нижнем правом */
-    inset 0 -14px 22px -10px color-mix(in srgb, var(--tint) 50%, transparent),           /* свет, скопившийся внизу толщи */
-    0 2px 5px rgba(20, 20, 60, .08),
-    0 22px 36px -14px var(--glow);                                                       /* цветная тень-каустика */
+  --tint: #beaaff;
+  width: 44%; aspect-ratio: 1; border-radius: 24%; display: grid; place-items: center;
+  font-size: clamp(28px, 3vw, 40px); letter-spacing: -.04em; font-weight: 650;
+  color: #111; background: var(--tint);
 }
-/* Тёмная тема: дымчатое стекло, светящийся знак */
-:root[data-theme="dark"] .icon {
-  --glyph: color-mix(in srgb, var(--tint-2) 85%, #fff);
-  --top-light: rgba(255, 255, 255, .32);
-  --body-a: color-mix(in srgb, var(--tint-2) 34%, rgba(255, 255, 255, .06));
-  --body-b: color-mix(in srgb, var(--tint) 50%, rgba(8, 8, 16, .4));
-  --band: color-mix(in srgb, var(--tint-2) 22%, rgba(255, 255, 255, .07));
-  --edge: rgba(255, 255, 255, .34);
-  --bevel: rgba(255, 255, 255, .55);
-  --streak: .55;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 0 18px color-mix(in srgb, var(--tint-2) 60%, transparent);
-}
-/* Блик — отражение окна у верхнего края */
-.icon::before {
-  content: ""; position: absolute; top: 7%; left: 13%; width: 36%; height: 13%;
-  border-radius: 50%; background: rgba(255, 255, 255, .9); filter: blur(2px);
-  transform: rotate(-14deg); opacity: var(--streak);
-}
-/* Радужный ободок: свет раскладывается на кромке, как в призме. Маска оставляет только полоску в 1.5px */
-.icon::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from 210deg, rgba(255, 255, 255, .95), color-mix(in srgb, var(--tint-2) 80%, transparent), rgba(255, 170, 215, .75), rgba(150, 215, 255, .75), rgba(255, 240, 170, .7), rgba(255, 255, 255, .95));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: var(--rainbow, .9);
-}
-:root[data-theme="dark"] .icon { --rainbow: .55; }
 .icon.round { border-radius: 50%; }
-.icon svg {
-  width: 62%; height: 62%; position: relative;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)) drop-shadow(0 4px 8px color-mix(in srgb, var(--tint) 45%, transparent));
-}
-.i-react svg { stroke: var(--glyph); }
-.i-react svg circle { fill: var(--glyph); }
-.i-php    { --tint: #575ca6; --tint-2: #a5a9e8; --glow: rgba(90, 95, 170, .5); }
-.i-sf     { --tint: #2a2a31; --tint-2: #a3a3ad; --glow: rgba(20, 20, 30, .35); }
-.i-react  { --tint: #0f86a8; --tint-2: #61dafb; --glow: rgba(30, 160, 200, .5); }
-.i-ts     { --tint: #2f7fd4; --tint-2: #7dbcf7; --glow: rgba(47, 127, 212, .5); }
-.i-css    { --tint: #6a3fe0; --tint-2: #b9a8ff; --glow: rgba(123, 76, 240, .5); }
-.i-link   { --tint: #13855c; --tint-2: #7ee0b5; --glow: rgba(34, 176, 125, .45); }
-.i-docker { --tint: #1d6ae0; --tint-2: #7fd0ff; --glow: rgba(36, 150, 237, .5); }
-.i-sql    { --tint: #b86400; --tint-2: #ffc861; --glow: rgba(242, 157, 22, .45); }
-.i-ml     { --tint: #c42a5d; --tint-2: #ff9dbd; --glow: rgba(232, 69, 122, .45); }
-.i-git    { --tint: #cc3d1d; --tint-2: #ffa58a; --glow: rgba(240, 80, 51, .45); }
-.i-ai     { --tint: #7c4ae8; --tint-2: #e48ad0; --glow: rgba(143, 92, 240, .5); }
-.i-soon   { --tint: #7d808a; --tint-2: #d9dbe1; --glow: rgba(0, 0, 0, .12); }
-
-/* ===== Блок с призывом к действию: дымчатое стекло с цветной подсветкой ===== */
+.icon svg { width: 64%; height: 64%; }
+.i-react svg { stroke: currentColor; }
+.i-react svg circle { fill: currentColor; }
+.i-sf { --tint: #17171a; color: #fff; }
+.i-ai, .i-sql, .i-ml { --tint: var(--yellow); }
+.i-react, .i-docker, .i-ts { --tint: #92daff; }
+.i-link, .i-git { --tint: #b2efcc; }
 .cta {
-  margin-top: 88px; border-radius: var(--radius-xl);
-  background:
-    radial-gradient(55% 110% at 0% 100%, rgba(45, 212, 191, .42), transparent 60%),
-    radial-gradient(45% 90% at 100% 0%, rgba(56, 189, 248, .32), transparent 60%),
-    radial-gradient(40% 80% at 85% 110%, rgba(59, 130, 246, .3), transparent 60%),
-    var(--cta-bg);
-  color: var(--cta-text); text-align: center;
-  padding: 72px 24px; border: 1px solid rgba(255, 255, 255, .12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 30px 60px -32px rgba(6, 40, 50, .6);
+  margin-top: 80px; border-radius: var(--radius-xl); background: var(--cta-bg); color: var(--cta-text);
+  text-align: center; padding: 72px 24px;
 }
-.cta .subtitle { color: inherit; opacity: .7; }
+.cta .subtitle { color: inherit; opacity: .8; }
 .cta .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-
-/* ===== Ремарка: стили сгенерированы ИИ + предложение ===== */
+.ai-note, .stats > div { background: var(--tile); }
 .ai-note {
   display: flex; align-items: center; gap: 16px 20px; flex-wrap: wrap;
   margin-top: 24px; padding: 20px 24px; border-radius: var(--radius-lg);
 }
 .ai-note .spark {
   width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center;
-  color: #fff; font-size: 20px; background: linear-gradient(135deg, #5b4cf0, #e05cf5);
+  font-size: 20px; background: var(--text); color: var(--bg);
 }
 .ai-note p { flex: 1 1 320px; margin: 0; font-size: 15px; color: var(--text); }
 .ai-note p span { color: var(--muted); }
@@ -369,33 +130,56 @@ p a:not(.pill):not(.btn-outline), li a:not(.pill), .footer-legal a { text-decora
 .footer-cols .footer-h { font-size: 13px; font-weight: 400; color: var(--muted); margin-bottom: 12px; }
 .footer-cols ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .footer-cols a:hover { color: var(--accent); }
-.footer-promo {
-  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
-  border-radius: var(--radius-lg); padding: 32px;
-}
-.footer-promo h3 { font-weight: 400; font-size: clamp(22px, 3vw, 30px); line-height: 1.2; letter-spacing: -.01em; }
-.footer-promo p { color: var(--muted); margin-top: 8px; font-size: 15px; }
 .footer-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: 32px; }
 .footer-contact { font-size: 24px; font-weight: 500; letter-spacing: -.01em; }
 .footer-contact small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
-.footer-legal { max-width: 560px; font-size: 12px; color: var(--muted); }
+.footer-legal { max-width: 560px; color: var(--muted); }
 .footer-legal a { color: var(--accent); }
-
+@media (max-width: 940px) {
+  .site-header { min-height: 66px; }
+  .site-header .wrap { height: 66px; }
+  .logo img, .logo svg { width: 36px; height: 36px; }
+  .header-actions { gap: 4px; }
+  .menu-toggle { display: grid; }
+  .btn-outline { font-size: 14px; padding: 11px 15px; }
+  .site-nav {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    padding: 8px 4.5% 22px; background: var(--bg); border-bottom: 1px solid var(--line);
+    max-height: calc(100dvh - 66px); overflow: auto; font-size: 20px;
+  }
+  .site-nav.is-open { display: grid; gap: 0; }
+}
 @media (max-width: 640px) {
-  .cta { margin-top: 64px; padding: 56px 20px; border-radius: var(--radius-lg); }
+  .cta { margin-top: 56px; padding: 48px 16px; }
+  .tabs button { font-size: 14px; padding: 10px 14px; }
+  .footer-cols { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px; }
 }
 
-/* ===== Большие цветные блоки — как толстое цветное стекло ===== */
-.hero, .hero-sm, .hero-design, .hero-ai, .doc-hero, .sw-promo, .case-promo {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .45),
-    inset 0 0 0 1px rgba(255, 255, 255, .12),
-    inset 0 -28px 56px -28px rgba(255, 255, 255, .2),
-    0 30px 60px -32px rgba(60, 40, 160, .55);
+.analytics-settings {
+  padding: 8px 0; background: none; border: 0; font-size: inherit; text-decoration: underline; text-underline-offset: 3px;
 }
-
-@media (max-width: 720px) {
-  .site-nav { display: none; }
-  .header-actions { margin-left: auto; }
-  .footer-promo { padding: 24px 20px; }
+.footer-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; font-size: 14px; }
+.analytics-panel:not([hidden]) {
+  position: fixed; z-index: 100; bottom: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 24px; width: min(94%, 1010px);
+  padding: 20px 24px; max-height: 65dvh; overflow-y: auto;
+  background: var(--surface); border-radius: 20px; border: 1px solid var(--line); box-shadow: 0 5px 25px #0001;
+}
+.analytics-panel p { margin-top: 5px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.analytics-panel p:empty { display: none; }
+.analytics-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.analytics-actions .pill { font-size: 15px; padding: 14px 18px; min-width: 135px; }
+@media (max-width: 860px) {
+  .analytics-panel:not([hidden]) { flex-direction: column; align-items: stretch; padding: 16px; gap: 14px; bottom: 10px; }
+  .analytics-actions .pill { flex: 1; min-width: 0; padding: 11px 6px; font-size: 14px; }
+}
+.legal { max-width: 760px; padding-top: 40px; overflow-wrap: anywhere; }
+.legal h1 { font-size: clamp(32px,5vw,58px); font-weight: 500; line-height: 1.05; letter-spacing: -.045em; }
+.legal h2 { font-size: 26px; font-weight: 500; line-height: 1.2; margin-top: 40px; letter-spacing: -.025em; }
+.legal p { margin: 18px 0; font-size: 17px; }
+.legal a, .legal button { color: var(--accent); }
+/* При открытых настройках последние ссылки можно прокрутить выше панели. */
+body:has(.analytics-panel:not([hidden])) .site-footer { padding-bottom: 200px; }
+@media (max-width: 860px) {
+  body:has(.analytics-panel:not([hidden])) .site-footer { padding-bottom: 320px; }
 }

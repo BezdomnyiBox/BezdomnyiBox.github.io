@@ -2,7 +2,7 @@
 
 Запуск из корня сайта:  python -X utf8 tools/icons.py   (нужен Pillow: pip install pillow)
 
-Рисует знак «</>» на фиолетовом градиенте и сохраняет:
+Рисует знак «</>» на жёлтом фоне и сохраняет:
   favicon.svg           — основная иконка для современных браузеров
   favicon.ico           — 16, 32 и 48 px для старых браузеров и закладок
   apple-touch-icon.png  — 180 px, квадрат без прозрачности (iOS сам скругляет углы)
@@ -14,40 +14,23 @@ import pathlib
 from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-TOP, BOTTOM = (0x8f, 0x7d, 0xff), (0x4b, 0x3e, 0xe0)   # цвета градиента: сверху-слева и снизу-справа
+YELLOW = "#ffe600"
 # Знак «</>» в системе координат 64×64: две «стрелки» и косая черта
 STROKES = [[(24, 21), (13, 32), (24, 43)], [(40, 21), (51, 32), (40, 43)], [(35, 16), (29, 48)]]
 STROKE_WIDTH = 5.5
 
 SVG = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#{''.join(f'{c:02x}' for c in TOP)}"/>
-      <stop offset="1" stop-color="#{''.join(f'{c:02x}' for c in BOTTOM)}"/>
-    </linearGradient>
-  </defs>
-  <circle cx="32" cy="32" r="32" fill="url(#g)"/>
-  <path d="M24 21 13 32 24 43M40 21 51 32 40 43M35 16 29 48" fill="none" stroke="#fff" stroke-width="{STROKE_WIDTH}" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="32" fill="{YELLOW}"/>
+  <path d="M24 21 13 32 24 43M40 21 51 32 40 43M35 16 29 48" fill="none" stroke="#090909" stroke-width="{STROKE_WIDTH}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 """
-
-
-def gradient(size):
-    img = Image.new("RGB", (size, size))
-    px = []
-    for y in range(size):
-        for x in range(size):
-            t = (x + y) / (2 * (size - 1))
-            px.append(tuple(round(a + (b - a) * t) for a, b in zip(TOP, BOTTOM)))
-    img.putdata(px)
-    return img
 
 
 def draw_icon(size, round_shape=True):
     """Рисуем в 4 раза крупнее и уменьшаем — так края получаются сглаженными."""
     big = size * 4
     k = big / 64
-    icon = gradient(big).convert("RGBA")
+    icon = Image.new("RGBA", (big, big), YELLOW)
     if round_shape:
         mask = Image.new("L", (big, big), 0)
         ImageDraw.Draw(mask).ellipse((0, 0, big - 1, big - 1), fill=255)
@@ -56,9 +39,9 @@ def draw_icon(size, round_shape=True):
     w = STROKE_WIDTH * k
     for stroke in STROKES:
         pts = [(x * k, y * k) for x, y in stroke]
-        draw.line(pts, fill="white", width=round(w), joint="curve")
+        draw.line(pts, fill="#090909", width=round(w), joint="curve")
         for x, y in pts:  # скруглённые концы линий
-            draw.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill="white")
+            draw.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill="#090909")
     return icon.resize((size, size), Image.LANCZOS)
 
 
@@ -73,7 +56,7 @@ def main():
         "short_name": "Владимир",
         "start_url": "/",
         "display": "browser",
-        "theme_color": "#5b4cf0",
+        "theme_color": "#ffffff",
         "background_color": "#ffffff",
         "icons": [
             {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},

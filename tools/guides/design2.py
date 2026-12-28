@@ -168,13 +168,13 @@ MOTION_HEAD = """
     .micro { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
     .micro > div { background: var(--tile); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .micro small { font-size: 13px; color: var(--muted); text-align: center; }
-    .m-press { border: 0; cursor: pointer; padding: 12px 22px; border-radius: 999px; background: var(--accent); color: #fff; font: 500 15px Onest, sans-serif; transition: transform .1s ease-out, box-shadow .2s; }
+    .m-press { border: 0; cursor: pointer; padding: 12px 22px; border-radius: 999px; background: var(--accent); color: #fff; font: 500 15px var(--font); transition: transform .1s ease-out, box-shadow .2s; }
     .m-press:hover { box-shadow: 0 6px 18px rgba(91, 76, 240, .35); }
     .m-press:active { transform: scale(.95); }
     .m-like { border: 0; background: none; cursor: pointer; font-size: 34px; line-height: 1; color: var(--muted); }
     .m-like.on { color: #e8457a; animation: like-pop .35s cubic-bezier(.34, 1.56, .64, 1); }
     @keyframes like-pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
-    .m-copy { border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; padding: 10px 18px; border-radius: 10px; font: 500 14px Onest, sans-serif; min-width: 150px; transition: background .2s, color .2s; }
+    .m-copy { border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; padding: 10px 18px; border-radius: 10px; font: 500 14px var(--font); min-width: 150px; transition: background .2s, color .2s; }
     .m-copy.done { background: #22b07d; color: #fff; border-color: transparent; }
     @media (prefers-reduced-motion: reduce) { .ease-dot, .m-like.on { animation: none; } }
   </style>"""
@@ -325,7 +325,7 @@ A11Y_HEAD = """
     .focus-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
     .focus-demo > div { background: var(--tile); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
     .focus-demo small { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-    .focus-demo button { border: 0; cursor: pointer; padding: 10px 18px; border-radius: 10px; background: var(--accent); color: #fff; font: 500 14px Onest, sans-serif; }
+    .focus-demo button { border: 0; cursor: pointer; padding: 10px 18px; border-radius: 10px; background: var(--accent); color: #fff; font: 500 14px var(--font); }
     .focus-demo .f-bad:focus { outline: none; }
     .focus-demo .f-good:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   </style>"""
@@ -461,7 +461,7 @@ STATES_HEAD = """
     .st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
     .st-grid > div { background: var(--tile); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .st-grid small { font-size: 12px; color: var(--muted); }
-    .sb { border: 0; padding: 10px 18px; border-radius: 10px; font: 500 14px Onest, sans-serif; color: #fff; background: #5b4cf0; display: inline-flex; align-items: center; gap: 8px; }
+    .sb { border: 0; padding: 10px 18px; border-radius: 10px; font: 500 14px var(--font); color: #fff; background: #5b4cf0; display: inline-flex; align-items: center; gap: 8px; }
     .sb.hover { background: #4a3bd6; }
     .sb.active { background: #3d30b8; transform: scale(.96); }
     .sb.focus { outline: 3px solid #8f83ff; outline-offset: 3px; }

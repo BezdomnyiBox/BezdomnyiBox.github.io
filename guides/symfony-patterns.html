@@ -23,31 +23,21 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#5b4cf0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup-templating.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-yaml.min.js" defer></script>
+  <script src="../vendor/prism.js" defer></script>
   <style>
     /* Первый экран учебника */
     .hero-sf {
       position: relative; overflow: hidden; margin-top: 16px;
-      border-radius: var(--radius-xl); color: #fff;
+      border-radius: var(--radius-xl); color: var(--text);
       padding: 72px 48px 80px;
       display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px;
-      background:
-        radial-gradient(50% 90% at 90% 10%, rgba(143, 125, 255, .55) 0%, transparent 60%),
-        radial-gradient(45% 80% at 5% 100%, rgba(111, 227, 192, .35) 0%, transparent 60%),
-        linear-gradient(135deg, #17171c, #22222b 55%, #2c2742);
+      background: var(--tile);
     }
     .hero-sf .crumbs { font-size: 14px; opacity: .7; margin-bottom: 20px; }
     .hero-sf .crumbs a:hover { opacity: 1; text-decoration: underline; }

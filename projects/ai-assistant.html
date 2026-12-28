@@ -23,21 +23,15 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="#5b4cf0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../docs.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="ai" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+  <script src="../vendor/prism.js" defer></script>
   <style>
     .case-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .case-actions .pill.ghost { background: rgba(255, 255, 255, .14); color: #fff; }
     .demo-note { font-size: 14px; opacity: .8; margin-top: 12px; }
 
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 24px; }
@@ -99,7 +93,7 @@
   <header class="site-header" data-layout="header"></header>
 
   <main class="wrap">
-    <div class="doc-hero" style="--hero-bg: var(--aurora)">
+    <div class="doc-hero">
       <div>
         <div class="crumbs"><a href="../ai.html">AI и LLM</a> / PHP · Symfony AI · OpenRouter</div>
         <h1>AI-ассистент <b>для магазина автозапчастей</b></h1>
