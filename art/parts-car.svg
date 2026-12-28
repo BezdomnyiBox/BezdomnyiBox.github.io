@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 46" shape-rendering="crispEdges">
+  <!-- Тень и силуэт -->
+  <path fill="#86cdb1" d="M2 39h104v2H2zm6 3h83v1H8z"/>
+  <path fill="#141b36" d="M5 22h3v-4h13v-2h3v-2h3v-2h3v-2h4V8h5V6h25v2h5v2h3v2h3v2h3v2h3v2h9v1h7v2h5v3h2v5h2v8h-4v2H6v-2H3v-8h2z"/>
+  <!-- Эмаль, пороги и блики -->
+  <path fill="#1847c9" d="M7 23h3v-3h11v-1h61v1h8v1h7v2h4v2h1v5h2v5h-4v2H7v-2H5v-5h2z"/>
+  <path fill="#387afb" d="M8 23h2v-3h71v1h8v1h7v2h-9v1H34v2H10v-1H8z"/>
+  <path fill="#91d0ff" d="M11 20h70v1H11zm71 1h7v1h-7zM34 33h39v1H34z"/>
+  <path fill="#11277d" d="M6 32h6v3H6zm24-1h45v2H30zm63 0h11v4H93zM18 25h10v2h4v3H15v-3h3zm60 0h10v2h4v3H75v-3h3z"/>
+  <!-- Стёкла и стойки -->
+  <path fill="#437fff" d="M26 17h2v-2h4v-3h4v-2h4V8h23v2h5v2h3v2h3v2h3v2H26z"/>
+  <path fill="#141b36" d="M30 17h3v-2h3v-2h4v-2h4v-1h18v1h4v2h3v2h3v2h3v2H30z"/>
+  <path fill="#90dbff" d="M36 17h3v-2h3v-2h3v-1h6v5zm19-5h7v1h3v2h3v2H55z"/>
+  <path fill="#dcf4ff" d="M40 17h2v-2h3v-2h2v1h-1v2h-2v1zm17-5h3v2h-2v2h-2v-2h1z"/>
+  <path fill="#171e39" d="M69 17h5v4h-6v-3h1zm-16 3h1v11h-1zm-16 2h5v1h-5zm20 0h5v1h-5zM8 22h6v5H7zm86 2h9v5h-9v-2h-2v-2h2z"/>
+  <path fill="#ff4c34" d="M7 23h6v3H7z"/>
+  <path fill="#fffad1" d="M94 25h7v3h-5v-1h-2z"/>
+  <path fill="#ffd81a" d="M101 26h2v2h-2zM6 30h5v1H6z"/>
+  <path fill="#141b36" d="M96 32h8v2h-8z"/>
+  <!-- Колёса -->
+  <g id="tyre">
+    <path fill="#141b36" d="M18 26h9v1h2v2h2v3h1v5h-2v3h-2v2H17v-2h-2v-2h-2v-7h2v-3h3z"/>
+    <path fill="#363955" d="M17 29h2v-1h7v1h2v2h1v6h-2v2h-7v-1h-2v-2h-2v-5h1z"/>
+    <path fill="#d2e7fb" d="M20 30h5v1h2v6h-2v1h-5v-1h-2v-6h2z"/>
+    <path fill="#68708b" d="M21 32h3v1h1v2h-1v1h-3v-1h-1v-2h1z"/>
+    <path fill="#fff" d="M20 30h4v1h-4zm-2 2h2v2h-2z"/>
+  </g>
+  <use href="#tyre" x="61"/>
+</svg>

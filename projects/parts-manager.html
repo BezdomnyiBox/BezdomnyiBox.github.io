@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ИИ-менеджер по автозапчастям — интерактивное демо</title>
+  <meta name="description" content="Попробуйте подбор щёток для автомобиля в диалоге. Сравните цены и сроки, добавьте сопутствующий товар и посмотрите, какую заявку получит продавец.">
+  <!-- og: создаётся tools/seo.py, не редактируйте вручную -->
+  <link rel="canonical" href="https://bezdomnyibox.github.io/projects/parts-manager.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Владимир — fullstack-разработчик">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="ИИ-менеджер по автозапчастям — интерактивное демо">
+  <meta property="og:description" content="Попробуйте подбор щёток для автомобиля в диалоге. Сравните цены и сроки, добавьте сопутствующий товар и посмотрите, какую заявку получит продавец.">
+  <meta property="og:url" content="https://bezdomnyibox.github.io/projects/parts-manager.html">
+  <meta property="og:image" content="https://bezdomnyibox.github.io/og/parts.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ИИ-менеджер по автозапчастям — интерактивное демо">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /og -->
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="parts-manager.css">
+  <script src="../theme.js"></script>
+  <script src="../layout.js" data-base="../" data-page="home" defer></script>
+  <script src="parts-flow.js" defer></script>
+  <script src="parts-manager.js" defer></script>
+</head>
+<body>
+  <header class="site-header" data-layout="header"></header>
+  <main class="wrap sales">
+    <div class="page-links">
+      <a href="../index.html#projects">← Все проекты</a>
+      <a href="#discuss">Обсудить разработку ↓</a>
+    </div>
+    <h1>ИИ-менеджер <span>по автозапчастям</span></h1>
+    <p class="lead">Выберите ответы за покупателя и посмотрите, как из короткого диалога получается заявка с артикулом, ценой и сроком выдачи.</p>
+
+    <noscript>Включите JavaScript для интерактивного диалога. Описание разработки доступно ниже.</noscript>
+    <section class="showroom" aria-label="Демонстрация подбора автозапчастей">
+      <div class="conversation">
+        <div class="chat-top">
+          <img src="../art/adviser.svg" width="54" height="50" alt="">
+          <div><h2>ИИ-менеджер</h2><p>Демо магазина</p></div>
+          <button type="button" class="quiet" id="restart">Заново</button>
+        </div>
+        <div id="exchange" aria-live="polite" aria-atomic="true">
+          <p class="bubble customer" id="buyer">Нужны передние дворники на Toyota Corolla 2019 года. Есть в наличии?</p>
+          <p class="bubble reply" id="assistant"></p>
+        </div>
+        <div class="choices" id="choices" role="group" aria-label="Варианты ответа покупателя"></div>
+        <div class="chat-nav">
+          <button type="button" class="quiet" id="previous">← Назад</button>
+          <button type="button" class="quiet" id="history">Весь диалог</button>
+        </div>
+      </div>
+      <section class="summary" aria-label="Что видит продавец">
+        <div class="sheet-top"><h2>Заявка продавцу</h2><span id="status">Черновик</span></div>
+        <img src="../art/parts-car.svg" width="330" height="138" alt="">
+        <dl id="ticket"></dl>
+        <p id="next-action"></p>
+        <a id="save-ticket" hidden>Скачать пример заявки (.txt) ↓</a>
+      </section>
+    </section>
+    <p class="disclaimer">Демо на LangChain и LangGraph. Ответы подготовлены заранее, каталог вымышлен. В браузере нет запросов к языковой модели, оформления заказов и отправки данных в CRM.</p>
+    <dialog id="transcript" aria-labelledby="history-title">
+      <div class="sheet-top">
+        <h2 id="history-title">Весь диалог</h2>
+        <form method="dialog"><button class="quiet" autofocus>Закрыть ×</button></form>
+      </div>
+      <div id="messages"></div>
+    </dialog>
+
+    <section class="integration" id="development">
+      <h2>Как подключу к магазину</h2>
+      <p class="overview">Начну с одной категории товаров и ваших правил подбора. На пилоте можно проверить, сколько запросов доходит до заявки и как часто продавцу приходится исправлять выбор.</p>
+      <article>
+        <h3>Каталог и остатки</h3>
+        <p>Подключу поиск по вашей базе. При наличии нескольких вариантов помощник уточнит модификацию и сравнит предложения по цене и сроку. Если данных о совместимости мало, передаст запрос специалисту.</p>
+      </article>
+      <article>
+        <h3>Продажа в диалоге</h3>
+        <p>Настрою правила для сопутствующих товаров. Покупатель сможет отказаться от дополнения, изменить выбор и проверить сумму перед подтверждением. Цены и наличие проверит сервер магазина.</p>
+      </article>
+      <article>
+        <h3>Передача в CRM</h3>
+        <p>После подтверждения продавец получит карточку с деталями заказа или вопросом по подбору. При повторной отправке одной заявки CRM не должна создавать дубль.</p>
+      </article>
+      <details>
+        <summary>Техническая часть проекта</summary>
+        <p><strong>В этом демо</strong> инструменты <a href="https://docs.langchain.com/oss/python/langchain/tools" target="_blank" rel="noopener">LangChain</a> выбирают комплекты из тестового каталога и считают сумму. При сборке <a href="https://docs.langchain.com/oss/python/langgraph/interrupts" target="_blank" rel="noopener">LangGraph</a> проходит ветки диалога и приостанавливается перед каждым ответом. Браузер воспроизводит эти переходы по нажатию кнопок.</p>
+        <p><strong>Для PHP-магазина</strong> предложу <a href="https://symfony.com/doc/current/ai/components/agent.html" target="_blank" rel="noopener">Symfony AI</a>. Модель разберёт свободный текст покупателя, а разрешённые инструменты получат варианты из каталога. Права доступа, расчёт цены и запись заявки останутся в Symfony.</p>
+        <p><strong>Для долгих согласований</strong> подойдёт отдельный сервис на Python. LangChain извлечёт параметры из реплик, LangGraph <a href="https://docs.langchain.com/oss/python/langgraph/persistence" target="_blank" rel="noopener">сохранит состояние</a> на время ручной проверки. Когда продавец ответит, диалог продолжится с этого шага.</p>
+      </details>
+    </section>
+
+    <section class="discuss" id="discuss">
+      <h2>Нужен такой менеджер?</h2>
+      <p>Расскажите, где хранятся остатки и как сейчас поступают заявки. Предложу сценарий пилота для вашего магазина.</p>
+      <a class="pill" href="https://t.me/BojooYkt" target="_blank" rel="noopener">Обсудить в Telegram ↗</a>
+    </section>
+    <a class="more" href="supply.html">Следующий проект <span>Подбор поставщика →</span></a>
+  </main>
+  <footer class="site-footer" data-layout="footer"></footer>
+</body>
+</html>

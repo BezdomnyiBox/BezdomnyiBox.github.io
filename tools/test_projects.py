@@ -15,6 +15,54 @@ class StaticFiles(SimpleHTTPRequestHandler):
         pass
 
 
+def check_manager(page):
+    def choose(text):
+        page.locator("#choices button").filter(has_text=text).click()
+
+    def download():
+        with page.expect_download() as save:
+            page.click("#save-ticket")
+        return save.value.path().read_text(encoding="utf-8-sig")
+
+    choose("Седан")
+    assert "700" in page.inner_text("#assistant")
+    choose("Линия")
+    choose("Добавить")
+    assert "1780₽" in "".join(page.inner_text("#ticket").split())
+    assert page.is_hidden("#save-ticket")
+    choose("Подтвердить заявку")
+    report = download()
+    assert "Омыватель" in report and "DM-14" in report
+    page.click("#history")
+    assert "Toyota Corolla" in page.inner_text("#messages")
+    page.keyboard.press("Escape")
+    page.click("#previous")
+    assert page.locator("#save-ticket").get_attribute("href") is None
+    page.click("#previous")
+    choose("Только щётки")
+    assert "Омыватель" not in page.inner_text("#ticket")
+    choose("Пока не нужно")
+    assert page.is_hidden("#save-ticket") and page.inner_text("#status") == "Отменена"
+
+    page.click("#restart")
+    choose("Хэтчбек")
+    assert "DM-32" not in page.inner_text("#choices")
+    choose("Бриз")
+    choose("Только щётки")
+    choose("Подтвердить заявку")
+    assert "DM-31" in download() and "Омыватель" not in page.inner_text("#ticket")
+    page.click("#restart")
+    choose("Не знаю кузов")
+    choose("Передать специалисту")
+    report = download()
+    assert "Вопрос специалисту" in report and "DM-" not in report and "₽" not in report
+    page.click("#restart")
+    choose("Седан")
+    choose("Спрошу у продавца")
+    choose("Передать специалисту")
+    assert "другие варианты" in download()
+
+
 def check_supply(page):
     reserve = page.locator("#reserve")
     winner = page.locator(".winner")
@@ -93,8 +141,11 @@ def main():
             page.on("request", lambda r: errors.append(r.url) if not r.url.startswith((base, "blob:")) else None)
             page.goto(base)
             cards = page.locator("#projects .project")
-            assert [c.get_attribute("href") for c in cards.all()] == ["projects/supply.html", "projects/returns.html"]
+            assert [c.get_attribute("href") for c in cards.all()] == [
+                "projects/parts-manager.html", "projects/supply.html", "projects/returns.html"]
             cards.first.click()
+            check_manager(page)
+            page.click(".more")
             check_supply(page)
             page.click(".next")
             check_returns(page)
