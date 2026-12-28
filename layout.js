@@ -86,6 +86,7 @@
           '<li><a href="' + base + 'ai/symfony-ai.html">Symfony AI</a></li>' +
         '</ul></div>' +
         '<div><p class="footer-h">Обо мне</p><ul>' +
+          '<li><a href="' + base + 'projects/parts-manager.html">ИИ-менеджер</a></li>' +
           '<li><a href="' + base + 'projects/supply.html">Подбор поставщика</a></li>' +
           '<li><a href="' + base + 'projects/returns.html">Приёмка возвратов</a></li>' +
           '<li>' + ext(LINKS.resume, 'Резюме') + '</li>' +

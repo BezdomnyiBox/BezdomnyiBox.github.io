@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 39" shape-rendering="crispEdges">
+  <!-- Антенна и корпус -->
+  <path fill="#191c31" d="M19 0h5v1h1v5h-1v1h-1v3h9v2h3v3h2v5h3v2h2v9h-2v2h-5v2h-3v2H10v-2H7v-2H2v-2H0v-9h2v-2h3v-5h2v-3h3v-2h10V7h-2V6h-1V1h2z"/>
+  <path fill="#ff6137" d="M19 2h4v3h-4z"/>
+  <path fill="#fff5c3" d="M19 2h2v1h-2z"/>
+  <path fill="#fffef3" d="M11 12h20v2h2v2h2v13h-2v4h-2v2H11v-2H9v-4H7V16h2v-2h2z"/>
+  <path fill="#afc7dc" d="M31 16h2v2h2v11h-2v4h-2v2H11v-2h16v-2h4z"/>
+  <path fill="#191c31" d="M12 17h17v1h2v2h1v8h-2v2H11v-1H9V19h3z"/>
+  <path fill="#303955" d="M12 19h8v1h-3v2h-3v3h-3v-5h1z"/>
+  <path fill="#74f6ca" d="M14 21h3v5h-3zm10 0h3v5h-3zm-6 5h1v1h3v-1h1v2h-5z"/>
+  <path fill="#f78875" d="M11 26h3v1h-3zm16 0h3v1h-3z"/>
+  <!-- Наушники и микрофон -->
+  <path fill="#242338" d="M2 21h6v11H2zm32 0h6v11h-6zM9 10h3V8h18v2h3v2H9z"/>
+  <path fill="#ffd119" d="M2 23h3v-1h1v9H4v-1H2zm34-1h2v1h2v7h-2v1h-2z"/>
+  <path fill="#fff79b" d="M2 23h2v3H2zm34 0h2v3h-2z"/>
+  <path fill="#191c31" d="M31 29h2v3h-2v2h-4v1h-5v-3h5v1h2v-2h2z"/>
+</svg>
