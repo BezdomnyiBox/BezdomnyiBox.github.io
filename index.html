@@ -36,41 +36,18 @@
 <body>
   <header class="site-header" data-layout="header"></header>
   <main>
-    <div class="landscape" id="start">
-      <span class="orbit" aria-hidden="true"></span>
-      <button class="sprite cloud near" type="button" aria-label="Покачать левое облако" disabled>
-        <img src="art/cloud.svg" alt="" width="80" height="20">
-      </button>
-      <button class="sprite cloud far" type="button" aria-label="Покачать правое облако" disabled>
-        <img src="art/cloud.svg" alt="" width="80" height="20">
-      </button>
-      <div class="wrap intro-home">
-        <div class="masthead">
-          <h1 class="name">ВЛАДИМИР</h1>
-          <button class="sprite heart" type="button" aria-label="Коснуться сердечка" disabled>
-            <img width="17" height="15" src="art/heart.svg" alt="">
-          </button>
-        </div>
-        <div class="scene">
-          <p class="bio">Пишу бэкенд на PHP и Symfony,<br>фронтенд на React и TypeScript.</p>
-          <button class="sprite cat" type="button" aria-label="Погладить кота" disabled>
-            <img src="art/cat.svg" alt="" width="46" height="39">
-          </button>
-          <p class="role"><span>FULLSTACK-</span><span>РАЗРАБОТЧИК</span></p>
-          <a class="jump" href="#projects" aria-label="Перейти к проектам">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1h4v7h2V6h3v3h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1V6h3v2h2z"/></svg>
-          </a>
-        </div>
+    <div class="wrap landscape" id="start">
+      <div class="identity">
+        <h1>Владимир</h1>
+        <button class="cat" type="button" aria-label="Погладить кота" disabled>
+          <img src="art/cat.svg" alt="" width="46" height="39">
+        </button>
+      </div>
+      <div class="intro-home">
+        <p class="role">Fullstack-разработчик</p>
+        <p class="bio">Пишу бэкенд на PHP и Symfony,<br>фронтенд на React и TypeScript.</p>
       </div>
     </div>
-    <nav class="margins" aria-label="Разделы этой страницы" hidden>
-      <div class="markers">
-        <a href="#projects"><span>Проекты</span></a>
-        <a href="#experiments"><span>Под капотом</span></a>
-        <a href="#tech"><span>Технологии</span></a>
-        <a href="#contact"><span>Контакты</span></a>
-      </div>
-    </nav>
     <section class="wrap portfolio" id="projects">
       <h2>Проекты</h2>
       <div class="project-list">
@@ -143,16 +120,14 @@
   </main>
   <footer class="site-footer" data-layout="footer"></footer>
   <script>
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    document.querySelectorAll('.landscape .sprite').forEach(button => {
-      button.disabled = false;
-      const finish = () => button.classList.remove('reacting');
-      button.addEventListener('click', () => {
-        if (!reducedMotion.matches) button.classList.add('reacting');
-      });
-      button.addEventListener('animationend', finish);
-      button.addEventListener('animationcancel', finish);
+    const cat = document.querySelector('.landscape .cat');
+    cat.disabled = false;
+    cat.addEventListener('click', () => {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) cat.classList.add('reacting');
     });
+    const rest = () => cat.classList.remove('reacting');
+    cat.addEventListener('animationend', rest);
+    cat.addEventListener('animationcancel', rest);
 
     const filters = document.querySelectorAll('#tech [data-filter]');
     const examples = document.querySelectorAll('.tech-list a');

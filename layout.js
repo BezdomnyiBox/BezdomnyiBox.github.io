@@ -130,24 +130,14 @@
     }
   });
 
-  // На широких экранах вынесем прогресс в свободное поле. В учебниках
-  // уже есть оглавление, его пункты служат указателями текущего раздела.
-  const markers = document.querySelector('.margins');
+  // В оглавлении учебника отмечаем главу, которую сейчас читают.
   const contents = document.querySelector('.guide .toc');
-  const start = markers ? document.getElementById('start') : document.querySelector('main.wrap');
-  if (start && (markers || contents)) {
-    if (!start.id) start.id = 'start';
-    const links = Array.from((markers || contents).querySelectorAll('a[href^="#"]'));
+  if (contents) {
+    const links = Array.from(contents.querySelectorAll('a[href^="#"]'));
     const sections = links.map(link => document.getElementById(link.hash.slice(1)));
-    const launch = document.createElement('a');
-    launch.href = '#' + start.id;
-    launch.title = 'Наверх';
-    launch.className = 'launch';
-    launch.innerHTML = '<img width="28" height="39" alt="Наверх" src="' + base + 'art/rocket.svg"><span aria-hidden="true"></span>';
-    footerEl.before(launch);
     const wide = matchMedia('(min-width: 1280px) and (min-height: 540px)');
     let previous = -1;
-    function updateMargins() {
+    function highlightChapter() {
       let active = -1;
       const readingLine = innerHeight * .42;
       if (wide.matches) {
@@ -155,22 +145,15 @@
           if (section && section.getBoundingClientRect().top <= readingLine) active = index;
         });
       }
-      launch.hidden = active < 0;
-      if (markers) markers.hidden = launch.hidden;
-      if (active !== previous) {
-        if (previous >= 0) links[previous].removeAttribute('aria-current');
-        if (active >= 0) links[active].setAttribute('aria-current', 'location');
-        previous = active;
-      }
-      if (!launch.hidden) {
-        const range = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-        launch.style.setProperty('--read', Math.min(100, Math.round(100 * scrollY / range)) + '%');
-      }
+      if (active === previous) return;
+      if (previous >= 0) links[previous].removeAttribute('aria-current');
+      if (active >= 0) links[active].setAttribute('aria-current', 'location');
+      previous = active;
     }
-    addEventListener('scroll', updateMargins, {passive: true});
-    addEventListener('resize', updateMargins);
-    new ResizeObserver(updateMargins).observe(document.body);
-    updateMargins();
+    addEventListener('scroll', highlightChapter, {passive: true});
+    addEventListener('resize', highlightChapter);
+    new ResizeObserver(highlightChapter).observe(document.body);
+    highlightChapter();
   }
 
   var analytics = document.createElement('script');

@@ -1,4 +1,4 @@
-"""Проверки интерактивных моделей, навигации и полей главной страницы в Chromium."""
+"""Проверки интерактивных моделей, главной страницы и навигации в Chromium."""
 from functools import partial
 from http.server import ThreadingHTTPServer
 import shutil
@@ -17,27 +17,25 @@ def check_home(page, base):
         if width > 940:
             assert page.evaluate("""() => [...document.querySelectorAll('#navigation a')]
                 .every(link => link.getBoundingClientRect().height <= 46)"""), width
-        page.click(".jump")
+        assert page.locator('.margins, .markers, .launch').count() == 0
+        assert page.locator('.landscape img').count() == 1
+        assert page.locator('.landscape .cat img').get_attribute('src') == 'art/cat.svg'
+        assert page.locator('.landscape').evaluate("""intro => {
+            const style = getComputedStyle(intro);
+            const cat = intro.querySelector('.cat').getBoundingClientRect();
+            const name = intro.querySelector('h1').getBoundingClientRect();
+            return style.backgroundImage === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+                cat.width <= 74 && cat.width >= 44 && cat.left > name.right &&
+                intro.offsetHeight < 300 && document.querySelector('#projects .project').getBoundingClientRect().top < 540;
+        }"""), width
+        if width <= 940:
+            page.click(".menu-toggle")
+        page.click('#navigation [href$="#projects"]')
         page.wait_for_function("document.querySelector('#projects').getBoundingClientRect().top < 90")
-        if width >= 1280:
-            page.wait_for_selector('.markers a[aria-current][href="#projects"]')
-            assert page.evaluate("""() => {
-                const {left,right} = document.querySelector('#projects').getBoundingClientRect();
-                const box = el => el.getBoundingClientRect();
-                return box(document.querySelector('.launch')).left > right &&
-                    [...document.querySelectorAll('.markers a')].every(a =>
-                       box(getComputedStyle(a.firstChild).pointerEvents === 'auto' ? a.firstChild : a).right < left);
-            }"""), width
-            page.click('.markers a[href="#experiments"]')
-            page.wait_for_selector('.markers a[aria-current][href="#experiments"]')
-            page.click('.launch')
-            page.wait_for_function('window.scrollY < 2')
-        else:
-            assert not page.is_visible('.markers') and not page.is_visible('.launch')
+        assert not page.locator('.margins, .launch').count()
     page.goto(base + "ai/langgraph.html#interrupt")
     page.wait_for_selector('.toc a[aria-current][href="#interrupt"]')
-    page.click('.launch')
-    page.wait_for_function('window.scrollY < 2')
+    assert not page.locator('.launch').count()
     page.goto(base)
     page.click(".lab-banner")
     page.wait_for_url(base + 'lab.html')

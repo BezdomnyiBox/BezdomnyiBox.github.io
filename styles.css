@@ -259,19 +259,3 @@ body:has(.analytics-panel:not([hidden])) .site-footer { padding-bottom: 200px; }
 @media (max-width: 860px) {
   body:has(.analytics-panel:not([hidden])) .site-footer { padding-bottom: 320px; }
 }
-
-/* Указатели живут только на полях, за пределами .wrap. */
-.markers, .launch:not([hidden]) {
-  --gutter: max(4.5vw, (100vw - 1240px) / 2);
-  position: fixed; top: 50%; transform: translateY(-50%); z-index: 4;
-  display: grid; justify-items: center; width: 44px;
-}
-.launch { right: min(96px, calc(var(--gutter) / 2 - 22px)); padding: 6px; gap: 9px; }
-.launch img { width: 28px; height: auto; }
-.launch span { height: 108px; width: 6px; background: var(--line); }
-.launch span::before { content: ''; display: block; height: var(--read); background: var(--text); }
-.launch:hover span::before { background: #ff6a3e; }
-[data-theme=dark] .launch img { filter: drop-shadow(0 0 1px #fff); }
-@media (min-width: 1640px) {
-  .launch { right: calc(var(--gutter) - 138px); }
-}
