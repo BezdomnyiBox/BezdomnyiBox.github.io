@@ -49,6 +49,7 @@ def check_models(page):
         options: c.values.map(n => [n, c.run(n, false), c.run(n, true)])
     }))""")
     assert len({c['id'] for c in cases}) == len(cases) == 15
+    assert page.evaluate('new Set(labCases.map(item => item.scene)).size') == 15
     for case in cases:
         path, fragment = case['guide'].split('#')
         assert f'id="{fragment}"' in (ROOT / path).read_text(encoding="utf-8")
@@ -130,6 +131,79 @@ def check_ui(page, cases):
     page.wait_for_selector('[data-state=ok]')
 
 
+def check_practice(page, base):
+    # Отдельные ожидаемые ответы защищают от ошибки в расчёте самой модели.
+    expected = {
+        "stock": "3", "supplier": "900 мс", "sale": "90", "price": "1 490 ₽",
+        "queue": "3", "index": "7", "charge": "4 800 ₽", "cache": "3 мин",
+        "nplusone": "21", "shipping": "350 ₽", "search": "0", "returns": "2",
+        "rollback": "0", "confirm": "Пауза", "tokens": "9",
+    }
+    page.emulate_media(reduced_motion="reduce")
+    for width in (320, 1440):
+        page.set_viewport_size({"width": width, "height": 844})
+        page.goto(base + "lab.html")
+        page.reload()
+        page.click('#to-task')
+        assert page.evaluate("document.activeElement.id === 'task-title'")
+        page.click("#browse")
+        assert page.locator("#directory a:visible").count() == 15
+        topics = page.locator("#topics button").all()
+        assert len(topics) == 6
+        filtered = set()
+        for topic in topics[1:]:
+            topic.click()
+            visible = page.locator("#directory a:visible")
+            assert visible.count() == 3, topic.inner_text()
+            filtered.update(visible.evaluate_all("els => els.map(el => el.hash.slice(1))"))
+        assert filtered == set(expected)
+        topics[0].click()
+        assert page.locator("#directory a:visible").count() == 15
+        page.keyboard.press("Escape")
+        for i, (slug, answer) in enumerate(expected.items(), 1):
+            page.evaluate("id => location.hash = id", slug)
+            page.wait_for_function("id => document.querySelector('#directory [aria-current]').hash === '#' + id", arg=slug)
+            page.evaluate("""({slug, answer, i}) => {
+                const $ = sel => document.querySelector(sel);
+                const normal = text => text.replace(/\\s+/g, ' ').trim();
+                const assert = (ok, label) => {if (!ok) throw Error(slug + ': ' + label)};
+                const task = labCases.find(item => item.id === slug).practice;
+                const choices = [...$('#choices').children];
+                const wins = choices.filter(btn => normal(btn.textContent) === answer);
+                assert(wins.length === 1 && choices.length === 3, 'choices');
+                assert($('#simulate').hidden && $('#question').textContent === task.question, 'new task');
+                choices.find(btn => btn !== wins[0]).click();
+                assert($('#feedback').textContent.includes(task.hint), 'hint');
+                wins[0].click();
+                wins[0].click();
+                assert($('#feedback').textContent.includes(task.solution), 'solution');
+                assert($('#score').textContent === 'Решено ' + i + ' из 15', 'progress');
+                assert(!$('#simulate').hidden, 'replay');
+                $('#simulate').click();
+                assert($('#fix').checked === task.fixed, 'switch');
+                assert(parseFloat($('#value').textContent.replace(/\\s/g, '').replace(',', '.')) === task.n, 'input');
+                const metric = $('#report .target dd');
+                assert(metric && normal(metric.lastChild.textContent) === answer, 'metric');
+                assert(document.documentElement.scrollWidth <= innerWidth, 'width');
+                $('#reset').click();
+                assert(!$('#report .target'), 'reset');
+            }""", {"slug": slug, "answer": answer, "i": i})
+        page.click("#browse")
+        assert page.locator("#directory small").all_inner_texts()[0].startswith("✓")
+        page.click('#directory [href="#stock"]')
+        page.wait_for_selector('.task[data-answer="correct"]')
+        assert page.inner_text('#score') == 'Решено 15 из 15'
+        page.reload()
+        assert page.inner_text('#score') == 'Решено 0 из 15'
+    page.click('#next')
+    page.wait_for_url('**#supplier')
+    page.click('#navigation [href="#contact"]')
+    page.wait_for_url('**#contact')
+    assert page.inner_text('#case-name') == 'Поставщик молчит'
+    assert page.evaluate("document.getElementById('contact').getBoundingClientRect().top < innerHeight")
+    print('5 topics and 15 practice tasks, desktop and mobile')
+
+
 def main():
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticFiles, directory=ROOT)) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -143,6 +217,7 @@ def main():
         page.on("request", lambda r: errors.append(r.url) if not r.url.startswith(base) else None)
         check_home(page, base)
         check_ui(page, check_models(page))
+        check_practice(page, base)
         b.close()
         server.shutdown()
         assert not errors, errors

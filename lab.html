@@ -47,7 +47,10 @@
     <noscript>Для запуска симуляций включите JavaScript. <a href="guides.html">Перейти к гайдам</a></noscript>
     <section class="stage" aria-labelledby="case-name">
       <div class="story">
-        <span id="tech-label"></span>
+        <div class="story-top">
+          <span id="tech-label"></span>
+          <button id="to-task" aria-controls="task-title">Проверить себя ↓</button>
+        </div>
         <h2 id="case-name" tabindex="-1"></h2>
         <p id="intro"></p>
       </div>
@@ -94,6 +97,16 @@
       </div>
       <div id="report"></div>
       <p class="note">Учебная симуляция в браузере. Цены, нагрузка и время ответа условные. Реальные заказы и платежи не создаются.</p>
+      <section class="task" aria-labelledby="task-title">
+        <div class="task-head">
+          <h3 id="task-title" tabindex="-1">Проверьте себя</h3>
+          <span id="score"></span>
+        </div>
+        <p id="question"></p>
+        <div id="choices" role="group" aria-labelledby="question"></div>
+        <p id="feedback" role="status" aria-atomic="true"></p>
+        <button id="simulate" class="pill" hidden>Проверить в симуляторе ↑</button>
+      </section>
       <div class="continue">
         <a id="guide" class="pill ghost"></a>
         <a class="pill ghost" href="https://t.me/BojooYkt" target="_blank" rel="noopener">Обсудить разработку ↗</a>
@@ -105,6 +118,7 @@
         <h2 id="list-title">Все эксперименты</h2>
         <form method="dialog"><button class="round" aria-label="Закрыть" autofocus>×</button></form>
       </div>
+      <div id="topics" role="group" aria-label="Темы экспериментов"></div>
       <nav id="directory" aria-label="Выберите эксперимент"></nav>
     </dialog>
   </main>
