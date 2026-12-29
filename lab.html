@@ -3,125 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Под капотом — 15 экспериментов с интернет-магазином</title>
-  <meta name="description" content="Воспроизведите сбой, измените условия и проверьте исправление. Посмотрите на заказы, склад и ИИ-помощника глазами покупателя, бизнеса и разработчика.">
-  <!-- og: создаётся tools/seo.py, не редактируйте вручную -->
-  <link rel="canonical" href="https://bezdomnyibox.github.io/lab.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Владимир — fullstack-разработчик">
-  <meta property="og:locale" content="ru_RU">
-  <meta property="og:title" content="Под капотом — 15 экспериментов с интернет-магазином">
-  <meta property="og:description" content="Воспроизведите сбой, измените условия и проверьте исправление. Посмотрите на заказы, склад и ИИ-помощника глазами покупателя, бизнеса и разработчика.">
-  <meta property="og:url" content="https://bezdomnyibox.github.io/lab.html">
-  <meta property="og:image" content="https://bezdomnyibox.github.io/og/lab.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Под капотом — 15 экспериментов с интернет-магазином">
-  <meta name="twitter:card" content="summary_large_image">
-  <!-- /og -->
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="lab/lab.css">
-  <script src="theme.js"></script>
-  <script src="layout.js" data-base="" data-page="lab" defer></script>
-  <script src="lab/scene.js" defer></script>
-  <script src="lab/cases.js" defer></script>
-  <script src="lab/lab.js" defer></script>
+  <title>Симуляции в гайдах</title>
+  <script src="simulations/links.js"></script>
+  <script>
+    // Совместимость с прямыми ссылками на прежние примеры.
+    const id = location.hash.slice(1);
+    const links = window.simulationLinks;
+    location.replace(links && Object.hasOwn(links, id) ? links[id] + '#sim-' + id : 'guides.html');
+  </script>
 </head>
 <body>
-  <header class="site-header" data-layout="header"></header>
-  <main class="wrap lab">
-    <div class="lab-heading">
-      <h1>Под капотом</h1>
-      <button id="browse" class="pill ghost" aria-haspopup="dialog">
-        <svg viewBox="0 0 16 16" width="16" fill="currentColor" aria-hidden="true"><path d="M0 0h7v7H0zm9 0h7v7H9zM0 9h7v7H0zm9 0h7v7H9z"/></svg>
-        Все эксперименты
-      </button>
-      <div class="pager">
-        <a id="previous" class="round" aria-label="Предыдущий эксперимент">←</a>
-        <span id="position"></span>
-        <a id="next" class="round" aria-label="Следующий эксперимент">→</a>
-      </div>
-    </div>
-    <noscript>Для запуска симуляций включите JavaScript. <a href="guides.html">Перейти к гайдам</a></noscript>
-    <section class="stage" aria-labelledby="case-name">
-      <div class="story">
-        <div class="story-top">
-          <span id="tech-label"></span>
-          <button id="to-task" aria-controls="task-title">Проверить себя ↓</button>
-        </div>
-        <h2 id="case-name" tabindex="-1"></h2>
-        <p id="intro"></p>
-      </div>
-      <div class="play">
-        <canvas id="island" width="256" height="165" aria-hidden="true"></canvas>
-        <div class="telemetry">
-          <div class="steps" aria-label="Ход эксперимента" role="group" hidden>
-            <button type="button" aria-label="Шаг 1"></button>
-            <button type="button" aria-label="Шаг 2"></button>
-            <button type="button" aria-label="Шаг 3"></button>
-          </div>
-          <div role="status" aria-atomic="true">
-            <strong id="badge"></strong>
-            <p id="timeline"></p>
-          </div>
-        </div>
-      </div>
-      <div class="controls">
-        <div class="parameter">
-          <span id="parameter-name"></span>
-          <div class="counter" role="group" aria-labelledby="parameter-name">
-            <button id="less" aria-label="Уменьшить">−</button>
-            <output id="value" aria-labelledby="parameter-name"></output>
-            <button id="more" aria-label="Увеличить">+</button>
-          </div>
-        </div>
-        <label class="fix"><input type="checkbox" id="fix" role="switch"><span></span></label>
-        <div class="run-actions">
-          <button id="run" class="pill"><svg width="14" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true"><path d="M1 1L13 8L1 15Z"/></svg><span></span></button>
-          <button class="round" id="reset" title="Сбросить условия" aria-label="Сбросить условия">
-            <svg width="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8a7.3 7.3 0 1 1 .8 6M3 2v6h6"/></svg>
-          </button>
-        </div>
-      </div>
-    </section>
-    <section class="review" aria-labelledby="review-title">
-      <div class="review-head">
-        <h2 id="review-title">Разбор</h2>
-        <div class="tabs" role="group" aria-label="Выберите точку зрения">
-          <button data-view="buyer" aria-pressed="true">Покупатель</button>
-          <button data-view="business" aria-pressed="false">Бизнес</button>
-          <button data-view="dev" aria-pressed="false">Разработчик</button>
-        </div>
-      </div>
-      <div id="report"></div>
-      <p class="note">Учебная симуляция в браузере. Цены, нагрузка и время ответа условные. Реальные заказы и платежи не создаются.</p>
-      <section class="task" aria-labelledby="task-title">
-        <div class="task-head">
-          <h3 id="task-title" tabindex="-1">Проверьте себя</h3>
-          <span id="score"></span>
-        </div>
-        <p id="question"></p>
-        <div id="choices" role="group" aria-labelledby="question"></div>
-        <p id="feedback" role="status" aria-atomic="true"></p>
-        <button id="simulate" class="pill" hidden>Проверить в симуляторе ↑</button>
-      </section>
-      <div class="continue">
-        <a id="guide" class="pill ghost"></a>
-        <a class="pill ghost" href="https://t.me/BojooYkt" target="_blank" rel="noopener">Обсудить разработку ↗</a>
-        <a id="continue" class="pill">Следующий эксперимент →</a>
-      </div>
-    </section>
-    <dialog aria-labelledby="list-title">
-      <div class="dialog-head">
-        <h2 id="list-title">Все эксперименты</h2>
-        <form method="dialog"><button class="round" aria-label="Закрыть" autofocus>×</button></form>
-      </div>
-      <div id="topics" role="group" aria-label="Темы экспериментов"></div>
-      <nav id="directory" aria-label="Выберите эксперимент"></nav>
-    </dialog>
-  </main>
-  <footer class="site-footer" data-layout="footer"></footer>
+  <p>Интерактивные примеры теперь в <a href="guides.html">гайдах по технологиям</a>.</p>
 </body>
 </html>

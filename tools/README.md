@@ -6,9 +6,9 @@
 |---|---|
 | `guides/gen.py` | Собирает учебники в `guides/`, `design/` и `ai/` из контента в `guides/*.py`, затем запускает `seo.py` |
 | `seo.py` | Добавляет Open Graph-теги на все страницы и пересобирает `sitemap.xml` |
-| `og/render.py` | Рисует обложки для превью ссылок `og/cover.jpg`, `og/guides.jpg`, `og/design.jpg`, `og/ai.jpg`, `og/parts.jpg`, `og/lab.jpg` |
+| `og/render.py` | Рисует обложки для превью ссылок `og/cover.jpg`, `og/guides.jpg`, `og/design.jpg`, `og/ai.jpg`, `og/parts.jpg` |
 | `test_architecture.py` | Проверяет передачу выбора покупателя на схему, подтверждение, обработку отказа, сбои и доступность компонентов с клавиатуры |
-| `test_lab.py` | Проверяет вступление на главной, навигацию, эксперименты, переключение режимов и ссылки на уроки |
+| `test_simulations.py` | Проверяет главную, ссылки на учебники, интерактивные схемы и задания |
 | `icons.py` | Рисует favicon (`favicon.svg`, `favicon.ico`), иконки для iPhone и Android и `site.webmanifest` |
 
 ## Учебники
@@ -49,9 +49,14 @@ python -X utf8 tools/guides/gen.py
 ```bash
 python -B -X utf8 tools/guides/gen.py
 python -B -X utf8 tools/test_guides.py
+python -B -X utf8 tools/test_simulations.py
 ```
 
 У `guides/symfony-patterns.html` и `guide.html` основная часть написана вручную. Генератор заменяет только практику между метками `<!-- practice -->` и `<!-- /practice -->`, затем выполняет общую SEO-сборку. Вручную изменять содержимое между метками бессмысленно, оно перезапишется. Галерея стилей и проекты остаются отдельными страницами.
+
+### Симуляции в главах
+
+В `SIMULATIONS` в `guides/gen.py` укажите имя учебника, идентификатор главы и список сценариев из `simulations/cases.js`. Сборка добавит кнопки рядом с текстом и подключит проигрыватель только в нужных учебниках. Для страницы с ручной вёрсткой добавьте те же подключения и кнопки в HTML, как в `guides/symfony-patterns.html`. При сборке обновляется `simulations/links.js`. Код перенаправления в `lab.html` использует только адреса из этого файла.
 
 ## Open Graph и sitemap
 

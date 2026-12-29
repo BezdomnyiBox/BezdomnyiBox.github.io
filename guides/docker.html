@@ -31,6 +31,10 @@
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
   <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
+  <link rel="stylesheet" href="../simulations/player.css">
+  <script src="../simulations/cases.js" defer></script>
+  <script src="../simulations/scene.js" defer></script>
+  <script src="../simulations/player.js" defer></script>
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
@@ -133,6 +137,7 @@ docker compose up -d --build        # собрать и запустить вс�
 docker compose logs -f api          # логи одного сервиса
 docker compose exec db psql -U app  # консоль базы
 docker compose down                 # остановить (данные в томе сохранятся)</code></pre>
+          <button type="button" class="sim-open" id="sim-sale" aria-haspopup="dialog" hidden></button>
         </section>
         <section class="lesson" id="network">
           <h2><span>05</span>Сети и тома</h2>

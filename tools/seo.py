@@ -35,8 +35,6 @@ def url_of(rel):
 
 
 def image_of(rel):
-    if rel == "lab.html":
-        return "og/lab.jpg"
     if rel == "projects/parts-manager.html":
         return "og/parts.jpg"
     if rel.startswith("design"):
@@ -106,7 +104,7 @@ def write_sitemap(all_pages):
 
 
 def main():
-    site_pages = [p for p in pages() if rel_path(p) not in SKIP]
+    site_pages = [p for p in pages() if rel_path(p) not in SKIP and rel_path(p) != "lab.html"]
     for p in site_pages:
         add_og(p)
     write_sitemap(site_pages)

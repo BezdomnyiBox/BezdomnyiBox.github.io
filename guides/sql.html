@@ -31,6 +31,10 @@
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
   <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
+  <link rel="stylesheet" href="../simulations/player.css">
+  <script src="../simulations/cases.js" defer></script>
+  <script src="../simulations/scene.js" defer></script>
+  <script src="../simulations/player.js" defer></script>
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
@@ -121,6 +125,7 @@ FROM customers c
 LEFT JOIN orders o ON o.customer_id = c.id
 WHERE o.id IS NULL;</code></pre>
           <p><code>LEFT JOIN</code> сохраняет все строки левой таблицы, а поля правой, для которых пары нет, заполняет <code>NULL</code>. На этом построен приём «найти записи без пары».</p>
+          <button type="button" class="sim-open" id="sim-nplusone" aria-haspopup="dialog" hidden></button>
         </section>
         <section class="lesson" id="group">
           <h2><span>04</span>GROUP BY и агрегаты</h2>
@@ -187,6 +192,7 @@ SELECT * FROM orders WHERE status = 'paid' ORDER BY created_at DESC, id DESC LIM
 -- Seq Scan   — последовательное чтение, часто выгодно для трёх строк
 -- Index Scan — чтение через индекс с обращениями к таблице</code></pre>
           <ul><li>Сравнивайте план и время до и после добавления индекса на типичных данных. <code>EXPLAIN ANALYZE</code> реально выполняет запрос, включая запись.</li><li>Порядок полей в составном индексе важен: индекс <code>(status, created_at)</code> поможет запросу по <code>status</code>, для поиска только по дате часто эффективнее отдельный индекс.</li><li>Индексы ускоряют чтение, но замедляют запись — не создавайте их «на всякий случай».</li></ul>
+          <button type="button" class="sim-open" id="sim-index" aria-haspopup="dialog" hidden></button>
         </section>
         <section class="lesson" id="tx">
           <h2><span>08</span>Транзакции и N+1</h2>
@@ -205,6 +211,8 @@ COMMIT;</code></pre>
           <p>При уровне Read Committed второй конкурентный UPDATE той же строки дождётся окончания первого, затем после его фиксации заново проверит условие на свежей версии строки. Проверка остатка отдельным SELECT без блокировки такой гарантии не даёт.</p>
           <p>Проблема <strong>N+1</strong> — частая беда ORM: один запрос за списком заказов и ещё по запросу на клиента каждого заказа. Решение — загрузить связь сразу: <code>JOIN</code> в SQL, <code>leftJoin()-&gt;addSelect()</code> в Doctrine, <code>selectinload()</code> в SQLAlchemy.</p>
           <div class="tiles"><div class="good"><h3>Запомнить</h3><ul><li>Сначала <code>WHERE</code>, потом <code>GROUP BY</code>, потом <code>HAVING</code>.</li><li><code>LEFT JOIN ... WHERE right.id IS NULL</code> — поиск записей без пары.</li><li><code>ROW_NUMBER() OVER (PARTITION BY ...)</code> — топ-N в каждой группе.</li><li>Медленный запрос → <code>EXPLAIN ANALYZE</code> → индекс.</li></ul></div><div class="bad"><h3>Частые ошибки</h3><ul><li>Склейка SQL из строк с пользовательским вводом — SQL-инъекция. Только параметры.</li><li><code>= NULL</code> вместо <code>IS NULL</code>.</li><li><code>SELECT *</code> в коде приложения: лишние данные и поломки при изменении схемы.</li><li>N+1 запросов в цикле.</li></ul></div></div>
+          <button type="button" class="sim-open" id="sim-stock" aria-haspopup="dialog" hidden></button>
+          <button type="button" class="sim-open" id="sim-rollback" aria-haspopup="dialog" hidden></button>
         </section>
         <section class="lesson" id="practice">
           <h2>Практическая задача</h2>

@@ -31,6 +31,10 @@
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
   <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
+  <link rel="stylesheet" href="../simulations/player.css">
+  <script src="../simulations/cases.js" defer></script>
+  <script src="../simulations/scene.js" defer></script>
+  <script src="../simulations/player.js" defer></script>
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
@@ -58,6 +62,7 @@
           <p>Покупатель берёт щётки за 1 490 ₽ и омыватель за 290 ₽. Менеджер обещал бесплатную доставку от 2 000 ₽ включительно. До этой суммы доставка стоит 250 ₽. Как проверить изменение тарифа, не оформляя заказы вручную?</p>
           <p>Отделим расчёт от сайта. На входе массив цен в копейках, одна цена на штуку. На выходе сумма заказа вместе с доставкой. Пустая корзина недопустима. Нулевая цена разрешена для подарка.</p>
           <ul><li>Обычный заказ обойдётся в <code>149000 + 29000 + 25000 = 203000</code> копеек. Порог проверяем до прибавления доставки.</li><li>Если товары стоят 1 999,99 ₽, к ним прибавляем доставку. Если ровно 2 000 ₽, доставку уже оплачивает магазин.</li><li>Проверка одной копейки по обе стороны порога отличит условия <code>&gt;</code> и <code>&gt;=</code>. Тесты только на 1 000 и 3 000 ₽ пропустят ошибку.</li></ul>
+          <button type="button" class="sim-open" id="sim-shipping" aria-haspopup="dialog" hidden></button>
         </section>
         <section class="lesson" id="setup">
           <h2><span>02</span>Готовим отдельный проект</h2>
@@ -111,6 +116,7 @@ final class CheckoutTest extends TestCase
 }</code></pre>
           <pre><code class="language-bash">php vendor/bin/phpunit CheckoutTest.php --testdox</code></pre>
           <p>Ожидаем две успешные проверки и три ошибки. В наборе «ровно порог» результат 225000 превышает ожидаемый на 25000. Эта разница подсказывает, что в сумму попала доставка. Если вместо отчёта видите Class not found, сначала проверьте установку зависимостей.</p>
+          <button type="button" class="sim-open" id="sim-returns" aria-haspopup="dialog" hidden></button>
         </section>
         <section class="lesson" id="green">
           <h2><span>04</span>Исправляем расчёт</h2>

@@ -46,7 +46,7 @@
       why: 'Повторный поиск одной модификации обходится дешевле. Если ключа нет, сервис читает каталог. Наличие и цена проверяются отдельно при оформлении.',
       language: 'Python · Redis',
       code: 'key = f"wipers:{model}:{year}:{body}"\nraw = redis.get(key)\nif raw is None:\n    raw = json.dumps(catalog.find(model, year, body))\n    redis.setex(key, 300, raw)\nreturn json.loads(raw)',
-      guide: ['../lab.html#cache', 'Эксперимент с устаревшим кешем']
+      guide: ['../guides/symfony-patterns.html#sim-cache', 'Эксперимент с устаревшим кешем']
     },
     db: {
       title: 'PostgreSQL · хранилище',
@@ -70,7 +70,7 @@
       why: 'Проверка уникальности в самой базе защищает от дублей даже при одновременной доставке. Продавец связывается с покупателем один раз.',
       language: 'SQL · уникальный идентификатор',
       code: 'CREATE UNIQUE INDEX crm_external_id\nON tickets (external_id);\n\nINSERT INTO tickets (external_id, payload)\nVALUES ($1, $2)\nON CONFLICT (external_id) DO NOTHING;',
-      guide: ['../lab.html#queue', 'Эксперимент с доставкой сообщений']
+      guide: ['../guides/messenger.html#sim-queue', 'Эксперимент с доставкой сообщений']
     }
   };
 

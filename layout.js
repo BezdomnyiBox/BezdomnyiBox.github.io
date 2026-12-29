@@ -1,7 +1,7 @@
 // Общие шапка и подвал для всех страниц.
 // Подключение: <script src="layout.js" data-base="" data-page="home" defer></script>
 //   data-base — путь до корня сайта ("" для корня, "../" для страниц в папках guides/ и design/)
-//   data-page — какой пункт меню подсветить: home | lab | guides | design | ai
+//   data-page — какой пункт меню подсветить: home | guides | design | ai
 (function () {
   var script = document.currentScript;
   var base = script.dataset.base || '';
@@ -27,8 +27,6 @@
     '<div class="wrap">' + logo +
       '<nav id="navigation" class="site-nav" aria-label="Основная навигация">' +
         '<a href="' + base + 'index.html#projects">Проекты</a>' +
-        '<a href="' + base + 'lab.html"' + current('lab') + '>Под капотом</a>' +
-        '<a href="' + base + 'index.html#tech">Технологии</a>' +
         '<a href="' + base + 'guides.html"' + current('guides') + '>Гайды</a>' +
         '<a href="' + base + 'design.html"' + current('design') + '>Дизайн</a>' +
         '<a href="' + base + 'ai.html"' + current('ai') + '>AI</a>' +
@@ -87,7 +85,6 @@
           '<li><a href="' + base + 'ai/symfony-ai.html">Symfony AI</a></li>' +
         '</ul></div>' +
         '<div><p class="footer-h">Обо мне</p><ul>' +
-          '<li><a href="' + base + 'lab.html">Под капотом</a></li>' +
           '<li><a href="' + base + 'projects/parts-manager.html">ИИ-менеджер</a></li>' +
           '<li><a href="' + base + 'projects/supply.html">Подбор поставщика</a></li>' +
           '<li><a href="' + base + 'projects/returns.html">Приёмка возвратов</a></li>' +
