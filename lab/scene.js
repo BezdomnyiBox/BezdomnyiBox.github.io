@@ -139,9 +139,9 @@ window.drawLab = function drawLab(canvas, scene, phase, count, failed, progress 
     }
     stripe(x+10,y+2,h-2,3,3,tint[1],true);
   }
-  function bot() {
+  function bot(accent) {
     block(19,13,1,10,9,10,navy);
-    block(16,12,9,16,12,7,white);
+    block(16,12,9,16,12,7,accent);
     const [x,y]=point(24,18,16);
     px(x-21,y-27,42,26,ink);px(x-18,y-30,36,32,ink);
     px(x-19,y-25,38,22,'#acb8d7');px(x-16,y-28,32,27,'#fffefa');
@@ -149,10 +149,12 @@ window.drawLab = function drawLab(canvas, scene, phase, count, failed, progress 
     px(x-14,y-23,28,17,ink);px(x-16,y-21,32,13,ink);
     const glow = failed && phase===3 ? '#ff856e':'#64fad7';
     px(x-10,y-19,4,6,glow);px(x+6,y-19,4,6,glow);
-    px(x-3,y-11,6,2,glow);
+    if (scene==='confirm') {
+      px(x-5,y-12,2,2,glow);px(x+3,y-12,2,2,glow);px(x-3,y-10,6,2,glow);
+    } else px(x-3,y-11,6,2,glow);
     px(x-1,y-36,2,6,ink);px(x-3,y-40,6,6,ink);px(x-2,y-39,4,4,'#ff694e');
     for (const side of [-26,18]) {
-      px(x+side,y-21,8,16,ink);px(x+side+2,y-19,4,12,'#ffc72d');
+      px(x+side,y-21,8,16,ink);px(x+side+2,y-19,4,12,accent[1]);
     }
   }
   function customer(x,y,facing,tint,alt) {
@@ -200,18 +202,26 @@ window.drawLab = function drawLab(canvas, scene, phase, count, failed, progress 
     const [u,v]=point(x,y);
     px(u,v-2,2,2,'#4fb566');px(u+2,v-1,2,2,'#63be68');px(u+1,v-3,2,1,'#fffbd9');
   }
-  const tint = ({warehouse:blue,delivery:gold,checkout:red,shop:purple,returns:green,bank:blue})[scene];
+  const tint = ({warehouse:blue,delivery:gold,checkout:red,shop:purple,returns:green,bank:blue,rollback:purple,search:green})[scene];
+  const storefront = ['shop','checkout','bank','search'].includes(scene);
+  const botColor = ({robot:gold,confirm:green,tokens:purple})[scene];
   tree(4,10);tree(4,19,true);
   tree(50,5);tree(51,11,true);
   if (tint) {
-    building(tint, ['shop','checkout','bank'].includes(scene));
-  } else if (scene==='robot') {
-    server(9,8,25,blue);server(31,6,26,purple);bot();
+    building(tint, storefront);
+  } else if (botColor) {
+    server(9,8,25,botColor);server(31,6,26,blue);bot(botColor);
+    if (scene==='tokens') {
+      // Строки переписки в пузыре над терминалом.
+      px(157,19,32,20,ink);px(159,21,28,16,'#fffefa');
+      px(163,24,17,2,ink);px(163,28,21,2,ink);px(163,32,12,2,ink);
+      px(161,39,5,3,ink);px(159,42,4,2,ink);
+    }
   } else {
     const units=scene==='scale' ? Math.min(count,5):3;
     for(let i=0;i<units;i++){
       const x=8+(i%3)*12, y=i<3?6:17;
-      server(x,y,i%2?42:34,scene==='data'?gold:blue);
+      server(x,y,i%2?42:34,scene==='data'?gold:scene==='nplusone'?green:blue);
     }
     if(units<=3) {
       block(15,18,0,17,5,6,white);
@@ -222,19 +232,20 @@ window.drawLab = function drawLab(canvas, scene, phase, count, failed, progress 
   }
   tree(4,35);
   const travel = Math.round(progress*4);
-  if(scene==='returns') { crate(12,25);crate(17,25);crate(14,25,7); }
+  if(scene==='rollback') { crate(11,24);crate(22,24); }
+  else if(scene==='returns') { crate(12,25);crate(17,25);crate(14,25,7); }
   else if (scene==='delivery' || scene==='queue') {
     van(7+travel,28,scene==='delivery'?blue:red);crate(25,23);
   } else if (scene==='warehouse') {crate(11,24);crate(16,24);crate(13,24,7);}
   if(scene==='queue') {crate(35,21);crate(40,21);crate(45,21);}
-  else van(35+travel,15,scene==='warehouse'?gold:blue);
+  else van(35+travel,15,scene==='warehouse'?gold:botColor || blue);
   cone(36,27);cone(48,28);
   if(scene==='warehouse') {
     const points=[[24,36],[37,32],[17,39],[46,38],[10,37]];
     points.slice(0,count).forEach(([x,y],i)=> customer(x,y-travel,i%2===1,[red,blue,green,purple,gold][i],i%2===0));
   } else {
     customer(30,35-travel,true,blue,false);
-    if(scene==='shop' || scene==='bank' || scene==='checkout') customer(16,32-travel,false,gold,true);
+    if(storefront) customer(16,32-travel,false,gold,true);
     if(scene==='delivery') customer(42,38,false,green,true);
   }
   tree(50,38,true);
