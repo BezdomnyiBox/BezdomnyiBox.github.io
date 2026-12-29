@@ -30,6 +30,10 @@
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
   <script src="../vendor/prism.js" defer></script>
+  <link rel="stylesheet" href="../simulations/player.css">
+  <script src="../simulations/cases.js" defer></script>
+  <script src="../simulations/scene.js" defer></script>
+  <script src="../simulations/player.js" defer></script>
   <style>
     /* Первый экран учебника */
     .hero-sf {
@@ -372,6 +376,7 @@ final class CachedExchangeRates implements ExchangeRatesInterface
             <div class="good"><h3>Когда применять</h3><ul><li>Кеш, логирование, повторные попытки, метрики вокруг существующего сервиса.</li><li>Когда исходный класс чужой или его нельзя менять.</li></ul></div>
             <div class="bad"><h3>Подводные камни</h3><ul><li>Декоратор обязан реализовать <strong>весь</strong> интерфейс, даже методы, которые просто проксирует.</li><li>Цепочка из трёх-четырёх декораторов усложняет отладку — следите за порядком (<code>priority</code>).</li></ul></div>
           </div>
+          <button type="button" class="sim-open" id="sim-cache" aria-haspopup="dialog" hidden></button>
         </section>
 
         <!-- 06 Adapter -->

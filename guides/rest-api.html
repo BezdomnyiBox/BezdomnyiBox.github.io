@@ -31,6 +31,10 @@
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
   <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
+  <link rel="stylesheet" href="../simulations/player.css">
+  <script src="../simulations/cases.js" defer></script>
+  <script src="../simulations/scene.js" defer></script>
+  <script src="../simulations/player.js" defer></script>
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
@@ -73,10 +77,12 @@ Content-Type: application/json
           <ul><li><code>GET</code> — получить. Не меняет данные, можно кешировать.</li><li><code>POST</code> — создать или запустить действие.</li><li><code>PUT</code> — заменить ресурс целиком.</li><li><code>PATCH</code> — изменить часть полей.</li><li><code>DELETE</code> — удалить.</li></ul>
           <p><strong>Идемпотентность</strong> означает, что повтор одинакового запроса имеет тот же ожидаемый эффект на сервере, что и одно выполнение. Ответы могут различаться. Первый DELETE вернул 204, повторный — 404, ресурс в обоих случаях отсутствует. HTTP гарантирует такую семантику для GET, PUT и DELETE. Для POST и PATCH нужна отдельная договорённость.</p>
           <p>Например, при создании заказа сервер может хранить результат под ключом <code>Idempotency-Key</code> вместе с владельцем и параметрами запроса. Для того же ключа и того же тела он возвращает исходный заказ. Другие параметры с тем же ключом отклоняет. Проверка и запись должны выдерживать два одновременных запроса.</p>
+          <button type="button" class="sim-open" id="sim-charge" aria-haspopup="dialog" hidden></button>
         </section>
         <section class="lesson" id="codes">
           <h2><span>03</span>Коды ответов</h2>
           <ul><li><code>200 OK</code> — успех. <code>201 Created</code> — создано (плюс заголовок <code>Location</code>). <code>204 No Content</code> — успех без тела.</li><li><code>400 Bad Request</code> — некорректный запрос. <code>422 Unprocessable Content</code> — ошибки валидации.</li><li><code>401 Unauthorized</code> — не аутентифицирован («кто вы?»). <code>403 Forbidden</code> — нет прав («знаем, кто вы, но нельзя»).</li><li><code>404 Not Found</code> — ресурса нет. <code>409 Conflict</code> — конфликт состояния (заказ уже оплачен).</li><li><code>429 Too Many Requests</code> — превышен лимит запросов.</li><li><code>5xx</code> — ошибка сервера, клиент в ней не виноват.</li></ul>
+          <button type="button" class="sim-open" id="sim-supplier" aria-haspopup="dialog" hidden></button>
         </section>
         <section class="lesson" id="design">
           <h2><span>04</span>Проектирование ресурсов</h2>

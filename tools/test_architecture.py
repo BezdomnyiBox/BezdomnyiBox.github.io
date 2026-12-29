@@ -148,10 +148,7 @@ def check_layout(page):
             assert page.eval_on_selector("#node-info", "e => e.scrollWidth <= e.clientWidth")
             link = urlparse(page.eval_on_selector("#node-guide", "e => e.href"))
             source = (ROOT / link.path.lstrip("/")).read_text(encoding="utf-8")
-            if link.path == "/lab.html":
-                assert f"id: '{link.fragment}'" in (ROOT / "lab/cases.js").read_text(encoding="utf-8")
-            else:
-                assert f'id="{link.fragment}"' in source
+            assert f'id="{link.fragment}"' in source
             page.keyboard.press("Escape")
             assert button.evaluate("b => document.activeElement === b")
 

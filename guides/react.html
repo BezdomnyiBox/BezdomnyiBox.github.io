@@ -31,6 +31,10 @@
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
   <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
+  <link rel="stylesheet" href="../simulations/player.css">
+  <script src="../simulations/cases.js" defer></script>
+  <script src="../simulations/scene.js" defer></script>
+  <script src="../simulations/player.js" defer></script>
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
@@ -141,6 +145,7 @@ export function PartList({ query }: { query: string }) {
 }</code></pre>
           <ul><li><code>[]</code> привязывает эффект к монтированию. В режиме разработки Strict Mode может дополнительно выполнить запуск, очистку и повторный запуск. Проверьте, что при этом остаётся одна подписка.</li><li>Без массива эффект выполняется после каждого зафиксированного рендера. Добавляйте в зависимости все реактивные значения, которые читает эффект.</li><li>Функция, которую вернул эффект, — очистка: она вызывается перед следующим запуском и при удалении компонента.</li></ul>
           <p>В реальных проектах загрузку данных удобнее отдать <strong>TanStack Query</strong>: он сам кеширует ответы, повторяет запросы и хранит статус загрузки.</p>
+          <button type="button" class="sim-open" id="sim-search" aria-haspopup="dialog" hidden></button>
         </section>
         <section class="lesson" id="lists">
           <h2><span>04</span>Списки и ключи</h2>

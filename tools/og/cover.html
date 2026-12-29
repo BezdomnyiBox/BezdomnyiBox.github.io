@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Обложка 1200×630</title>
-  <!-- Шаблон обложек для превью ссылок. Вариант выбирается параметром cover.html?v=main | guides | design | ai | parts | lab -->
+  <!-- Шаблон обложек для превью ссылок. Вариант выбирается параметром cover.html?v=main | guides | design | ai | parts -->
   <link rel="stylesheet" href="../../fonts/base.css">
   <style>
     * { box-sizing: border-box; margin: 0; }
@@ -24,11 +24,9 @@
     .cloud { position: absolute; top: 137px; left: 620px; width: 172px; }
     .main { background: white; color: #090909; }
     .main .cloud { display: none; }
-    .main .cat { width: 108px; bottom: 270px; right: 92px; }
+    .main .cat { width: 98px; bottom: 240px; right: 72px; }
+    .main h1 { font-size: 70px; }
     .main .chips span { background: #f5f5f7; }
-    .lab { background: #dcecff; }
-    .lab .cat { width: 530px; bottom: 138px; right: 20px; image-rendering: pixelated; }
-    .lab .cloud { display: none; }
     .parts { color: #101015; background: #c9f5df; }
     .parts h1 { font-size: 70px; }
     .parts .cat { width: 430px; bottom: 120px; right: 45px; }
@@ -47,11 +45,6 @@
 
   <script>
     const VARIANTS = {
-      lab: {
-        kicker: 'Интернет-магазин',
-        title: '<b>Под капотом</b>',
-        chips: ['15 экспериментов', 'Склад', 'Платежи', 'ИИ'],
-      },
       parts: {
         kicker: 'Интерактивная демонстрация',
         title: 'ИИ-менеджер<br>по автозапчастям',
@@ -59,7 +52,7 @@
       },
       main: {
         kicker: 'Портфолио',
-        title: 'Fullstack-разработчик',
+        title: 'Создам интернет-магазин<br>и автоматизирую заказы',
         chips: ['PHP · Symfony', 'React · TypeScript', 'AI и LLM', 'Гайды', 'Дизайн'],
       },
       guides: {
@@ -80,10 +73,6 @@
     };
     const v = VARIANTS[new URLSearchParams(location.search).get('v')] || VARIANTS.main;
     if (v === VARIANTS.main) document.body.classList.add('main');
-    if (v === VARIANTS.lab) {
-      document.body.classList.add('lab');
-      document.querySelector('.cat').src = '../../art/lab.png';
-    }
     if (v === VARIANTS.parts) {
       document.body.classList.add('parts');
       document.querySelector('.cat').src = '../../art/parts-car.svg';

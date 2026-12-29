@@ -139,6 +139,45 @@ def update_handwritten(slug, filename):
                     encoding="utf-8", newline="\n")
 
 
+# Каждая кнопка следует за разбором своей темы. В ручном учебнике
+# symfony-patterns.html кнопка находится в главе о декораторе.
+SIMULATIONS = {
+    "sql": {"join": ["nplusone"], "indexes": ["index"], "tx": ["stock", "rollback"]},
+    "rest-api": {"methods": ["charge"], "codes": ["supplier"]},
+    "docker": {"compose": ["sale"]},
+    "messenger": {"retry": ["queue"]},
+    "phpunit": {"rule": ["shipping"], "red": ["returns"]},
+    "react": {"effects": ["search"]},
+    "tool-calling": {"results": ["price"]},
+    "langgraph": {"interrupt": ["confirm"]},
+    "llm-api": {"tokens": ["tokens"]},
+}
+SIMULATION_HEAD = """\n  <link rel="stylesheet" href="../simulations/player.css">
+  <script src="../simulations/cases.js" defer></script>
+  <script src="../simulations/scene.js" defer></script>
+  <script src="../simulations/player.js" defer></script>"""
+
+def simulations(slug, section):
+    return "".join(
+        f'\n          <button type="button" class="sim-open" id="sim-{name}" aria-haspopup="dialog" hidden></button>'
+        for name in SIMULATIONS.get(slug, {}).get(section, [])
+    )
+
+
+def simulation_links():
+    # Каталог и старые закладки используют те же адреса, что и готовые учебники.
+    links = {}
+    for folder in ("guides", "ai"):
+        for page in sorted((ROOT / folder).glob("*.html")):
+            for name in re.findall(r'class="sim-open" id="sim-([a-z-]+)"', page.read_text(encoding="utf-8")):
+                if name in links:
+                    raise ValueError(f"Повтор симуляции {name}")
+                links[name] = page.relative_to(ROOT).as_posix()
+    rows = "".join(f"  {name}: '{url}',\n" for name, url in links.items())
+    data = "// Создано tools/guides/gen.py\nwindow.simulationLinks = {\n" + rows + "};\n"
+    (ROOT / "simulations/links.js").write_text(data, encoding="utf-8", newline="\n")
+
+
 def page(g):
     plain, bold = g["h1"]
     slug = g["slug"]
@@ -147,10 +186,12 @@ def page(g):
         raise ValueError(f"{slug}: повторяющийся или зарезервированный id раздела")
     title = f"{plain} {bold}"
     toc = "".join(f'<li><a href="#{sid}">{html.escape(t)}</a></li>' for sid, t, _ in g["sections"])
+    if not SIMULATIONS.get(slug, {}).keys() <= headings.keys():
+        raise ValueError(f"В {slug} нет раздела для симуляции")
     sections = "\n".join(
         f'        <section class="lesson" id="{sid}">\n'
         f'          <h2><span>{n:02d}</span>{html.escape(t)}</h2>\n'
-        + "\n".join("          " + block(b) for b in blocks) +
+        + "\n".join("          " + block(b) for b in blocks) + simulations(slug, sid) +
         "\n        </section>"
         for n, (sid, t, blocks) in enumerate(g["sections"], 1)
     )
@@ -164,6 +205,8 @@ def page(g):
     parent_title, parent_url = g.get("parent", ("Гайды", "../guides.html"))
     page_key = g.get("page", "guides")
     head_extra = g.get("head_extra", "")
+    if slug in SIMULATIONS:
+        head_extra += SIMULATION_HEAD
     return f"""<!doctype html>
 <html lang="ru">
 <head>
@@ -230,4 +273,5 @@ if __name__ == "__main__":
         print("written", g["slug"], len(g["sections"]), "sections")
     update_handwritten("symfony-patterns", "guides/symfony-patterns.html")
     update_handwritten("guide", "guide.html")
+    simulation_links()
     seo.main()

@@ -29,6 +29,7 @@
   <script src="theme.js"></script>
   <script src="layout.js" data-base="" data-page="guides" defer></script>
   <script src="guides-data.js" defer></script>
+  <script src="simulations/links.js" defer></script>
   <style>
     .hero-sm {
       margin-top: 16px; border-radius: var(--radius-xl); color: var(--text); text-align: center;
@@ -43,11 +44,11 @@
     .card .meta { margin-top: 6px; }
     .catalog-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 32px 0; flex-wrap: wrap; }
     .catalog-tools .tabs { margin: 0; flex-wrap: wrap; overflow: visible; }
-    .catalog-tools input { background: var(--tile); color: var(--text); border: 1px solid var(--line); padding: 11px 18px; border-radius: 24px; font: inherit; width: min(100%, 300px); }
+    .catalog-tools input { background: var(--tile); color: var(--text); border: 1px solid var(--line); padding: 11px 18px; border-radius: 24px; font: inherit; width: min(100%, 264px); }
     .catalog-tools input::placeholder { color: var(--muted); }
     #guides .meta { margin-top: auto; padding-top: 10px; }
     #guides h2 { overflow-wrap: anywhere; }
-    @media (max-width: 1000px) {
+    @media (max-width: 1230px) {
       .catalog-tools input { width: 100%; }
       .catalog-tools { margin: 22px 0 30px; }
     }
@@ -72,13 +73,14 @@
   <main class="wrap">
     <div class="hero-sm">
       <h1>Гайды <b>по технологиям</b></h1>
-      <p>Разбирайте примеры из интернет-магазина, решайте задачи и проверяйте себя в конце каждого урока.</p>
+      <p>Разбирайте код, запускайте симуляции и проверяйте себя на задачах из интернет-магазина.</p>
     </div>
 
     <div class="catalog-tools">
       <div class="tabs" role="group" aria-label="Темы гайдов">
         <button type="button" aria-pressed="true" data-filter="all">Все</button>
         <button type="button" aria-pressed="false" data-filter="own">Мои учебники</button>
+        <button type="button" aria-pressed="false" data-filter="sim">С симуляциями</button>
         <button type="button" aria-pressed="false" data-filter="dev">Разработка</button>
         <button type="button" aria-pressed="false" data-filter="ai">AI и LLM</button>
         <button type="button" aria-pressed="false" data-filter="design">Дизайн</button>
@@ -99,16 +101,18 @@
       const grid = document.getElementById('guides');
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+      const interactive = new Set(Object.values(window.simulationLinks));
       const card = (g, kind) => {
+        const sim = interactive.has(g.url);
         const external = /^https?:/.test(g.url);
         const topic = g.url.startsWith('ai/') ? 'ai' : g.url.startsWith('design/') || g.url === 'guide.html' ? 'design' : 'dev';
         const glyph = g.pixel ? `<img src="art/icons/${esc(g.pixel)}.svg" alt="" width="20" height="20">` : esc(g.icon || '↗');
-        return `<a class="card" data-kind="${kind}" data-topic="${external ? 'link' : topic}" href="${esc(g.url)}"${external ? ' target="_blank" rel="noopener"' : ''}>
+        return `<a class="card" data-kind="${kind}" data-sim="${sim}" data-topic="${external ? 'link' : topic}" href="${esc(g.url)}"${external ? ' target="_blank" rel="noopener"' : ''}>
           <div class="tile"><div class="icon i-${esc(g.color || 'link')}" aria-hidden="true">${glyph}</div></div>
           <span class="cat">${esc(g.category || '')}</span>
           <h2>${esc(g.title)}</h2>
           <span class="desc">${esc(g.description || '')}</span>
-          <span class="meta">${external ? '<b>Внешний сайт ↗</b>' : '<b>Урок и тест →</b>'}</span>
+          <span class="meta">${external ? '<b>Внешний сайт ↗</b>' : sim ? '<b>Урок с симуляцией →</b>' : '<b>Урок и тест →</b>'}</span>
         </a>`;
       };
 
@@ -123,7 +127,7 @@
       function update() {
         const words = search.value.toLowerCase().trim().split(/\s+/);
         for (const card of cards) {
-          const match = [card.dataset.kind, card.dataset.topic, 'all'].includes(topic);
+          const match = topic === 'sim' ? card.dataset.sim === 'true' : [card.dataset.kind, card.dataset.topic, 'all'].includes(topic);
           const text = card.textContent.toLowerCase();
           card.hidden = !match || !words.every(word => text.includes(word));
         }

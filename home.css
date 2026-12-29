@@ -1,21 +1,22 @@
 /* Вступление использует основной цвет страницы в обеих темах. */
 .landscape {
-  display: grid; grid-template-columns: 1.35fr 1fr; align-items: center;
-  gap: clamp(24px, 5vw, 72px); padding-block: clamp(44px, 5vw, 78px);
+  display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  align-items: end; gap: clamp(24px, 5vw, 78px);
+  padding-block: clamp(26px, 3vw, 46px) clamp(36px, 4vw, 60px);
   border-bottom: 1px solid var(--line);
 }
-.identity { display: flex; align-items: center; gap: clamp(14px, 1.8vw, 26px); }
-.identity h1 {
-  margin-left: -.05em; font-size: clamp(50px, 6.8vw, 94px); font-weight: 500;
-  letter-spacing: -.06em; line-height: 1.06;
+.identity { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 19px; font-weight: 500; letter-spacing: -.025em; }
+.landscape h1 {
+  margin-left: -.04em; font-size: clamp(32px, 4.25vw, 60px); font-weight: 500;
+  letter-spacing: -.06em; line-height: 1.06; text-wrap: balance;
 }
 .landscape .cat {
-  flex: none; width: clamp(46px, 5.3vw, 74px); min-height: 44px;
+  flex: none; width: 46px; min-height: 44px;
   padding: 0; border: 0; background: none; border-radius: 6px; touch-action: manipulation;
 }
 .cat img { display: block; width: 100%; height: auto; }
-.role { font-size: clamp(22px, 2vw, 28px); font-weight: 500; letter-spacing: -.04em; line-height: 1.2; }
-.bio { margin-top: 10px; font-size: clamp(17px, 1.5vw, 21px); letter-spacing: -.02em; line-height: 1.4; color: var(--muted); }
+.bio { font-size: clamp(17px, 1.55vw, 22px); letter-spacing: -.025em; line-height: 1.35; max-width: 34ch; }
+.intro-home .pill { margin-top: 20px; }
 @keyframes hop { 45% { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: no-preference) {
   .cat.reacting img { animation: hop 300ms ease-in-out; }
@@ -65,8 +66,10 @@ a.project:is(:hover, :focus-visible) .try, .manager .try:is(:hover, :focus-visib
 body:has(.contact) .site-footer { margin-top: 0; }
 @media (max-width: 720px) {
   .landscape { grid-template-columns: 1fr; gap: 16px; padding-block: 28px 30px; }
-  .identity h1 { font-size: clamp(44px, 12.5vw, 62px); }
-  .bio { margin-top: 6px; }
+  .identity { font-size: 17px; margin-bottom: 12px; }
+  .landscape h1 { font-size: clamp(24px, 7.55vw, 46px); }
+  .bio { max-width: 42ch; }
+  .intro-home .pill { margin-top: 16px; }
   .project-list { grid-template-columns: 1fr; gap: 14px; margin-top: 20px; }
   .project h3 { font-size: clamp(27px, 7.3vw, 38px); }
   .project p { margin-bottom: 6px; }
@@ -77,22 +80,4 @@ body:has(.contact) .site-footer { margin-top: 0; }
   .tech-list a::after { grid-area: 1 / 2; }
   .tech-list span { grid-row: 2; font-size: 16px; }
   .contact p { font-size: 17px; }
-}
-
-.lab-banner {
-  display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; column-gap: 5%;
-  background: var(--tile); color: var(--text); padding: 38px clamp(24px, 3.2vw, 46px);
-  border-radius: var(--radius-xl);
-}
-.lab-banner > div { grid-area: 2 / 1; }
-.lab-banner .total { grid-area: 1 / 1; margin-bottom: 15px; font-size: 17px; }
-.lab-banner img { grid-area: 1 / 2 / 3; width: 100%; height: auto; image-rendering: pixelated; }
-.lab-banner p { color: var(--muted); font-size: clamp(17px, 1.5vw, 20px); letter-spacing: -.02em; line-height: 1.35; margin: 18px 0 26px; }
-.lab-banner .pill { font-size: 17px; gap: 20px; }
-.lab-banner:hover .pill { background: var(--text); color: var(--bg); }
-@media (max-width: 720px) {
-  .lab-banner { display: flex; flex-direction: column; padding: 20px 24px 28px; }
-  .lab-banner .total { order: -1; align-self: flex-start; margin: 0 0 8px; font-size: 15px; }
-  .lab-banner img { max-width: 330px; order: -2; }
-  .lab-banner p { margin: 14px 0 20px; }
 }

@@ -31,6 +31,10 @@
   <script src="../layout.js" data-base="../" data-page="ai" defer></script>
   <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
+  <link rel="stylesheet" href="../simulations/player.css">
+  <script src="../simulations/cases.js" defer></script>
+  <script src="../simulations/scene.js" defer></script>
+  <script src="../simulations/player.js" defer></script>
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
@@ -87,6 +91,7 @@ Content-Type: application/json
           <h2><span>03</span>Токены и окно контекста</h2>
           <ul><li>Модель читает и пишет <strong>токенами</strong> — кусками слов. Русский текст обычно занимает больше токенов, чем такой же английский.</li><li><strong>Окно контекста</strong> — сколько токенов модель видит за раз: системный промпт, вся история, описания инструментов и ответ.</li><li>Каждый новый ход отправляет <strong>всю историю заново</strong>, поэтому длинный диалог дорожает с каждым сообщением.</li><li>Стоимость = входные токены × цена входа + выходные токены × цена выхода. Выход обычно в несколько раз дороже входа.</li></ul>
           <p>Длинную историю обрезают или сжимают: оставляют последние N сообщений, а старые заменяют кратким пересказом.</p>
+          <button type="button" class="sim-open" id="sim-tokens" aria-haspopup="dialog" hidden></button>
         </section>
         <section class="lesson" id="params">
           <h2><span>04</span>Параметры генерации</h2>

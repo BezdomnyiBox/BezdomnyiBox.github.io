@@ -39,6 +39,10 @@
     .loop div.back { margin-left: 46px; background: color-mix(in srgb, var(--accent) 10%, var(--tile)); }
     .loop small { color: var(--muted); font-size: 13px; }
   </style>
+  <link rel="stylesheet" href="../simulations/player.css">
+  <script src="../simulations/cases.js" defer></script>
+  <script src="../simulations/scene.js" defer></script>
+  <script src="../simulations/player.js" defer></script>
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
@@ -115,6 +119,7 @@
         <section class="lesson" id="results">
           <h2><span>04</span>Что возвращать</h2>
           <ul><li><strong>Короткий текст с фактами</strong>, а не весь объект из базы: модели нужно 4 строки, а не 40 полей.</li><li><strong>Ожидаемый отказ</strong> передавайте как нейтральное сообщение. Исключения обрабатывайте на сервере и скрывайте внутренние детали</li><li><strong>Данные для интерфейса — отдельно.</strong> Карточки товаров инструмент кладёт в отдельный список, который уходит на фронтенд рядом с текстом. Модель не перепечатывает цены и не может в них ошибиться.</li></ul>
+          <button type="button" class="sim-open" id="sim-price" aria-haspopup="dialog" hidden></button>
         </section>
         <section class="lesson" id="effects">
           <h2><span>05</span>Инструменты с побочными эффектами</h2>

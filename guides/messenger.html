@@ -31,6 +31,10 @@
   <script src="../layout.js" data-base="../" data-page="guides" defer></script>
   <script src="../quiz.js" defer></script>
   <script src="../vendor/prism.js" defer></script>
+  <link rel="stylesheet" href="../simulations/player.css">
+  <script src="../simulations/cases.js" defer></script>
+  <script src="../simulations/scene.js" defer></script>
+  <script src="../simulations/player.js" defer></script>
 </head>
 <body>
   <header class="site-header" data-layout="header"></header>
@@ -173,6 +177,7 @@ php bin/console messenger:stats offers</code></pre>
           <p>Для одной версии заявки задайте ключ <code>offer:42:1</code>. При повторе отправляйте его же в CRM, если её API поддерживает идемпотентность. Версии 2 соответствует другой ключ. Локальная отметка после HTTP-вызова оставляет окно между двумя системами.</p>
           <p>Для записи в свою базу можно выполнить полезное изменение и вставку уникального ключа в одной транзакции. Для согласования записи заказа и публикации задачи применяют transactional outbox. Отдельный процесс публикует сохранённые события, а потребитель допускает повтор.</p>
           <p>Временная ошибка в нашем примере даёт ещё две попытки примерно через 1 и 2 секунды после очередного сбоя. Проверьте <code>php bin/console messenger:failed:show</code>, устраните причину и повторите конкретное сообщение по его идентификатору. Для проверки используйте только учебные данные.</p>
+          <button type="button" class="sim-open" id="sim-queue" aria-haspopup="dialog" hidden></button>
         </section>
         <section class="lesson" id="practice">
           <h2>Практическая задача</h2>
