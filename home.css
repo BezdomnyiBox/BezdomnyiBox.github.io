@@ -36,8 +36,12 @@ html { scroll-padding-top: 80px; }
 .project p { color: var(--muted); font-size: clamp(17px,1.5vw,20px); line-height: 1.35; letter-spacing: -.02em; max-width: 41ch; margin-bottom: 16px; }
 .project .try { display: inline-flex; gap: 16px; align-items: center; margin-top: auto; padding: 13px 22px; background: var(--text); color: var(--bg); font-weight: 500; border-radius: 100px; }
 .project .try span { font-size: 1.35em; line-height: 1; }
-.project:is(:hover, :focus-visible) .try { background: var(--yellow); color: #090909; }
-.project.manager { grid-column: 1 / -1; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 5%; }
+a.project:is(:hover, :focus-visible) .try, .manager .try:is(:hover, :focus-visible) { background: var(--yellow); color: #090909; }
+.project.manager { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 5%; }
+.project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
+.manager .try::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-xl); }
+.architecture-link { position: relative; padding-block: 12px; font-weight: 500; }
+.architecture-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 .pitch { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .manager h3 { max-width: 17ch; font-size: clamp(32px, 3.5vw, 48px); }
 .manager p { max-width: 46ch; }

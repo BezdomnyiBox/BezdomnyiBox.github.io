@@ -57,6 +57,7 @@ GitHub Pages автоматически показывает только `404.h
 Карточки лежат в секции `#projects` файла `index.html`. Ссылки в подвале задаёт `layout.js`. Стили ИИ-менеджера находятся в `projects/parts-manager.css`, стили двух других прототипов — в `projects/prototype.css`.
 
 - Сценарий ИИ-менеджера и тестовый каталог определены в `tools/parts_demo/generate.py`. Генератор на LangChain и LangGraph сохраняет все ветки в `projects/parts-flow.js`. [Команды сборки и проверок](tools/parts_demo/README.md). Диалог работает в браузере без ключей API и вызовов модели.
+- Ссылка «Как устроен заказ» открывает [интерактивную архитектуру](projects/parts-manager.html#architecture). Сценарии описаны в `projects/order-route.js`, управление и примеры кода в `projects/architecture.js`, стили в `projects/architecture.css`. Тест `python -B tools/test_architecture.py` проверяет схему и её связь с диалогом.
 - В `projects/supply.js` измените массив `stock`, чтобы проверить другие цены, сроки и остатки. В примере склад продаёт всю партию сразу, доставка оплачивается один раз.
 - В `projects/returns.js` объект `expected` задаёт состав заявки, а `parcels` — содержимое коробок. Два одинаковых артикула в массиве означают две разные этикетки. При отмене скана акт нужно составить заново.
 

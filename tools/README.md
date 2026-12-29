@@ -7,6 +7,7 @@
 | `guides/gen.py` | Собирает учебники в `guides/`, `design/` и `ai/` из контента в `guides/*.py`, затем запускает `seo.py` |
 | `seo.py` | Добавляет Open Graph-теги на все страницы и пересобирает `sitemap.xml` |
 | `og/render.py` | Рисует обложки для превью ссылок `og/cover.jpg`, `og/guides.jpg`, `og/design.jpg`, `og/ai.jpg`, `og/parts.jpg`, `og/lab.jpg` |
+| `test_architecture.py` | Проверяет передачу выбора покупателя на схему, подтверждение, обработку отказа, сбои и доступность компонентов с клавиатуры |
 | `test_lab.py` | Проверяет вступление на главной, навигацию, эксперименты, переключение режимов и ссылки на уроки |
 | `icons.py` | Рисует favicon (`favicon.svg`, `favicon.ico`), иконки для iPhone и Android и `site.webmanifest` |
 
