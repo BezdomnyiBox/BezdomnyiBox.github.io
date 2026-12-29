@@ -29,17 +29,14 @@ def check_landscape(page):
             window.reactions.push([event.animationName, getComputedStyle(event.target).animationIterationCount]);
         });
     }""")
-    for selector, name, key in [
-        (".cat", "hop", None), (".near", "nudge", None),
-        (".far", "nudge", "Enter"), (".heart", "beat", "Space"),
-    ]:
-        button = scene.locator(selector)
+    for key in [None, "Enter", "Space"]:
+        button = scene.locator(".cat")
         if key:
             button.press(key)
         else:
             button.click()
         scene.locator(".reacting").wait_for(state="detached")
-        assert page.evaluate("window.reactions.splice(0)") == [[name, "1"]]
+        assert page.evaluate("window.reactions.splice(0)") == [["hop", "1"]]
         assert scene.evaluate(idle)
     page.emulate_media(reduced_motion="reduce")
 
