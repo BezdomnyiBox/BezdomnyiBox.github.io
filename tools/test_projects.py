@@ -167,7 +167,7 @@ def main():
             page.on("request", lambda r: errors.append(r.url) if not r.url.startswith((base, "blob:")) else None)
             page.goto(base)
             check_landscape(page)
-            cards = page.locator("#projects .project")
+            cards = page.locator("#projects a.project, #projects a.try")
             assert [c.get_attribute("href") for c in cards.all()] == [
                 "projects/parts-manager.html", "projects/supply.html", "projects/returns.html"]
             cards.first.click()

@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ИИ-менеджер по автозапчастям — интерактивное демо</title>
-  <meta name="description" content="Попробуйте подбор щёток для автомобиля в диалоге. Сравните цены и сроки, добавьте сопутствующий товар и посмотрите, какую заявку получит продавец.">
+  <meta name="description" content="Попробуйте подбор щёток для автомобиля в диалоге. На интерактивной схеме проследите путь заявки от выбора товара до записи в CRM.">
   <!-- og: создаётся tools/seo.py, не редактируйте вручную -->
   <link rel="canonical" href="https://bezdomnyibox.github.io/projects/parts-manager.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Владимир — fullstack-разработчик">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:title" content="ИИ-менеджер по автозапчастям — интерактивное демо">
-  <meta property="og:description" content="Попробуйте подбор щёток для автомобиля в диалоге. Сравните цены и сроки, добавьте сопутствующий товар и посмотрите, какую заявку получит продавец.">
+  <meta property="og:description" content="Попробуйте подбор щёток для автомобиля в диалоге. На интерактивной схеме проследите путь заявки от выбора товара до записи в CRM.">
   <meta property="og:url" content="https://bezdomnyibox.github.io/projects/parts-manager.html">
   <meta property="og:image" content="https://bezdomnyibox.github.io/og/parts.jpg">
   <meta property="og:image:width" content="1200">
@@ -23,9 +23,12 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="parts-manager.css">
+  <link rel="stylesheet" href="architecture.css">
   <script src="../theme.js"></script>
   <script src="../layout.js" data-base="../" data-page="home" defer></script>
   <script src="parts-flow.js" defer></script>
+  <script src="order-route.js" defer></script>
+  <script src="architecture.js" defer></script>
   <script src="parts-manager.js" defer></script>
 </head>
 <body>
@@ -33,13 +36,14 @@
   <main class="wrap sales">
     <div class="page-links">
       <a href="../index.html#projects">← Все проекты</a>
-      <a href="#discuss">Обсудить разработку ↓</a>
+      <a href="#architecture">Схема заказа ↓</a>
+      <a href="#discuss">Обсудить<span> разработку</span> ↓</a>
     </div>
     <h1>ИИ-менеджер <span>по автозапчастям</span></h1>
     <p class="lead">Выберите ответы за покупателя и посмотрите, как из короткого диалога получается заявка с артикулом, ценой и сроком выдачи.</p>
 
-    <noscript>Включите JavaScript для интерактивного диалога. Описание разработки доступно ниже.</noscript>
-    <section class="showroom" aria-label="Демонстрация подбора автозапчастей">
+    <noscript>Включите JavaScript для диалога и интерактивной схемы. Описание разработки доступно ниже.</noscript>
+    <section id="dialogue" class="showroom" aria-label="Демонстрация подбора автозапчастей">
       <div class="conversation">
         <div class="chat-top">
           <img src="../art/adviser.svg" width="54" height="50" alt="">
@@ -73,6 +77,94 @@
       <div id="messages"></div>
     </dialog>
 
+    <section class="architecture" hidden id="architecture" aria-labelledby="architecture-title">
+      <h2 id="architecture-title">Архитектура заказа</h2>
+      <p class="map-intro">Проследите путь заказа. Нажмите на компонент, чтобы увидеть его роль и код.</p>
+      <div class="map-cases" role="group" aria-label="Сценарий обработки заявки">
+        <button data-case="order" aria-pressed="true">Обычный заказ</button>
+        <button data-case="sold" aria-pressed="false">Товар закончился</button>
+        <button data-case="repeat" aria-pressed="false">Повтор сообщения</button>
+        <button data-case="manual" aria-pressed="false">Нужен продавец</button>
+      </div>
+      <div class="map-panel">
+        <div class="map-context">
+          <span id="order-source"></span>
+          <a href="#dialogue">К диалогу ↑</a>
+        </div>
+        <div id="system-map" role="group" aria-label="Компоненты системы">
+          <svg id="channels" aria-hidden="true"></svg>
+          <button data-node="web" aria-haspopup="dialog">
+            <img src="../art/system/browser.svg" alt="" width="56" height="48">
+            <strong>React</strong><small>Покупатель</small>
+          </button>
+          <button data-node="api" aria-haspopup="dialog">
+            <img src="../art/system/server.svg" alt="" width="56" height="48">
+            <strong>Symfony<span> API</span></strong><small>Правила магазина</small>
+          </button>
+          <button data-node="db" aria-haspopup="dialog">
+            <img src="../art/icons/database.svg" alt="" width="48" height="48">
+            <strong>PostgreSQL</strong><small>Товары и заявки</small>
+          </button>
+          <button data-node="queue" aria-haspopup="dialog">
+            <img src="../art/system/queue.svg" alt="" width="56" height="48">
+            <strong>RabbitMQ</strong><small>Очередь событий</small>
+          </button>
+          <button data-node="llm" aria-haspopup="dialog">
+            <img src="../art/adviser.svg" alt="" width="52" height="48">
+            <strong>LLM</strong><small>Разбор запроса</small>
+          </button>
+          <button data-node="graph" aria-haspopup="dialog">
+            <img src="../art/icons/graph.svg" alt="" width="48" height="48">
+            <strong>LangGraph</strong><small>Логика диалога</small>
+          </button>
+          <button data-node="cache" aria-haspopup="dialog">
+            <img src="../art/system/cache.svg" alt="" width="56" height="48">
+            <strong>Redis</strong><small>Кеш подбора</small>
+          </button>
+          <button data-node="crm" aria-haspopup="dialog">
+            <img src="../art/system/ticket.svg" alt="" width="56" height="48">
+            <strong>CRM</strong><small>Продавец</small>
+          </button>
+        </div>
+        <div class="map-player">
+          <div class="map-readout" role="status" aria-atomic="true">
+            <p id="step-count"></p>
+            <h3 id="step-name"></h3>
+            <p id="step-description"></p>
+          </div>
+          <div class="map-buttons">
+            <div class="map-controls">
+              <button id="step-back" class="step-button" aria-label="Предыдущий шаг">←</button>
+              <button id="play-order" class="pill"></button>
+              <button id="step-forward" class="step-button" aria-label="Следующий шаг">→</button>
+            </div>
+            <div class="map-tools">
+              <button id="reset-order">Сначала</button>
+              <button id="skip-order">К итогу</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <details class="event-log">
+        <summary>Журнал событий</summary>
+        <ol id="order-events"></ol>
+      </details>
+      <p class="disclaimer">Это модель возможной интеграции магазина. Все шаги выполняются в браузере на учебных данных. Запросы к реальным сервисам не отправляются.</p>
+      <dialog id="node-info" aria-labelledby="node-title">
+        <div class="node-top">
+          <img width="54" height="48" alt="">
+          <h3 id="node-title"></h3>
+          <form method="dialog"><button autofocus aria-label="Закрыть описание">×</button></form>
+        </div>
+        <p id="node-job"></p>
+        <h4>Что это даёт</h4>
+        <p id="node-why"></p>
+        <h4 id="node-language"></h4>
+        <pre><code id="node-code"></code></pre>
+        <a id="node-guide"></a>
+      </dialog>
+    </section>
+
     <section class="integration" id="development">
       <h2>Как подключу к магазину</h2>
       <p class="overview">Начну с одной категории товаров и ваших правил подбора. На пилоте можно проверить, сколько запросов доходит до заявки и как часто продавцу приходится исправлять выбор.</p>
@@ -92,7 +184,7 @@
         <summary>Техническая часть проекта</summary>
         <p><strong>В этом демо</strong> инструменты <a href="https://docs.langchain.com/oss/python/langchain/tools" target="_blank" rel="noopener">LangChain</a> выбирают комплекты из тестового каталога и считают сумму. При сборке <a href="https://docs.langchain.com/oss/python/langgraph/interrupts" target="_blank" rel="noopener">LangGraph</a> проходит ветки диалога и приостанавливается перед каждым ответом. Браузер воспроизводит эти переходы по нажатию кнопок.</p>
         <p><strong>Для PHP-магазина</strong> предложу <a href="https://symfony.com/doc/current/ai/components/agent.html" target="_blank" rel="noopener">Symfony AI</a>. Модель разберёт свободный текст покупателя, а разрешённые инструменты получат варианты из каталога. Права доступа, расчёт цены и запись заявки останутся в Symfony.</p>
-        <p><strong>Для долгих согласований</strong> подойдёт отдельный сервис на Python. LangChain извлечёт параметры из реплик, LangGraph <a href="https://docs.langchain.com/oss/python/langgraph/persistence" target="_blank" rel="noopener">сохранит состояние</a> на время ручной проверки. Когда продавец ответит, диалог продолжится с этого шага.</p>
+        <p><strong>На <a href="#architecture">схеме заказа</a></strong> Symfony отвечает за правила магазина, а отдельный сервис на Python ведёт диалог. Такой вариант подойдёт для долгих согласований. LangChain извлечёт параметры из реплик, LangGraph <a href="https://docs.langchain.com/oss/python/langgraph/persistence" target="_blank" rel="noopener">сохранит состояние</a> на время ручной проверки. Когда продавец ответит, диалог продолжится с этого шага.</p>
       </details>
     </section>
 

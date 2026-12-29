@@ -76,6 +76,7 @@
     el('previous').disabled = path.length === 0;
     el('restart').disabled = path.length === 0;
     showTicket(step);
+    document.dispatchEvent(new CustomEvent('parts:screen', {detail: step}));
 
     const actions = el('choices');
     actions.replaceChildren();
@@ -96,7 +97,10 @@
       restart.type = 'button';
       restart.textContent = 'Пройти ещё раз';
       restart.onclick = start;
-      actions.append(restart);
+      const trace = document.createElement('a');
+      trace.href = '#architecture';
+      trace.textContent = step.stage === 'cancelled' ? 'Разобрать отказ ↓' : 'Путь заявки ↓';
+      actions.append(trace, restart);
       if (step.stage !== 'cancelled') {
         const view = document.createElement('a');
         view.href = '#discuss';
